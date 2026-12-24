@@ -97,7 +97,7 @@ async function transact<T>(
     if (res) {
       const tag = res.headers.get("etag");
       if (!tag) throw new Error("Firebase ETag");
-      const saved = await database(path + "?print=silent", {
+      const saved = await database(path, {
         method: "PUT",
         headers: { "if-match": tag },
         body: JSON.stringify(next),
