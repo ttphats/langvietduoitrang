@@ -74,7 +74,7 @@ export async function subscribe(
         if (!snap.exists()) removed();
         else receive(JSON.parse(snap.val()));
       },
-      removed,
+      () => online(false),
     ),
     onValue(
       ref(db, path + "presence"),
