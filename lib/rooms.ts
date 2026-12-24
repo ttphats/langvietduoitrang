@@ -76,7 +76,10 @@ async function database(path: string, init: RequestInit = {}) {
       ...init.headers,
     },
   });
-  if (!res.ok && res.status !== 412) throw new Error("Firebase " + res.status);
+  if (!res.ok && res.status !== 412) {
+    const detail = (await res.text()).slice(0, 500);
+    throw new Error(`Firebase ${res.status}${detail ? `: ${detail}` : ""}`);
+  }
   return res;
 }
 
