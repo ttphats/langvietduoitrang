@@ -1,6 +1,9 @@
 import { processCommand } from "@/lib/rooms";
 import { GameError } from "@/lib/gameLogic";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
 export async function POST(req: Request) {
   try {
     const raw = await req.text();
@@ -12,7 +15,7 @@ export async function POST(req: Request) {
     return Response.json(result, { headers: { "Cache-Control": "private, no-store" } });
   } catch (e) {
     if (e instanceof GameError) return Response.json({ error: e.message }, { status: 400 });
-    console.error("Lỗi máy chủ phòng", e instanceof Error ? e.name : "");
+    console.error("Lỗi máy chủ phòng:", e instanceof Error ? `${e.name}: ${e.message}` : String(e));
     return Response.json(
       { error: "Không kết nối được máy chủ phòng. Hãy kiểm tra cấu hình hoặc thử lại." },
       { status: 503 },
