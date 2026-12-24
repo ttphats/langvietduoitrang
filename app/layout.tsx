@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./folklore.css";
+import "./game/cards.css";
 export const metadata: Metadata = {
   title: "Ma Sói Một Đêm",
   description:

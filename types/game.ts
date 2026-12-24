@@ -15,6 +15,7 @@ export type Phase = "lobby" | "deal" | "night" | "day" | "vote" | "result";
 export type Member = { id: string; name: string };
 export type Result = {
   players: Member[];
+  emptyCards: Record<string, Role>;
   final: Record<string, Role>;
   original: Record<string, Role>;
   center: Role[];
@@ -23,6 +24,11 @@ export type Result = {
   winners: string[];
   reason: string;
   log: string[];
+};
+export type Effect = {
+  kind: "reveal" | "swap" | "recognize" | "copy" | "pass";
+  targets: Member[];
+  shown?: Record<string, Role>;
 };
 export type View = {
   code: string;
@@ -34,7 +40,11 @@ export type View = {
   phase: Phase;
   round: number;
   revision: number;
-  until: number;
+  privateRevision: number;
+  paused: boolean;
+  vacancies: Member[];
+  effects?: Effect[];
+  revote?: boolean;
   turn?: Role;
   ready: string[];
   voted: number;
@@ -56,7 +66,11 @@ export type Command = {
     | "start"
     | "ready"
     | "act"
-    | "advance"
+    | "finishTurn"
+    | "pause"
+    | "resume"
+    | "cancelGame"
+    | "transferHost"
     | "skipDay"
     | "vote"
     | "again"

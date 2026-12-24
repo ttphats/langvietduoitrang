@@ -24,14 +24,16 @@ export default function Day({
         <aside>Phe của bạn được tính theo lá cuối đêm. Không được lật bài lúc này.</aside>
         <Players v={v} offline={offline} />
       </section>
-      {v.host === v.me && (
+      {v.host !== v.me ? (
+        <p>Chủ phòng sẽ mở bỏ phiếu khi cả làng đã bàn xong.</p>
+      ) : (
         <button
           className="btn"
           onClick={() => {
             if (confirm("Kết thúc thảo luận để mọi người bỏ phiếu ngay?")) run({ op: "skipDay" });
           }}
         >
-          Bỏ phiếu sớm
+          Bắt đầu bỏ phiếu
         </button>
       )}
     </>

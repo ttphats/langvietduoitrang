@@ -10,11 +10,7 @@
 - ✅ Mobile-first responsive design
 
 ### 🎭 Game Logic
-- ✅ 11 vai trò với mô tả tiếng Việt đầy đủ
-  - Ma Sói, Tay Sai, Thợ Xây
-  - Tiên Tri, Cướp, Quậy Phá
-  - Say Rượu, Mất Ngủ
-  - Dân Làng, Thợ Thuộc Da, Thợ Săn
+- ✅ 12 vai trong cẩm nang tiếng Việt, gồm cả Người Song Trùng
 - ✅ Logic phân phát roles ngẫu nhiên
 - ✅ Logic áp dụng night actions
 - ✅ Logic xác định kết quả và phe thắng
@@ -36,19 +32,20 @@
 
 2. **Lobby** (/lobby)
    - ✅ Tạo phòng với tên người chơi
-   - ✅ Thêm/xóa người chơi (3-10 người)
+   - ✅ Thêm/xóa người chơi (3–15 người)
    - ✅ Chọn vai trò cho game
    - ✅ Modal chọn role với grid layout
    - ✅ Recommended role sets
    - ✅ Validation trước khi bắt đầu
 
 3. **Night Phase** (/game)
-   - ✅ Swipe/tap để reveal role
+   - ✅ Chạm để lật bài
    - ✅ Hiển thị role với description
    - ✅ Modal action cho từng role:
+     - Người Song Trùng sao chép vai một người khác
      - Ma Sói: Xem đồng đội hoặc 1 lá giữa
      - Minion: Xem Ma Sói
-     - Mason: Xem Thợ Xây khác
+     - Mason: Nhận diện người cùng Hội Tam Điểm
      - Seer: Chọn 1 người HOẶC 2 lá giữa
      - Robber: Chọn 1 người để cướp role
      - Troublemaker: Chọn 2 người để đổi
@@ -57,17 +54,16 @@
    - ✅ Hiển thị thông tin đã xem
 
 4. **Discussion Phase**
-   - ✅ Timer đếm ngược 5 phút
-   - ✅ Progress bar
+   - ✅ Thảo luận không giới hạn thời gian
    - ✅ Tips thảo luận
    - ✅ Danh sách người chơi
-   - ✅ Skip với confirmation
+   - ✅ Chủ phòng mở bỏ phiếu
 
 5. **Voting Phase**
    - ✅ Chọn 1 người để vote
    - ✅ Hiển thị kết quả vote
    - ✅ Vote count cho mỗi người
-   - ✅ Auto-vote cho demo (cần thay bằng real multiplayer)
+   - ✅ Chốt kết quả khi mọi người đã bỏ phiếu
 
 6. **Reveal Phase**
    - ✅ Công bố phe thắng
@@ -104,12 +100,6 @@ npm run dev
 Mở http://localhost:3000
 
 ## 📝 Cần cải thiện (Future enhancements)
-
-### 🌐 Multiplayer
-- [ ] WebSocket/Socket.io cho real-time multiplayer
-- [ ] Room codes để join
-- [ ] Sync game state giữa players
-- [ ] Host controls (kick players, restart)
 
 ### 🎮 Game Features
 - [ ] Sound effects & background music
@@ -182,14 +172,14 @@ masoi/
 1. **Home** → Giới thiệu game
 2. **Lobby** → Setup players & roles
 3. **Night** → Reveal role & perform actions
-4. **Discussion** → 5 min debate
+4. **Discussion** → Chủ phòng quyết định lúc kết thúc
 5. **Voting** → Vote to eliminate
 6. **Reveal** → Show results & winner
 7. **Loop back** → Play again
 
 ## 💡 Notes
 
-- Game hiện tại là single-device (tất cả người chơi xem 1 màn hình)
-- Voting phase có auto-vote cho demo - cần implement real voting
-- localStorage dùng để pass data giữa pages
+- Mỗi người một thiết bị, cùng vào phòng bằng mã hoặc liên kết.
+- Máy chủ giữ bài, lượt và phiếu. Mỗi người chỉ nhận dữ liệu riêng của mình.
+- Chủ phòng dùng biểu tượng vương miện để điều phối. Nếu mời người chơi ra, bài của họ ở ghế trống và không tính thắng thua. Phiếu đã chọn ghế đó cần bỏ lại.
 - Mobile-first design - tốt nhất chơi trên điện thoại

@@ -17,11 +17,11 @@ export default function Rules() {
         ],
         [
           "Thức dậy khi đến lượt",
-          "Chỉ thao tác khi được gọi. Bạn thức theo vai ban đầu. Lượt nào trong bộ bài cũng được gọi, kể cả khi lá đó nằm giữa bàn.",
+          "Chỉ thao tác khi được gọi. Bạn thức theo vai ban đầu. Xác nhận khi đã xem xong. Vai không có người chơi sẽ được bỏ qua, người chờ chỉ thấy làng đang ngủ.",
         ],
         [
           "Tìm Sói lúc trời sáng",
-          "Nói chuyện trực tiếp hoặc qua cuộc gọi riêng trong 5 phút. Bạn có thể nói thật hoặc đánh lạc hướng. Hãy tìm người đang giữ lá Sói sau mọi lần đổi bài.",
+          "Nói chuyện trực tiếp hoặc qua cuộc gọi riêng. Chủ phòng mở bỏ phiếu khi cả làng đã sẵn sàng. Bạn có thể nói thật hoặc đánh lạc hướng. Hãy tìm người đang giữ lá Sói sau mọi lần đổi bài.",
         ],
         [
           "Bỏ phiếu kín",
@@ -38,6 +38,22 @@ export default function Rules() {
           <p>{desc}</p>
         </section>
       ))}
+      <section className="box stack">
+        <h2>Ai thắng?</h2>
+        <p>
+          Dân làng thắng khi loại được Sói, hoặc khi không có Sói trong làng và không ai bị loại. Sói và
+          Tay Sai thắng nếu có Sói trong làng, tất cả Sói sống sót và Thợ Thuộc Da không thắng.
+        </p>
+        <p>
+          Thợ Thuộc Da thắng nếu bị loại, kể cả khi bị Thợ Săn kéo theo. Nếu có Sói bị loại cùng, phe Dân
+          cũng thắng.
+        </p>
+        <p>
+          Chủ phòng có thể tạm dừng, chuyển quyền, hủy ván hoặc mời người chơi ra. Bài ở ghế trống được
+          giữ nguyên và không tính thắng thua. Phiếu bầu cho ghế đó phải chọn lại. Nếu chỉ còn một người,
+          cả phòng quay về sảnh.
+        </p>
+      </section>
       <h2>Thứ tự gọi đêm</h2>
       <p>{order.map((r) => roles[r].name).join(" → ")}</p>
       <h2 id="vai">12 vai trong làng</h2>

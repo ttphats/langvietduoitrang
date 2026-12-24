@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { allRoles, roles, teams, goals } from "@/lib/roles";
+import { allRoles, roles, teams, goals, mission, advanced } from "@/lib/roles";
 import type { Role } from "@/types/game";
 import Modal from "../ui/Modal";
 export function Art({ tile }: { tile: number }) {
@@ -30,23 +30,48 @@ export function Face({ role, count, large = false }: { role: Role; count?: numbe
       <span className="caption">
         {large && <small>{teams[r.team]}</small>}
         <span className="cardName">{r.name}</span>
-        {large && <span className="skill">{r.skill}</span>}
+        {large && (
+          <span className="skill">
+            <span>Nhiệm vụ của bạn</span>
+            {mission[role]}
+          </span>
+        )}
       </span>
       {!!count && <span className="stamp">×{count}</span>}
     </span>
   );
 }
-export function Guide({ role }: { role: Role }) {
+export function Instructions({ role }: { role: Role }) {
   const r = roles[role];
   return (
-    <div className="guide">
-      <h2 className="sr">{r.name}</h2>
-      <Face role={role} large />
+    <section className="lesson">
+      <h3>Đêm nay bạn làm gì?</h3>
+      <p>{r.skill}</p>
+      <h3>Bạn thắng khi nào?</h3>
+      <p>
+        {r.team === "village" && ["drunk", "robber", "awake"].includes(role)
+          ? "Nếu cuối đêm bạn ở phe Dân, hãy cùng làng loại ít nhất một Sói. Nếu đã đổi phe, bạn thắng theo lá mới."
+          : goals[r.team]}
+      </p>
+      <div className="example">
+        <h3>Ví dụ thực tế</h3>
+        <p>{r.example}</p>
+      </div>
       <details className="ink">
-        <summary>Cách thắng &amp; ví dụ</summary>
-        <p>{goals[r.team]}</p>
-        <aside>{r.example}</aside>
+        <summary>Xem thêm</summary>
+        <p>{advanced[role]}</p>
+        {r.team === "village" && <p>Nếu không có Sói trong làng, phe Dân thắng khi không ai bị loại.</p>}
+        <p>Phe của bạn được tính theo lá cuối đêm. Lá ở giữa bàn và ghế trống không tính thắng thua.</p>
       </details>
+    </section>
+  );
+}
+export function Guide({ role }: { role: Role }) {
+  return (
+    <div className="guide">
+      <h2 className="sr">{roles[role].name}</h2>
+      <Face role={role} large />
+      <Instructions role={role} />
     </div>
   );
 }

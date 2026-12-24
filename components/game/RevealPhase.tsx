@@ -29,9 +29,11 @@ export default function Reveal({ v, run }: { v: View; run: (c: Command) => void 
         <p>Bị loại · {names(r.killed) || "Không ai"}</p>
       </section>
       <h2>Những lá bài cuối đêm</h2>
-      {r.players.map(({ id, name }) => (
+      {r.players.map(({ id, name }, i) => (
         <div className="roleRow result" key={id}>
-          <Face role={r.final[id]} />
+          <span className="resultFlip" style={{ animationDelay: i * 150 + "ms" }}>
+            <Face role={r.final[id]} />
+          </span>
           <div>
             <b>
               {name} {r.winners.includes(id) && <Trophy size={15} />}
@@ -44,6 +46,11 @@ export default function Reveal({ v, run }: { v: View; run: (c: Command) => void 
           </div>
           <span>{Object.values(r.votes).filter((k) => k === id).length} phiếu</span>
         </div>
+      ))}
+      {v.vacancies.map((p) => (
+        <aside key={p.id}>
+          Ghế trống của {p.name} · {roles[r.emptyCards[p.id]].name} · Không tính thắng thua
+        </aside>
       ))}
       <div className="box stack">
         <h2>Ba lá giữa bàn</h2>

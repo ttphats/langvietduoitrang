@@ -1,7 +1,7 @@
 import { createHash, randomInt } from "node:crypto";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { change, GameError, view, type State } from "./gameLogic";
-import { cloud, config, lastOnline, root, ttl, type Presence } from "./firebase";
+import { cloud, config, localOnly, lastOnline, root, ttl, type Presence } from "./firebase";
 import type { Command } from "../types/game";
 
 type Room = {
@@ -23,7 +23,10 @@ const privateKey = () => {
   ) {
     key = key.slice(1, -1);
   }
-  return key.replace(/\\r\\n/g, "\n").replace(/\\n/g, "\n").replace(/\\r/g, "\r");
+  return key
+    .replace(/\\r\\n/g, "\n")
+    .replace(/\\n/g, "\n")
+    .replace(/\\r/g, "\r");
 };
 const admin = () =>
   getApps()[0] ??
@@ -37,7 +40,7 @@ const admin = () =>
 
 async function identity(token: string) {
   if (!cloud) {
-    if (process.env.VERCEL || process.env.NEXT_PUBLIC_FIREBASE_API_KEY)
+    if (process.env.VERCEL || (!localOnly && process.env.NEXT_PUBLIC_FIREBASE_API_KEY))
       throw new GameError("Máy chủ chưa cấu hình đủ Firebase.");
     if (!/^[a-f0-9]{64}$/.test(token)) throw new GameError("Phiên đã hết hạn.");
     return createHash("sha256").update(token).digest("hex").slice(0, 24);
@@ -145,7 +148,9 @@ export async function processCommand(token: string, c: Command) {
       const seen = lastOnline(presence[current.host]) || room.since;
       if (now - seen < 60000) throw new GameError("Chủ phòng vẫn đang kết nối.");
     }
-    const s = change(current, id, c, now);
+    const s = change(current, id, c);
+    if (c.op === "transferHost" && now - lastOnline(presence[s.host]) > (cloud ? 0 : 6500))
+      throw new GameError("Chỉ có thể chuyển quyền cho người đang kết nối.");
     const views: Record<string, string> = {};
     for (const p of s.players) views[p.id] = JSON.stringify(view(s, p.id, code));
     const mine = views[id];

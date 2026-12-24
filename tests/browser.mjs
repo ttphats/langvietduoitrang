@@ -36,7 +36,7 @@ try {
   await a.setViewportSize({ width: 390, height: 812 });
   await click(a, "Ma Sói");
   await a.waitForTimeout(800);
-  await a.screenshot({path:".next/soi.png"});
+  await a.screenshot({ path: ".next/soi.png" });
   await click(a, "Đóng");
   await click(a, "Tạo phòng");
   await a.locator("input").fill("An");
@@ -62,22 +62,38 @@ try {
   await a.waitForTimeout(850);
   await a.screenshot({ path: ".next/lobby.png" });
   await a.locator(".gallery").scrollIntoViewIfNeeded();
-  await a.evaluate(()=>window.scrollTo(0,document.querySelector(".gallery").getBoundingClientRect().top+window.scrollY-10));
-  await a.screenshot({path:".next/gallery.png"});
+  await a.evaluate(() =>
+    window.scrollTo(
+      0,
+      document.querySelector(".gallery").getBoundingClientRect().top + window.scrollY - 10,
+    ),
+  );
+  await a.screenshot({ path: ".next/gallery.png" });
   await click(a, "Bắt đầu ván");
+  await wait(a, "Nhận bài");
+  await click(a, "Quản lý phòng");
+  await click(a, "Tạm dừng ván");
+  await wait(c, "Ván đang tạm dừng");
+  await click(a, "Tiếp tục ván");
+  await a.waitForTimeout(900);
+  await a.screenshot({ path: ".next/dealt.png" });
   const list = [a, b, c];
   for (const p of list) {
-    await click(p, "Chạm để xem vai");
+    await click(p, "Chạm để khám phá vai của bạn");
+    await wait(p, "Đêm nay bạn làm gì?");
+    await wait(p, "Ví dụ thực tế");
+    await wait(p, "Xem thêm");
     const role = await p.locator(".guide h2").textContent();
     if (p === a) {
       await p.reload();
-      await click(p, "Chạm để xem vai");
+      await click(p, "Chạm để khám phá vai của bạn");
       assert.equal(await p.locator(".guide h2").textContent(), role);
       await p.waitForTimeout(850);
       await p.screenshot({ path: ".next/deal.png" });
     }
     await fit(p);
-    await click(p, "Đã nhớ vai · Úp bài");
+    await click(p, "Tôi đã hiểu nhiệm vụ");
+    await p.locator(".dealt").waitFor({ state: "detached" });
   }
   const other = await b.context().newPage();
   await b.close();
@@ -88,18 +104,76 @@ try {
   await other.screenshot({ path: ".next/night.png" });
   list[1] = other;
   console.log("Vào phòng, khôi phục và nhận vai thành công", code);
-  for (let i = 0; i < 23; i++) {
+  let refreshed = false;
+  for (let i = 0; i < 45; i++) {
     if ((await body(a)).includes("Thảo luận")) break;
     for (const p of list) {
-      if (await p.getByText("Bỏ qua lượt", { exact: true }).isVisible()) await click(p, "Bỏ qua lượt");
+      const pick = p.locator(".nightTable button");
+      if (await pick.count()) {
+        await fit(p);
+        const direct = (await p.locator(".sight").count()) > 0;
+        const seer = await p.getByRole("heading", { name: "Tiên Tri" }).isVisible();
+        await pick.first().click();
+        if (direct) {
+          await p.locator(".sight .seen .face").first().waitFor();
+          assert.equal(await p.locator(".sticky .gold").count(), 0);
+          if (seer) {
+            await p.reload();
+            await p.locator(".sight .seen .face").waitFor();
+            assert.equal(await p.locator(".sight button:enabled").count(), 2);
+            await pick.nth(1).click();
+            await p.locator(".sight .seen .face").nth(1).waitFor();
+          }
+        } else {
+          if ((await body(p)).includes("Kẻ Gây Rối")) {
+            assert.ok(await p.locator(".night .sticky .gold").isDisabled());
+            await pick.nth(1).click();
+            await pick.nth(1).click();
+            assert.ok(await p.locator(".night .sticky .gold").isDisabled());
+            await pick.nth(1).click();
+          }
+          await p.waitForTimeout(300);
+          await p.screenshot({ path: ".next/pick.png" });
+          await p.locator(".night .sticky .gold").click();
+          await p.locator(".receipt.swap").waitFor();
+        }
+        const result = p.locator(direct ? ".focused .seen" : ".secret");
+        await result.first().waitFor();
+        if (direct) {
+          assert.equal(await p.locator(".secret, .focused p, .focused button:not(.seen)").count(), 0);
+          assert.equal(await result.count(), seer ? 2 : 1);
+          assert.doesNotMatch(await p.locator(".focused").innerText(), /Lá giữa/);
+          const width = await result.first().evaluate((el) => el.offsetWidth);
+          assert.ok(width >= (seer ? 128 : 185));
+          await result.first().click();
+          await p.locator(".focused .covered").first().waitFor();
+          await click(p, "Xem lại");
+          await result.first().waitFor();
+        }
+        await p.waitForTimeout(1550);
+        const label = direct ? (seer ? "seer" : "wolf") : "swap";
+        await p.screenshot({ path: ".next/" + label + ".png" });
+        console.log("Thao tác đã thực hiện", label);
+        if (!refreshed) {
+          const labels = await result.allInnerTexts();
+          await p.reload();
+          await result.first().waitFor();
+          assert.deepEqual(await result.allInnerTexts(), labels);
+          assert.equal(await p.locator(".nightTable:not(.focused .sight) button:enabled").count(), 0);
+          refreshed = true;
+        }
+      }
+      const finish = p.getByRole("button", { name: /Tôi đã xem xong|Hoàn thành lượt/ });
+      if (await finish.isVisible()) await finish.click();
+      await fit(p);
     }
-    await a.waitForTimeout(5000);
+    await a.waitForTimeout(400);
   }
   await wait(a, "Thảo luận");
   await a.waitForTimeout(1300);
   await a.screenshot({ path: ".next/day.png" });
   a.on("dialog", (d) => d.accept());
-  await click(a, "Bỏ phiếu sớm");
+  await click(a, "Bắt đầu bỏ phiếu");
   await Promise.all(
     list.map(async (p, i) => {
       await wait(p, "Bỏ phiếu");
@@ -117,6 +191,17 @@ try {
   await a.screenshot({ path: ".next/result.png" });
   await click(a, "Chơi lại cùng phòng");
   await wait(c, "Phòng chờ");
+  await click(a, "Bắt đầu ván");
+  await wait(c, "Nhận bài");
+  await click(a, "Quản lý phòng");
+  await click(a, "Chuyển quyền cho Châu");
+  c.on("dialog", (d) => d.accept());
+  await click(c, "Quản lý phòng");
+  await click(c, "Mời Bình ra khỏi phòng");
+  await other.waitForURL(base + "/", { timeout: 10000 });
+  await click(c, "Quản lý phòng");
+  await click(c, "Hủy ván");
+  await wait(a, "Phòng chờ");
   await c.emulateMedia({ reducedMotion: "reduce" });
   await c.goto(base + "/rules");
   await c.waitForTimeout(750);
@@ -127,4 +212,3 @@ try {
 } finally {
   await browser.close();
 }
-

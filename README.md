@@ -4,12 +4,10 @@ Game Ma Sói 1 Đêm (One Night Ultimate Werewolf) được phát triển bằng
 
 ## ✨ Tính năng
 
-- 🎮 **Game hoàn chỉnh**: Đầy đủ các phase từ đêm đến ngày
-- 📱 **Mobile-first**: Giao diện đẹp, thân thiện trên mọi thiết bị
-- 🎭 **11 vai trò**: Ma Sói, Tiên Tri, Cướp, Quậy Phá, Say Rượu, Mất Ngủ, Tay Sai, Thợ Xây, Dân Làng, Thợ Thuộc Da, Thợ Săn
-- 🇻🇳 **Thuần Việt**: Hoàn toàn tiếng Việt, dễ hiểu cho người mới
-- 🎨 **Giao diện đẹp**: Gradient hiện đại, animations mượt mà
-- 💡 **Hướng dẫn tích hợp**: Giải thích vai trò xuyên suốt game
+- Mỗi người một điện thoại. Mời bạn bằng mã phòng, liên kết hoặc mã QR.
+- 12 vai, có tranh minh họa, hướng dẫn, ví dụ và luật nâng cao.
+- Xác nhận lượt riêng, điều phối tự động, bỏ phiếu kín.
+- Chủ phòng có thể tạm dừng, tiếp tục, chuyển quyền, mời người chơi ra và hủy ván.
 
 ## 🚀 Cài đặt và chạy
 
@@ -31,22 +29,12 @@ Mở [http://localhost:3000](http://localhost:3000) để chơi game.
 
 ## 🎯 Cách chơi
 
-### Tổng quan
+1. Nhóm 3–15 người vào phòng. Chủ phòng chọn số lá bằng số người cộng ba. Mỗi người lật bài riêng và bấm **Tôi đã hiểu nhiệm vụ**.
+2. Hệ thống gọi lần lượt những vai có người giữ. Sói đơn độc và Tiên Tri chạm để lật bài. Khi tráo, chọn đủ lá rồi bấm **Tráo bài**. Kẻ Gây Rối và Đạo Tặc có thể bỏ qua. Mỗi người tự kết thúc lượt sau khi xem xong.
+3. Thảo luận trực tiếp hoặc qua ứng dụng gọi riêng. Chủ phòng bấm **Bắt đầu bỏ phiếu** khi cả làng đã sẵn sàng.
+4. Mỗi người chọn một người khác. Khi đủ phiếu, cả làng cùng xem kết quả theo lá cuối đêm. Luật chi tiết ở trang `/rules`.
 
-- **Số người chơi**: 3-10 người
-- **Thời gian**: 10-15 phút mỗi ván
-- **Mục tiêu**:
-  - Dân làng: Tìm và vote Ma Sói
-  - Ma Sói: Ngụy trang và sống sót
-  - Thợ Thuộc Da: Bị vote để thắng
-
-### Flow game
-
-1. **Lobby**: Tạo phòng, thêm người chơi, chọn vai trò
-2. **Night Phase**: Xem role, thực hiện kỹ năng (swipe/tap để reveal)
-3. **Discussion**: Thảo luận 5 phút để tìm Ma Sói
-4. **Voting**: Mỗi người vote 1 người
-5. **Reveal**: Công bố kết quả và phe thắng cuộc
+Nếu đóng trình duyệt, hãy mở lại trên cùng thiết bị và trình duyệt, rồi chọn **Tiếp tục**. Xóa dữ liệu trình duyệt hoặc kết thúc phiên ẩn danh có thể làm mất quyền vào ghế cũ.
 
 ## 🛠️ Tech Stack
 
@@ -74,31 +62,19 @@ masoi/
     └── game.ts            # TypeScript types
 ```
 
-## 🎭 Các vai trò
+## Kết nối và kiểm thử
 
-- 🐺 **Ma Sói**: Biết ai là Ma Sói khác
-- 😈 **Tay Sai**: Biết ai là Ma Sói (nhưng họ không biết)
-- 🔨 **Thợ Xây**: Biết ai là Thợ Xây khác
-- 🔮 **Tiên Tri**: Xem 1 role người chơi HOẶC 2 lá bài ở giữa
-- 🥷 **Cướp**: Đổi role với người khác và xem role mới
-- 😜 **Quậy Phá**: Đổi role của 2 người khác
-- 🍺 **Say Rượu**: Đổi role với 1 lá bài ở giữa (không xem)
-- 😴 **Mất Ngủ**: Xem lại role của mình ở cuối đêm
-- 👨 **Dân Làng**: Không có kỹ năng đặc biệt
-- 🪢 **Thợ Thuộc Da**: Thắng nếu bị vote
-- 🏹 **Thợ Săn**: Nếu bị vote, người họ vote cũng chết
+Khi chạy trên Vercel, cấu hình Firebase Authentication ẩn danh và Realtime Database với `database.rules.json`. Đặt `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_DATABASE_URL` cho ứng dụng. Chỉ máy chủ sử dụng `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` và `CRON_SECRET` cho tác vụ dọn phòng.
 
-## 🚢 Deploy
+Chạy `npm test` để kiểm tra luật chơi. Để thử riêng trên máy ngay cả khi đã cấu hình Firebase, dùng PowerShell trong thư mục dự án.
 
-### Vercel (Khuyến nghị)
-
-```bash
-# Deploy với Vercel CLI
-npm i -g vercel
-vercel
+```powershell
+$env:NEXT_PUBLIC_GAME_LOCAL = "1"
+npm run build
+npm start -- -p 3107
 ```
 
-Hoặc kết nối repo với [Vercel Dashboard](https://vercel.com).
+Trong cửa sổ khác, chạy `node tests/rooms.mjs` để thử 15 phiên hoặc `node tests/browser.mjs` nếu đã có Playwright và Chromium. Chế độ này lưu phòng trong một tiến trình và mất dữ liệu khi tắt máy chủ. Không đặt biến thử nghiệm trên Vercel. Khi chuyển về Firebase, bỏ biến này và build lại.
 
 ## 📝 License
 
@@ -107,4 +83,4 @@ MIT - Được phát triển với ❤️ cho cộng đồng Việt Nam
 ## 🙏 Credits
 
 Dựa trên game **One Night Ultimate Werewolf** của Bezier Games
-"# langvietduoitrang" 
+"# langvietduoitrang"

@@ -1,0 +1,433 @@
+/* Two faces share a footprint so the table stays still while a card turns. */
+.rotor {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2/3;
+  transform-style: preserve-3d;
+}
+.rotor > .cardBack,
+.rotor > .face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.rotor > .face {
+  transform: rotateY(180deg);
+}
+.deal .dealt {
+  width: min(85vw, 43svh, 350px);
+  margin: clamp(8px, 3svh, 28px) auto;
+  gap: 12px;
+}
+.discovery {
+  perspective: 1200px;
+  width: 100%;
+  display: block;
+}
+.discovery:disabled {
+  opacity: 1;
+}
+.discovery .rotor {
+  aspect-ratio: 5/8;
+  transition: transform 0.55s cubic-bezier(0.3, 0.04, 0.18, 1);
+}
+.opened .rotor,
+.turns {
+  transform: rotateY(180deg);
+}
+.closing .rotor {
+  transition-duration: 0.4s;
+}
+.discovery .cardBack {
+  box-shadow:
+    0 0 0 1px #eeb96e,
+    0 20px 44px #00110dcc,
+    0 0 48px #ffcf7361;
+}
+.dealt .prompt {
+  margin: auto;
+  font-size: clamp(14px, 4vw, 17px);
+  text-shadow: 0 1px 5px #000;
+}
+.dealt .center {
+  text-shadow: 0 1px 6px #001911;
+}
+.dealt small {
+  color: var(--paper);
+}
+.guide .caption {
+  padding: 5cqw 6cqw 6cqw;
+}
+.guide .skill > span {
+  display: block;
+  color: #ffe5af;
+  font-weight: 650;
+  margin-bottom: 2px;
+  font-size: 0.93em;
+}
+.lesson {
+  border: 1px solid #eed296;
+  border-radius: 17px 13px 16px 11px;
+  background: linear-gradient(105deg, #ffedc8, #f8dfb1 70%, #efd29e);
+  box-shadow:
+    inset 0 0 20px #89441833,
+    0 10px 24px #00140e88;
+  padding: 18px;
+}
+.lesson h3 {
+  font: bold 20px/1.2 var(--serif);
+  color: #742919;
+  margin-bottom: 5px;
+}
+.lesson p,
+.playing .lesson p {
+  font-size: 16px;
+  color: #382113;
+  line-height: 1.48;
+}
+.lesson p + h3,
+.lesson p + p {
+  margin-top: 14px;
+}
+.lesson .example {
+  border-left: 3px solid #ae492b;
+  margin: 16px 0 6px;
+  background: #fff7d975;
+  padding: 10px;
+}
+.lesson .ink {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  padding: 0;
+}
+.lesson summary {
+  min-height: 44px;
+}
+.lesson .ink[open] summary {
+  margin: 0;
+}
+.lesson details.ink[open] {
+  padding-bottom: 0;
+}
+.playing.night::before {
+  height: 0;
+}
+.sleeping {
+  margin-top: 32svh;
+  color: var(--gold);
+  filter: drop-shadow(0 1px 6px #001c15);
+}
+.sleeping h2 {
+  font-size: clamp(27px, 7vw, 38px);
+}
+.awake > .inline {
+  gap: 18px;
+}
+.awake > .inline small {
+  color: var(--gold);
+}
+.awake > .inline h2 {
+  font-size: clamp(24px, 6vw, 34px);
+}
+.nightTable {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 17px 14px;
+  margin: 10px auto 0;
+  width: 100%;
+}
+.nightTable:has(> button:nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 182px));
+  column-gap: 20px;
+  justify-content: center;
+}
+.nightTable button {
+  display: flex;
+  gap: 10px;
+  flex-direction: column;
+  align-items: center;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.sight button {
+  perspective: 850px;
+}
+.sight .rotor {
+  transition: transform 0.54s cubic-bezier(0.22, 0.06, 0.2, 1);
+}
+.sight button.lifting .rotor {
+  transform: rotateY(72deg) translateZ(5px);
+  transition-duration: 0.26s;
+}
+.sight button:is(.seen, .covered) {
+  color: var(--gold);
+}
+.sight button.seen .rotor {
+  transform: rotateY(180deg);
+}
+.sight button.seen .face {
+  box-shadow:
+    0 0 0 1px #ffe68c,
+    0 6px 20px #ffce605e;
+}
+.sight button.seen:disabled,
+.sight button.lifting:disabled {
+  opacity: 1;
+}
+.lookTable.focused .nightTable.sight {
+  margin: 10px auto 0;
+  justify-content: center;
+  grid-template-columns: repeat(2, minmax(0, 232px));
+  column-gap: clamp(12px, 4vw, 22px);
+}
+.lookTable.focused .nightTable.sight:has(> button:only-child) {
+  grid-template-columns: min(100%, clamp(190px, calc(66svh - 266px), 300px));
+}
+.focused :is(.seen, .covered) {
+  font-weight: 600;
+  font-size: 16px;
+  gap: 14px;
+}
+.focused .cardName {
+  font-size: clamp(16px, 11.5cqw, 31px);
+}
+.night .awake:has(.focused) > .inline .face {
+  width: 54px;
+}
+.night .awake:has(.focused) > .inline {
+  gap: 12px;
+}
+@media (max-width: 480px) {
+  .lookTable.focused {
+    margin-inline: -6px;
+  }
+}
+.sight + .sight {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin-top: 0;
+}
+.nightTable .cardBack {
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.nightTable button[aria-pressed="true"] {
+  color: var(--gold);
+}
+.nightTable button[aria-pressed="true"] .cardBack {
+  transform: translateY(-7px) rotate(2deg);
+  outline: 2px solid #ffe68c;
+  box-shadow: 0 6px 20px #ffce605e;
+}
+.night .target {
+  justify-content: center;
+}
+.night .awake .sticky {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #071f19ee 35%);
+  border-radius: 24px;
+}
+.receipt {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+  gap: 20px;
+}
+.seat {
+  width: min(calc(50% - 10px), 182px);
+}
+.seat:only-child {
+  width: min(74%, 226px);
+}
+.seat b {
+  display: block;
+  margin-top: 12px;
+  line-height: 1.3;
+}
+.journey {
+  perspective: 950px;
+}
+.receipt.copy:has(~ .receipt) .seat {
+  width: 106px;
+}
+:is(.receipt, .sight) .rotor .face .caption {
+  display: flex;
+}
+:is(.receipt, .sight) .rotor .face .print {
+  height: auto;
+  aspect-ratio: 3/4;
+}
+.recognize .face {
+  outline: 2px solid #f9d887;
+  box-shadow: 0 0 25px #ffdc856e;
+}
+.recognize.wolf .face {
+  outline-color: #ff9572;
+  box-shadow: 0 0 25px #fa532e88;
+}
+.recognize.wolf b {
+  color: #ffb69b;
+}
+.recognize.mason b {
+  color: #ffe199;
+}
+.swap {
+  margin: 24px 0 0;
+}
+.swap .seat:first-child .journey {
+  --offset: calc(100% + 20px);
+  --arc: -21%;
+  --incline: 12deg;
+  z-index: 1;
+  position: relative;
+}
+.swap .seat:last-child .journey {
+  --offset: calc(-100% - 20px);
+  --arc: 18%;
+  --incline: -12deg;
+}
+.swap .journey {
+  transform: translateX(var(--offset));
+}
+.swap .seat:first-child .stamp {
+  background: #10473d;
+  outline-color: #27473f;
+}
+.swap .stamp {
+  font-size: 17px;
+}
+.secret {
+  width: 100%;
+  text-wrap: pretty;
+}
+.hostTools p {
+  color: var(--muted);
+}
+.hostTools .row {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+dialog:has(.hostTools) {
+  margin: auto auto 0;
+  border-radius: 26px 26px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (max-width: 380px) {
+  .playing header .inline {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .playing header h1 {
+    font-size: 22px;
+  }
+  .playing header small {
+    font-size: 13px;
+  }
+  .playing header {
+    padding-inline: 10px;
+  }
+  .nightTable {
+    gap: 14px 10px;
+  }
+  .night .target {
+    font-size: 14px;
+    padding: 6px 3px;
+  }
+}
+@media (min-width: 520px) {
+  .nightTable:has(button:nth-child(4)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dealt:not(.opened, .closing) .discovery {
+    animation: driftCard 3s ease-in-out infinite alternate;
+  }
+  .opened .lesson {
+    animation: rise 0.45s 0.25s backwards;
+  }
+  .sleeping svg {
+    animation: shine 2.5s infinite alternate;
+  }
+  .actionResult:has(.receipt) .secret {
+    animation-delay: 0.48s;
+  }
+  .actionResult:has(.swap) .secret {
+    animation-delay: 0.8s;
+  }
+  .actionResult:has(.swap .turns) .secret {
+    animation-delay: 1.22s;
+  }
+  .actionResult:has(.receipt) + .gold {
+    animation: rise 0.26s 0.55s backwards;
+  }
+  .actionResult:has(.swap) + .gold {
+    animation-delay: 0.85s;
+  }
+  .actionResult:has(.swap .turns) + .gold {
+    animation-delay: 1.35s;
+  }
+  .turns {
+    animation: inspectCard 0.55s cubic-bezier(0.25, 0.08, 0.19, 1) backwards;
+  }
+  .receipt.copy .turns {
+    animation-duration: 0.9s;
+  }
+  .swap .journey {
+    animation: exchange 0.8s cubic-bezier(0.52, 0.05, 0.24, 1) backwards;
+  }
+  .swap .turns {
+    animation-delay: 0.8s;
+  }
+  .resultFlip {
+    animation: showResult 0.55s backwards;
+  }
+}
+@keyframes driftCard {
+  from {
+    transform: translateY(3px) rotate(-1deg);
+  }
+  to {
+    transform: translateY(-6px) rotate(1deg);
+  }
+}
+@keyframes inspectCard {
+  from {
+    transform: rotateY(0deg);
+  }
+  48% {
+    transform: translateZ(40px) rotateY(88deg);
+  }
+}
+@keyframes exchange {
+  0% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translate(calc(var(--offset) * 0.5), var(--arc)) rotate(var(--incline));
+  }
+  100% {
+    transform: translateX(var(--offset));
+  }
+}
+@keyframes showResult {
+  from {
+    transform: perspective(500px) rotateY(92deg);
+    opacity: 0;
+  }
+  to {
+    transform: perspective(500px) rotateY(0);
+  }
+}

@@ -3,7 +3,8 @@ export const config = {
   projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
   databaseURL: process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL,
 };
-export const cloud = Boolean(config.apiKey && config.projectId && config.databaseURL);
+export const localOnly = process.env.NEXT_PUBLIC_GAME_LOCAL === "1";
+export const cloud = !localOnly && Boolean(config.apiKey && config.projectId && config.databaseURL);
 export const root = "langViet1";
 export const ttl = 86400000;
 export type Presence = Record<string, Record<string, number | true>>;

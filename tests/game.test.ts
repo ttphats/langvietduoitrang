@@ -9,8 +9,8 @@ function room(n: number) {
   for (let i = 1; i < n; i++) s = change(s, "" + i, { op: "join", name: "Bạn " + i });
   return s;
 }
-const send = (s: State, who: string, c: Command, t = 1000) =>
-  change(s, who, { round: s.round, revision: s.revision, phase: s.phase, turn: s.turn, ...c }, t);
+const send = (s: State, who: string, c: Command) =>
+  change(s, who, { round: s.round, revision: s.revision, phase: s.phase, turn: s.turn, ...c });
 function game(...list: Role[]) {
   let s = send(room(list.length), "0", { op: "start" });
   s.deck = [...list, "wolf", "villager", "tanner"];
@@ -19,9 +19,32 @@ function game(...list: Role[]) {
   for (const p of s.players) s = send(s, p.id, { op: "ready" });
   return s;
 }
-const next = (s: State) => send(s, "0", { op: "advance" }, s.until);
 const act = (s: State, who: string, ...choices: string[]) =>
   send(s, who, { op: "act", action: s.actions[who], choices });
+function next(s: State) {
+  if (s.phase === "deal") {
+    for (const p of s.players) s = send(s, p.id, { op: "ready" });
+  } else if (s.phase === "night") {
+    for (const id of s.pending) {
+      while (s.actions[id]) {
+        const action = s.actions[id];
+        const targets =
+          action === "copy"
+            ? [s.players.find((p) => p.id !== id)!.id]
+            : action === "drunk"
+              ? [":1"]
+              : [];
+        s = act(s, id, ...targets);
+      }
+      s = send(s, id, { op: "finishTurn" });
+    }
+  } else if (s.phase === "day") s = send(s, s.host, { op: "skipDay" });
+  else if (s.phase === "vote") {
+    for (const [i, p] of s.players.entries())
+      s = send(s, p.id, { op: "vote", target: s.players[(i + 1) % s.players.length].id });
+  } else assert.fail("Không có lượt tiếp theo");
+  return s;
+}
 test("Bộ gợi ý và một ván đủ lượt từ 3 đến 15 người", () => {
   for (let n = 3; n <= 15; n++) {
     let s = room(n);
@@ -111,7 +134,7 @@ test("Đồng phiếu, Thợ Săn kéo Sói, Thợ Thuộc Da đồng thắng", 
   assert.deepEqual(outcome(s).killed, ["0", "4", "1"]);
   assert.deepEqual(outcome(s).winners, ["0", "3", "4", "5"]);
   s.votes = { "0": "4", "1": "4" };
-  assert.deepEqual(outcome(s).winners, ["1", "2", "4"]);
+  assert.deepEqual(outcome(s).winners, ["4"]);
   s.cards[1] = "villager";
   assert.deepEqual(outcome(s).winners, ["4"]);
   s.votes = {};
@@ -126,4 +149,118 @@ test("Lá Song Trùng ở giữa giữ nguyên tên và bảng kết quả tồn
   assert.equal(s.host, "1");
   assert.equal(s.result?.players.length, 3);
   assert.equal(s.players.length, 2);
+});
+test("Lượt riêng, không lộ tiến độ, không tự hết giờ và không tráo lại khi tải lại", () => {
+  let s = game("villager", "trouble", "awake");
+  assert.equal(s.turn, "trouble");
+  const sleeping = view(s, "0", "ABCD");
+  assert.equal(sleeping.turn, undefined);
+  assert.ok(!("until" in sleeping));
+  assert.throws(() => send(s, "1", { op: "finishTurn" }));
+  assert.throws(() => send(s, "0", { op: "finishTurn" }));
+  s = act(s, "1", "0", "2");
+  assert.deepEqual(view(s, "0", "ABCD"), sleeping);
+  s = change(JSON.parse(JSON.stringify(s)), "1", { op: "sync" });
+  assert.equal(s.cards["0"], "awake");
+  assert.deepEqual(view(s, "1", "ABCD").effects?.[0].shown, {});
+  assert.deepEqual(
+    s.effects[1][0].targets.map((p) => p.id),
+    ["0", "2"],
+  );
+  assert.throws(() => act(s, "1", "0", "2"));
+  s = next(s);
+  assert.deepEqual(view(s, "0", "ABCD"), sleeping);
+  assert.deepEqual(view(s, "2", "ABCD").effects?.[0].shown, { "2": "villager" });
+  assert.equal(view(s, "1", "ABCD").note, undefined);
+  assert.equal(next(s).phase, "day");
+});
+test("Từng Sói phải xác nhận, chỉ chủ phòng quản lý và mở bỏ phiếu", () => {
+  let s = game("villager", "wolf", "wolf");
+  s = send(s, "1", { op: "finishTurn" });
+  assert.equal(view(s, "1", "ABCD").turn, undefined);
+  assert.equal(view(s, "2", "ABCD").turn, "wolf");
+  for (const op of ["pause", "transferHost", "kick", "cancelGame"] as const)
+    assert.throws(() => send(s, "1", { op, target: "2" }));
+  s = send(s, "0", { op: "pause", turn: undefined });
+  assert.equal(view(s, "2", "ABCD").effects, undefined);
+  assert.throws(() => send(s, "2", { op: "finishTurn" }));
+  s = send(s, "0", { op: "transferHost", target: "1" });
+  assert.throws(() => send(s, "0", { op: "resume" }));
+  s = send(s, "1", { op: "resume" });
+  s = next(s);
+  assert.equal(s.phase, "day");
+  assert.throws(() => send(s, "0", { op: "skipDay" }));
+  s = next(s);
+  s = send(s, "1", { op: "cancelGame" });
+  assert.equal(s.phase, "lobby");
+  assert.deepEqual(s.cards, {});
+  assert.equal(s.host, "1");
+});
+test("Ghế trống giữ lá, bỏ lượt và phiếu, không tính phe", () => {
+  let s = game("villager", "wolf", "villager", "villager", "seer");
+  s = send(s, "0", { op: "kick", target: "1", turn: undefined });
+  assert.equal(s.cards["1"], "wolf");
+  assert.throws(() => change(s, "1", { op: "sync" }));
+  assert.throws(() => act(s, "4", "1"));
+  assert.equal(s.turn, "seer");
+  s = next(next(s));
+  s = send(s, "2", { op: "vote", target: "3" });
+  s = send(s, "3", { op: "vote", target: "0" });
+  s = send(s, "0", { op: "kick", target: "3" });
+  assert.deepEqual(s.votes, {});
+  assert.ok(view(s, "2", "ABCD").revote);
+  s = next(s);
+  assert.deepEqual(s.result?.winners, ["0", "2", "4"]);
+  assert.equal(s.result?.emptyCards[1], "wolf");
+  assert.deepEqual(send(s, "0", { op: "again" }).vacancies, []);
+});
+test("Mời ra trong lúc chia, tạm dừng và khi chỉ còn hai người", () => {
+  let s = send(room(3), "0", { op: "start" });
+  s = send(s, "0", { op: "ready" });
+  s = send(s, "1", { op: "ready" });
+  s = send(s, "0", { op: "pause" });
+  s = send(s, "0", { op: "kick", target: "2" });
+  assert.equal(s.phase, "deal");
+  assert.ok(s.paused);
+  s = send(s, "0", { op: "resume" });
+  assert.notEqual(s.phase, "deal");
+  s = send(s, "0", { op: "kick", target: "1" });
+  assert.equal(s.phase, "lobby");
+  assert.equal(s.paused, false);
+});
+test("Lá giữa tự bỏ qua, có thể không tráo, Say Rượu bắt buộc đổi", () => {
+  assert.equal(game("villager", "hunter", "tanner").phase, "day");
+  let s = game("trouble", "drunk", "villager");
+  const before = s.cards;
+  s = act(s, "0");
+  assert.deepEqual(s.cards, before);
+  s = next(s);
+  assert.throws(() => act(s, "1"));
+  assert.throws(() => send(s, "1", { op: "finishTurn" }));
+  assert.deepEqual(act(s, "1", ":2").effects[1][0].shown, {});
+});
+test("Tiên Tri lật từng lá giữa, không được soi thêm người hoặc lật lại sau khi tải trang", () => {
+  for (const copied of [false, true]) {
+    let s = copied
+      ? act(game("copy", "seer", "villager"), "0", "1")
+      : game("seer", "villager", "hunter");
+    s = act(s, "0", ":1");
+    const synced = change(JSON.parse(JSON.stringify(s)), "0", { op: "sync" });
+    const v = view(synced, "0", "ABCD");
+    assert.equal(v.action, "seer");
+    assert.equal(v.note, undefined);
+    assert.deepEqual(v.effects?.at(-1)?.shown, { ":1": "wolf" });
+    assert.equal(view(synced, "1", "ABCD").effects, undefined);
+    assert.throws(() => act(synced, "0", "1"));
+    assert.throws(() => act(synced, "0", ":1"));
+    assert.throws(() => act(synced, "0", ":2", ":3"));
+    assert.throws(() => act(synced, "0"));
+    assert.throws(() => send(synced, "0", { op: "finishTurn" }));
+    s = act(synced, "0", ":3");
+    assert.equal(s.actions[0], undefined);
+    assert.match(s.notes[0], /Ma Sói.*Thợ Thuộc Da/);
+    assert.equal(view(s, "0", "ABCD").note, undefined);
+    assert.throws(() => act(s, "0", ":2"));
+    assert.notEqual(next(s).turn, s.turn);
+  }
 });

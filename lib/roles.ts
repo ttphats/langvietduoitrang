@@ -2,7 +2,7 @@ import type { Role } from "../types/game";
 
 export const teams = {
   village: "Phe Dân",
-  wolves: "Phe Sói",
+  wolves: "Phe Ma Sói",
   solo: "Độc lập",
   copy: "Theo vai sao chép",
 };
@@ -33,8 +33,8 @@ export const roles = {
     "Tay Sai",
     1,
     "wolves",
-    "Bạn biết những ai thức cùng bầy Sói. Sói không biết bạn. Hãy đánh lạc hướng cả làng.",
-    "Nếu bạn bị loại thay cho Sói, bạn vẫn thắng cùng bầy Sói.",
+    "Bạn sẽ được thấy ai là Ma Sói. Ma Sói không biết bạn là đồng đội.",
+    "Nếu cả làng nghi An là Sói, bạn có thể cố tình khiến mọi người nghi ngờ mình để cứu An.",
   ),
   mason: make(
     "Hội Tam Điểm",
@@ -96,18 +96,60 @@ export const roles = {
     "Thợ Thuộc Da",
     10,
     "solo",
-    "Bạn ngủ suốt đêm. Hãy khiến cả làng nghi ngờ mình mà đừng để lộ mục đích.",
+    "Bạn ngủ suốt đêm. Khi trời sáng, hãy nghe xem làng đang nghi ai.",
     "Bạn có thể nhận mình đã đổi bài rồi cố ý kể sai một chi tiết.",
   ),
 };
 export const goals = {
-  village: "Loại được ít nhất một Sói, hoặc không ai bị loại khi cả làng không có Sói.",
-  wolves: "Có Sói trong làng và không Sói nào bị loại.",
-  solo: "Chính bạn bị loại. Bạn có thể cùng thắng với phe khác.",
+  village: "Khi cả làng loại được ít nhất một Ma Sói.",
+  wolves: "Khi có Sói trong làng và tất cả Sói sống sót, miễn là Thợ Thuộc Da không thắng.",
+  solo: "Khi chính bạn bị loại, kể cả khi bị Thợ Săn kéo theo.",
   copy: "Thắng theo vai đã sao chép. Khi bị đổi bài, thắng theo lá cuối cùng.",
 };
+export const mission: Record<Role, string> = {
+  wolf: "Che giấu thân phận và giúp cả bầy sống sót.",
+  minion: "Bảo vệ Ma Sói bằng cách đánh lạc hướng dân làng.",
+  mason: "Tìm người cùng hội để cùng kiểm tra lời kể của cả làng.",
+  seer: "Tìm manh mối về lá Sói rồi giúp cả làng ghép các lời kể.",
+  robber: "Chọn xem có nên lấy bài của ai đó. Nhớ lá mới để biết mình theo phe nào.",
+  trouble: "Làm xáo trộn vị trí các lá bài để thử lời khai của hai người.",
+  drunk: "Hỏi xem ai đã soi bài giữa bàn để đoán vai mới của bạn.",
+  awake: "Kiểm tra xem có ai tráo bài của bạn trong đêm.",
+  villager: "Lắng nghe, tìm điểm mâu thuẫn và cùng làng tìm Sói.",
+  hunter: "Nhắm đúng Sói khi bỏ phiếu vì bạn có thể kéo người đó theo.",
+  tanner: "Làm cho mọi người nghi ngờ và bỏ phiếu loại bạn.",
+  copy: "Mượn vai của một người khác. Từ đó bạn có cùng mục tiêu với vai vừa thấy.",
+};
+export const advanced: Record<Role, string> = {
+  wolf: "Chỉ những người thức cùng bầy mới nhận ra nhau. Bạn không biết ai là Tay Sai.",
+  minion:
+    "Bạn không phải Sói. Nếu Sói còn sống, bạn có thể hy sinh để cứu bầy. Nếu không có Sói trong làng, bạn không thắng.",
+  mason: "Hai lá luôn đi thành cặp trong bộ bài. Người Song Trùng sao chép vai này cũng thức cùng hội.",
+  seer: "Bạn chỉ biết lá tại lúc soi. Hãy hỏi Đạo Tặc và Kẻ Gây Rối xem sau đó bài đi đâu.",
+  robber: "Nếu bỏ qua, bài vẫn ở chỗ cũ. Nếu lấy lá Sói, hãy bảo vệ bầy Sói trừ khi bạn lại bị đổi bài.",
+  trouble: "Bạn có thể giữ nguyên hai lá. Nếu chỉ còn một người khác trong ván, hãy chọn không tráo.",
+  drunk: "Bạn không được bỏ lượt. Nếu đổi trúng lá Sói, bạn có thể trở thành Sói duy nhất.",
+  awake:
+    "Nếu nhìn thấy lá Song Trùng, bạn theo phe mà lá đó đã sao chép. Bạn không được xem lại lượt sao chép.",
+  villager: "Nếu ai đó lấy bài của bạn, vai mới có thể đưa bạn sang phe khác dù bạn đã ngủ cả đêm.",
+  hunter:
+    "Nếu bạn bị loại, người bạn bỏ phiếu cũng bị loại. Quyền này thuộc người giữ lá Thợ Săn cuối đêm.",
+  tanner:
+    "Nếu Sói cũng bị loại, bạn cùng thắng với phe Dân. Phe Ma Sói và Tay Sai luôn thua khi bạn thắng.",
+  copy: "Tiên Tri, Đạo Tặc, Kẻ Gây Rối, Say Rượu và Tay Sai dùng khả năng ngay. Sói, Hội Tam Điểm và Mất Ngủ chờ đúng lượt. Vai sao chép đi theo lá Song Trùng.",
+};
 export const allRoles = Object.keys(roles) as Role[];
-export const order = allRoles.slice(0, 9);
+export const order: Role[] = [
+  "copy",
+  "wolf",
+  "minion",
+  "mason",
+  "seer",
+  "robber",
+  "trouble",
+  "drunk",
+  "awake",
+];
 export function preset(n: number): Role[] {
   const base: Role[] = ["wolf", "wolf", "seer", "robber", "trouble"];
   if (n < 6)

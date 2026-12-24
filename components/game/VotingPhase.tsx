@@ -14,11 +14,12 @@ export default function Vote({ v, run }: { v: View; run: (c: Command) => void })
         <aside>Phiếu của bạn đã được giữ kín. Chờ cả làng bỏ phiếu xong.</aside>
       ) : (
         <>
+          {v.revote && <aside>Người bạn chọn đã rời ván. Hãy bỏ phiếu lại.</aside>}
           <p>Chọn một người khác. Bạn không thể sửa phiếu sau khi xác nhận.</p>
           <Targets items={v.players.filter((p) => p.id !== v.me)} chosen={[target]} choose={choose} />
           <div className="sticky">
-            <button className="btn gold" disabled={!target} onClick={() => run({ op: "vote", target })}>
-              {target ? "Xác nhận chọn " + name : "Chưa chọn ai"}
+            <button className="btn gold" disabled={!name} onClick={() => run({ op: "vote", target })}>
+              {name ? "Xác nhận chọn " + name : "Chưa chọn ai"}
             </button>
           </div>
         </>

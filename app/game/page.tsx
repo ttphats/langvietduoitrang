@@ -1,11 +1,12 @@
 "use client";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { BookOpen, Clock3, LogOut, MoonStar } from "lucide-react";
+import { BookOpen, LogOut, MoonStar } from "lucide-react";
 import type { Command, View } from "@/types/game";
 import { cloud, lastOnline, type Presence } from "@/lib/firebase";
 import { last, remember, RoomError, send, subscribe } from "@/lib/firebaseService";
 import { phases } from "@/lib/roles";
+import HostControls from "@/components/game/HostControls";
 import Lobby from "@/components/game/Lobby";
 import Night, { Deal } from "@/components/game/NightPhase";
 import Day from "@/components/game/DiscussionPhase";
@@ -28,7 +29,13 @@ function Room({ code }: { code: string }) {
   const [since, setSince] = useState(0);
   const exiting = useRef(false);
   const accept = useCallback((next: View) => {
-    setView((old) => (old && old.revision > next.revision ? old : next));
+    setView((old) =>
+      old &&
+      (old.revision > next.revision ||
+        (old.revision === next.revision && old.privateRevision > next.privateRevision))
+        ? old
+        : next,
+    );
   }, []);
   const exit = useCallback(() => {
     if (exiting.current) return;
@@ -83,7 +90,7 @@ function Room({ code }: { code: string }) {
       }
     }
     void sync();
-    const timer = setInterval(() => setNow(Date.now() + offset.current), 400);
+    const timer = setInterval(() => setNow(Date.now() + offset.current), 1500);
     const poll = setInterval(
       () => {
         if (!cloud || !stream) void sync();
@@ -109,7 +116,7 @@ function Room({ code }: { code: string }) {
     async (c: Command) => {
       if (!v || lock.current || exiting.current) return;
       lock.current = true;
-      const quiet = c.op === "advance" || c.op === "claim";
+      const quiet = c.op === "claim";
       if (!quiet) {
         setBusy(true);
         setError("");
@@ -143,7 +150,6 @@ function Room({ code }: { code: string }) {
     [v, code, accept, exit],
   );
   const lastHost = v ? lastOnline(presence[v.host]) : 0;
-  const expired = !!v?.until && now >= v.until;
   const missing = !!v && v.host !== v.me && now - (lastHost || since) >= 60000;
   const revision = v?.revision;
   const latest = useRef(run);
@@ -151,17 +157,16 @@ function Room({ code }: { code: string }) {
     latest.current = run;
   }, [run]);
   useEffect(() => {
-    if (!expired && !missing) return;
-    const job = () =>
-      void latest.current(expired ? { op: "advance" } : { op: "claim", target: v?.host });
-    const delay = expired && v?.host === v?.me ? 0 : 400 + Math.random() * 1200;
+    if (!missing) return;
+    const job = () => void latest.current({ op: "claim", target: v?.host });
+    const delay = 400 + Math.random() * 1200;
     const once = setTimeout(job, delay);
     const retry = setInterval(job, 4000);
     return () => {
       clearTimeout(once);
       clearInterval(retry);
     };
-  }, [expired, missing, revision, v?.host, v?.me]);
+  }, [missing, revision, v?.host, v?.me]);
   useEffect(() => {
     if (!error || revision === undefined) return;
     const t = setTimeout(() => setError(""), 5500);
@@ -181,13 +186,11 @@ function Room({ code }: { code: string }) {
         </button>
       </main>
     );
-  const seconds = Math.max(0, Math.ceil((v.until - now) / 1000));
   const offline = v.players
     .filter((p) => p.id !== v.me && now - (lastOnline(presence[p.id]) || since) > (cloud ? 5000 : 6500))
     .map((p) => p.id);
   const canLeave = v.phase === "lobby" || v.phase === "result";
   const props = { v, run, offline };
-  const duration = v.phase === "night" ? (v.turn === "copy" ? 45 : 25) : v.phase === "day" ? 300 : 60;
   return (
     <main className={"wrap stack playing " + v.phase}>
       <div aria-hidden className="sky" />
@@ -199,6 +202,9 @@ function Room({ code }: { code: string }) {
           <h1>{phases[v.phase]}</h1>
         </div>
         <div className="inline">
+          {v.host === v.me && v.phase !== "result" && (
+            <HostControls {...props} disabled={busy || !online} />
+          )}
           <button className="icon" onClick={() => setGuide(true)} aria-label="Xem các vai">
             <BookOpen />
           </button>
@@ -215,18 +221,6 @@ function Room({ code }: { code: string }) {
           )}
         </div>
       </header>
-      {!!v.until && (
-        <div className={"timer " + (seconds <= 5 ? "ending" : "")}>
-          <Clock3 size={19} />
-          {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
-          <span
-            key={v.until}
-            style={{
-              transform: "scaleX(" + Math.min(1, Math.max(0, (v.until - now) / (duration * 1000))) + ")",
-            }}
-          />
-        </div>
-      )}
       {!online && <aside role="status">Mất kết nối · Đang kết nối lại…</aside>}
       {error && (
         <aside className="error toast" role="alert">
@@ -235,15 +229,31 @@ function Room({ code }: { code: string }) {
       )}
       <fieldset
         className="stack phase"
-        disabled={busy || expired || !online}
+        disabled={busy || !online}
         key={v.phase + v.round + (v.turn ?? "")}
       >
-        {v.phase === "lobby" && <Lobby {...props} />}
-        {v.phase === "deal" && <Deal {...props} />}
-        {v.phase === "night" && <Night key={v.action ?? "waiting"} {...props} />}
-        {v.phase === "day" && <Day {...props} />}
-        {v.phase === "vote" && <Vote {...props} />}
-        {v.phase === "result" && <Reveal {...props} />}
+        {v.paused ? (
+          <section className="box stack center">
+            <MoonStar />
+            <h2>Ván đang tạm dừng</h2>
+            {v.me === v.host ? (
+              <button className="btn gold" onClick={() => run({ op: "resume" })}>
+                Tiếp tục ván
+              </button>
+            ) : (
+              <p>Chờ chủ phòng tiếp tục ván.</p>
+            )}
+          </section>
+        ) : (
+          <>
+            {v.phase === "lobby" && <Lobby {...props} />}
+            {v.phase === "deal" && <Deal {...props} />}
+            {v.phase === "night" && <Night {...props} />}
+            {v.phase === "day" && <Day {...props} />}
+            {v.phase === "vote" && <Vote {...props} />}
+            {v.phase === "result" && <Reveal {...props} />}
+          </>
+        )}
       </fieldset>
       {guide && (
         <Modal title="Các vai trong ván" onClose={() => setGuide(false)}>
