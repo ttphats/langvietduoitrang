@@ -15,6 +15,10 @@ async function page(width = 375) {
   });
   const p = await ctx.newPage();
   p.on("pageerror", (err) => errors.push(err.message));
+  p.on("response", (res) => {
+    if (res.url() === base + "/api/room" && !res.ok())
+      errors.push("API " + res.status() + " " + res.request().postDataJSON().op);
+  });
   p.setDefaultTimeout(12000);
   return p;
 }
@@ -48,7 +52,18 @@ try {
     [b, "Bình"],
     [c, "Châu"],
   ]) {
-    await p.goto(base + "/?room=" + code);
+    if (p === b) {
+      // A friend copied the address bar directly, without using the invite button.
+      await p.goto(base + "/game?room=" + code.toLowerCase());
+    } else {
+      // A saved room code alone does not confer membership on this device.
+      await p.goto(base);
+      await p.evaluate((room) => localStorage.setItem("lang-viet.room", room), code);
+      await p.goto(base + "/?room=" + code);
+      await p.waitForFunction(() => localStorage.getItem("lang-viet.room") === null);
+    }
+    await p.getByRole("dialog", { name: "Vào phòng" }).waitFor();
+    assert.equal(await p.locator("input").nth(1).inputValue(), code);
     await p.locator("input").first().fill(name);
     await click(p, "Tham gia");
     await wait(p, "Phòng chờ");

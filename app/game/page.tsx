@@ -52,10 +52,15 @@ function Room({ code }: { code: string }) {
       if (!live || pending || lock.current || exiting.current) return;
       pending = true;
       try {
-        const res = await send({ op: "sync", code });
+        const res = await send({ op: stream ? "sync" : "restore", code });
         if (!live || exiting.current) return;
         if (!res.view) {
-          exit();
+          if (stream) exit();
+          else {
+            exiting.current = true;
+            if (localStorage.getItem(last) === code) localStorage.removeItem(last);
+            router.replace("/?room=" + encodeURIComponent(code));
+          }
           return;
         }
         const val = res.view;
@@ -77,11 +82,8 @@ function Room({ code }: { code: string }) {
       } catch (e) {
         if (!live) return;
         if (e instanceof RoomError && /không còn|không tồn tại|Mã phòng/.test(e.message)) {
-          if (stream) {
-            exit();
-            return;
-          }
-          if (localStorage.getItem(last) === code) localStorage.removeItem(last);
+          exit();
+          return;
         }
         setOnline(false);
         if (!stream) setError(e instanceof Error ? e.message : "Chưa kết nối được.");
@@ -110,7 +112,7 @@ function Room({ code }: { code: string }) {
       document.removeEventListener("visibilitychange", wake);
       window.removeEventListener("online", wake);
     };
-  }, [accept, exit, code]);
+  }, [accept, exit, code, router]);
 
   const run = useCallback(
     async (c: Command) => {
@@ -264,7 +266,7 @@ function Room({ code }: { code: string }) {
   );
 }
 function CurrentRoom() {
-  const code = useSearchParams().get("room") ?? "";
+  const code = useSearchParams().get("room")?.trim().toUpperCase() ?? "";
   return <Room code={code} key={code} />;
 }
 export default function Game() {

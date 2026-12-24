@@ -141,6 +141,11 @@ export async function processCommand(token: string, c: Command) {
     const now = Date.now();
     const room = entry && entry.expires > now ? entry : undefined;
     const current: State | null = room ? JSON.parse(room.data) : null;
+    // A shared game URL may be opened before the visitor has a seat.
+    // A failed restore must neither create membership nor reveal any room data.
+    if (c.op === "restore" && !current?.players.some((p) => p.id === id)) {
+      return [undefined, { now, view: null, presence: {}, since: 0 }];
+    }
     if (!room && c.op !== "create") throw new GameError("Phòng không tồn tại hoặc đã hết hạn.");
     const presence: Presence = { ...room?.presence };
     if (!cloud) presence[id] = { local: now };
@@ -148,7 +153,7 @@ export async function processCommand(token: string, c: Command) {
       const seen = lastOnline(presence[current.host]) || room.since;
       if (now - seen < 60000) throw new GameError("Chủ phòng vẫn đang kết nối.");
     }
-    const s = change(current, id, c);
+    const s = change(current, id, c.op === "restore" ? { op: "sync" } : c);
     if (c.op === "transferHost" && now - lastOnline(presence[s.host]) > (cloud ? 0 : 6500))
       throw new GameError("Chỉ có thể chuyển quyền cho người đang kết nối.");
     const views: Record<string, string> = {};

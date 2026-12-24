@@ -11,9 +11,15 @@ async function request(i, op, payload = {}, expected = 200) {
   });
   const data = await res.json();
   assert.equal(res.status, expected, data.error);
+  if (op === "restore" && !data.view) {
+    assert.deepEqual(data.presence, {});
+    assert.equal(data.since, 0);
+  }
   return data.view;
 }
 code = (await request(0, "create", { name: "An" })).code;
+assert.equal(await request(1, "restore"), null);
+assert.equal((await request(0, "restore")).players.length, 1);
 const guests = Array.from({ length: 14 }, (_, i) => i + 1);
 await Promise.all(guests.map((i) => request(i, "join", { name: "Bạn " + i })));
 await request(15, "join", { name: "Bạn thứ 16" }, 400);
@@ -48,6 +54,7 @@ assert.equal(passed.host, views[1].me);
 const kicked = await request(1, "kick", { ...state(passed), target: views[2].me });
 assert.equal(kicked.players.length, 14);
 await request(2, "sync", {}, 400);
+assert.equal(await request(2, "restore"), null);
 const reset = await request(1, "cancelGame", state(kicked));
 assert.equal(reset.phase, "lobby");
 assert.equal(reset.players.length, 14);

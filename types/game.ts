@@ -59,6 +59,7 @@ export type Command = {
   op:
     | "create"
     | "join"
+    | "restore"
     | "sync"
     | "deck"
     | "resetDeck"

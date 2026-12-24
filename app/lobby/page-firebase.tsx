@@ -24,10 +24,13 @@ export default function Entrance() {
     async function restore() {
       const room = localStorage.getItem(last);
       setName(localStorage.getItem("lang-viet.name") ?? "");
-      if (room)
+      if (room && (!param || room === param))
         try {
-          const { view } = await send({ op: "sync", code: room });
-          if (live && view) {
+          const { view } = await send({ op: "restore", code: room });
+          if (!live || localStorage.getItem(last) !== room) return;
+          if (!view) {
+            localStorage.removeItem(last);
+          } else {
             setResume(view);
             if (param === room) router.replace("/game?room=" + room);
           }
