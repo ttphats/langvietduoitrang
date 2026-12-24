@@ -1,9 +1,20 @@
+import { roomWords, roomAlphabet } from "../lib/roomCode";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { change, view, outcome, type State } from "../lib/gameLogic";
 import { preset, deckIssue, allRoles } from "../lib/roles";
 import type { Command, Role } from "../types/game";
 
+test("Bốn từ gợi nhớ khớp chữ đầu kể cả khi mã phòng lặp chữ", () => {
+  for (const c of roomAlphabet) {
+    const code = c.repeat(4);
+    const words = roomWords(code);
+    assert.equal(new Set(words).size, 4);
+    assert.equal(words.map((w) => w.normalize("NFD")[0]).join(""), code);
+  }
+  assert.deepEqual(roomWords("BTSL"), ["Bưởi", "Tre", "Sen", "Lúa"]);
+  assert.deepEqual(roomWords("F9QJ"), []);
+});
 function room(n: number) {
   let s = change(null, "0", { op: "create", name: "An" });
   for (let i = 1; i < n; i++) s = change(s, "" + i, { op: "join", name: "Bạn " + i });
@@ -86,7 +97,7 @@ test("Sói đơn độc, Tiên Tri, đổi bài nối tiếp, Mất Ngủ nhìn 
   assert.throws(() => act(s, "1", "1"));
   assert.throws(() => act(s, "1", ":1", "2"));
   s = act(s, "1", ":2", ":3");
-  assert.match(s.notes[1], /Thợ Thuộc Da/);
+  assert.match(s.notes[1], /Kẻ Chán Đời/);
   assert.throws(() => act(s, "1", "0"));
   s = act(next(s), "2", "0");
   assert.equal(s.cards[2], "wolf");
@@ -95,7 +106,7 @@ test("Sói đơn độc, Tiên Tri, đổi bài nối tiếp, Mất Ngủ nhìn 
   s = act(next(s), "4", ":3");
   assert.equal(s.cards[":3"], "drunk");
   assert.equal(s.cards[4], "tanner");
-  assert.doesNotMatch(s.notes[4], /Thuộc Da/);
+  assert.doesNotMatch(s.notes[4], /Chán Đời/);
   s = next(s);
   assert.match(s.notes[5], /Ma Sói/);
   assert.equal(next(s).phase, "day");
@@ -128,12 +139,14 @@ test("Tay Sai chỉ biết Sói, hai Hội Tam Điểm nhận nhau", () => {
   s = next(s);
   assert.match(s.notes[3], /Bạn 4/);
 });
-test("Đồng phiếu, Thợ Săn kéo Sói, Thợ Thuộc Da đồng thắng", () => {
+test("Đồng phiếu, Thợ Săn kéo Sói, Kẻ Chán Đời đồng thắng", () => {
   const s = game("hunter", "wolf", "minion", "villager", "tanner", "villager");
   s.votes = { "0": "1", "1": "0", "2": "4", "3": "0", "4": "3", "5": "4" };
   assert.deepEqual(outcome(s).killed, ["0", "4", "1"]);
   assert.deepEqual(outcome(s).winners, ["0", "3", "4", "5"]);
+  assert.match(outcome(s).reason, /Kẻ Chán Đời cũng bị loại/);
   s.votes = { "0": "4", "1": "4" };
+  assert.match(outcome(s).reason, /Kẻ Chán Đời bị loại và thắng một mình/);
   assert.deepEqual(outcome(s).winners, ["4"]);
   s.cards[1] = "villager";
   assert.deepEqual(outcome(s).winners, ["4"]);
@@ -258,7 +271,7 @@ test("Tiên Tri lật từng lá giữa, không được soi thêm người ho�
     assert.throws(() => send(synced, "0", { op: "finishTurn" }));
     s = act(synced, "0", ":3");
     assert.equal(s.actions[0], undefined);
-    assert.match(s.notes[0], /Ma Sói.*Thợ Thuộc Da/);
+    assert.match(s.notes[0], /Ma Sói.*Kẻ Chán Đời/);
     assert.equal(view(s, "0", "ABCD").note, undefined);
     assert.throws(() => act(s, "0", ":2"));
     assert.notEqual(next(s).turn, s.turn);

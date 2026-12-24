@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Clock3, DoorOpen, Plus, UsersRound, Layers } from "lucide-react";
 import { Face, Guide } from "@/components/game/RoleCard";
+import RoomWords from "@/components/ui/RoomWords";
 import Modal from "@/components/ui/Modal";
 import { last, remember, send } from "@/lib/firebaseService";
 import { phases } from "@/lib/roles";
@@ -169,6 +170,7 @@ export default function Entrance() {
                 Bạn có thể chọn bộ bài và mời bạn bè sau khi tạo phòng.
               </p>
             )}
+            {mode === "join" && <RoomWords code={code} />}
             {error && (
               <p className="error" role="alert">
                 {error}

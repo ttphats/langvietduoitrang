@@ -70,51 +70,228 @@
   margin-bottom: 2px;
   font-size: 0.93em;
 }
-.lesson {
-  border: 1px solid #eed296;
-  border-radius: 17px 13px 16px 11px;
-  background: linear-gradient(105deg, #ffedc8, #f8dfb1 70%, #efd29e);
+/* Cẩm nang và phần điểm danh cùng dùng kính xanh trên nền tranh. */
+.lesson,
+.readiness {
+  border-radius: 21px;
+  border: 1px solid #cae2c938;
+  border-top-color: #ffe9b369;
+  background:
+    radial-gradient(ellipse at 0 0, #50836d42, transparent 56%),
+    linear-gradient(145deg, #103831e8, #071f1de8);
+  backdrop-filter: blur(16px) saturate(1.3);
   box-shadow:
-    inset 0 0 20px #89441833,
-    0 10px 24px #00140e88;
-  padding: 18px;
+    inset 0 1px 1px #ffedc51f,
+    0 10px 28px #0003;
+  padding: 0 17px;
+  min-width: 0;
 }
-.lesson h3 {
+.lessonItem {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 12px;
+  padding: 17px 0;
+  position: relative;
+}
+.lessonItem > svg {
+  width: 21px;
+  height: 21px;
+  margin-top: 1px;
+  color: #ffd58a;
+  stroke-width: 1.65;
+}
+.lessonItem h3 {
   font: bold 20px/1.2 var(--serif);
-  color: #742919;
+  color: #ffdfaa;
   margin-bottom: 5px;
 }
 .lesson p,
-.playing .lesson p {
+.playing .phase .lesson p,
+.manual .lesson p {
+  color: #e5eee6;
   font-size: 16px;
-  color: #382113;
-  line-height: 1.48;
+  line-height: 1.5;
+  text-wrap: pretty;
 }
-.lesson p + h3,
-.lesson p + p {
-  margin-top: 14px;
+.lessonItem + .lessonItem:before,
+.lesson details:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, #ffd89633, #fad6935e 36%, #afd8bb18);
 }
-.lesson .example {
-  border-left: 3px solid #ae492b;
-  margin: 16px 0 6px;
-  background: #fff7d975;
-  padding: 10px;
+.lesson .example h3,
+.lesson .example svg {
+  color: #a6e7c6;
 }
-.lesson .ink {
+.lesson details {
+  position: relative;
+  background: transparent;
   border: 0;
   border-radius: 0;
-  box-shadow: none;
-  background: none;
   padding: 0;
 }
 .lesson summary {
-  min-height: 44px;
+  min-height: 50px;
+  font-size: 15px;
+  color: var(--gold);
+  justify-content: center;
+  gap: 7px;
 }
-.lesson .ink[open] summary {
+.lesson summary:after {
+  display: none;
+}
+.lesson details[open] summary {
+  margin: 0 0 6px;
+}
+.lesson details[open] svg {
+  transform: rotate(180deg);
+}
+.lesson details p {
+  margin-bottom: 12px;
+}
+.lesson details p:last-child {
+  margin-bottom: 18px;
+}
+@media (max-width: 355px) {
+  .lesson {
+    padding: 0 13px;
+  }
+  .lessonItem {
+    gap: 8px;
+    grid-template-columns: 19px minmax(0, 1fr);
+    padding: 14px 0;
+  }
+  .lessonItem > svg {
+    width: 18px;
+    height: 18px;
+  }
+  .lessonItem h3 {
+    font-size: 19px;
+  }
+  .lesson p,
+  .playing .phase .lesson p,
+  .manual .lesson p {
+    font-size: 15px;
+  }
+}
+.readiness {
+  padding: 14px 16px;
+  text-align: left;
+}
+.readiness strong {
+  font: bold 19px/1.25 var(--serif);
+}
+.readiness .row > span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.readyMeter {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0;
+}
+.readyMeter i {
+  flex: 1;
+  height: 4px;
+  border-radius: 8px;
+  background: #bed6c830;
+  transition: background 0.35s;
+}
+.readyMeter .lit {
+  background: #ffce7d;
+  box-shadow: 0 0 9px #ffd38554;
+}
+.readiness ul {
   margin: 0;
+  padding: 0;
+  display: flex;
+  list-style: none;
+  flex-wrap: wrap;
+  gap: 6px;
 }
-.lesson details.ink[open] {
-  padding-bottom: 0;
+.readiness li {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  padding: 5px 10px;
+  border-radius: 15px;
+  background: #c5e6d21a;
+  color: var(--paper);
+  border: 1px solid #b9e7d425;
+  max-width: 100%;
+}
+.readiness li.mySeat {
+  color: #ffe1ab;
+  background: #ffed9821;
+  border-color: #fdda7c44;
+}
+.readyScene {
+  margin-top: clamp(18px, 21svh, 200px);
+}
+.readyScene .center {
+  gap: 10px;
+}
+.readyScene .readiness {
+  background: #031a1866;
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.opened :is(.lesson, .lesson summary, .readiness) {
+  scroll-margin-block: 16px calc(130px + env(safe-area-inset-bottom));
+}
+.readyAction {
+  position: sticky;
+  z-index: 2;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  text-align: center;
+  padding: 10px 5px 5px;
+  border: 1px solid #e2d7a442;
+  border-radius: 22px 22px 32px 32px;
+  background: #041f1df2;
+  box-shadow: 0 6px 23px #010c0bcc;
+  backdrop-filter: blur(18px);
+}
+.readyAction small {
+  display: block;
+  margin: 0 auto 8px;
+  color: var(--muted);
+  text-wrap: balance;
+  line-height: 1.32;
+}
+.readyAction .btn {
+  width: 100%;
+  padding-inline: 6px;
+  font-size: clamp(15px, 4.3vw, 17px);
+  min-height: 52px;
+  text-wrap: balance;
+}
+.deal .dealt {
+  grid-template-columns: minmax(0, 1fr);
+}
+.roomWords {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  padding: 7px 0;
+  font: 600 clamp(16px, 4.5vw, 19px)/1.35 var(--serif);
+  color: #fff1d8;
+  border-block: 1px solid #f1d69a33;
+}
+.roomWords .separator {
+  padding: 0 clamp(5px, 1.7vw, 10px);
+  color: #c8ae75;
+}
+.roomWords .cue {
+  white-space: nowrap;
+}
+.roomWords b {
+  color: #ffc369;
+}
+dialog .roomWords {
+  margin-top: 7px;
 }
 .playing.night::before {
   height: 0;

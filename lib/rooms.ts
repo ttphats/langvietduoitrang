@@ -1,5 +1,6 @@
 import { createHash, randomInt } from "node:crypto";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
+import { roomAlphabet } from "./roomCode";
 import { change, GameError, view, type State } from "./gameLogic";
 import { cloud, config, localOnly, lastOnline, root, ttl, type Presence } from "./firebase";
 import type { Command } from "../types/game";
@@ -13,8 +14,9 @@ type Room = {
 };
 const local = globalThis as typeof globalThis & { villageRooms?: Map<string, Room> };
 const memory = (local.villageRooms ??= new Map<string, Room>());
-const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const codeOf = () => Array.from({ length: 4 }, () => alphabet[randomInt(alphabet.length)]).join("");
+const codeOf = () =>
+  Array.from({ length: 4 }, () => roomAlphabet[randomInt(roomAlphabet.length)]).join("");
+class CodeInUse extends GameError {}
 const privateKey = () => {
   let key = process.env.FIREBASE_PRIVATE_KEY?.trim() ?? "";
   if (
@@ -133,13 +135,24 @@ export async function cleanup() {
 }
 export async function processCommand(token: string, c: Command) {
   const id = await identity(token);
-  const code = c.op === "create" ? codeOf() : c.code;
+  if (c.op !== "create") return applyCommand(id, c, c.code);
+  if (!cloud) await cleanup();
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      return await applyCommand(id, c, codeOf());
+    } catch (error) {
+      if (!(error instanceof CodeInUse)) throw error;
+    }
+  }
+  throw new GameError("Chưa tạo được mã phòng. Hãy thử lại.");
+}
+function applyCommand(id: string, c: Command, code?: string) {
   if (typeof code !== "string" || !/^[A-Z2-9]{4}$/.test(code))
     throw new GameError("Mã phòng gồm 4 ký tự.");
-  if (!cloud && c.op === "create") await cleanup();
   return transact(code, (entry) => {
     const now = Date.now();
     const room = entry && entry.expires > now ? entry : undefined;
+    if (room && c.op === "create") throw new CodeInUse();
     const current: State | null = room ? JSON.parse(room.data) : null;
     // A shared game URL may be opened before the visitor has a seat.
     // A failed restore must neither create membership nor reveal any room data.

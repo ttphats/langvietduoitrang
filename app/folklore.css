@@ -301,8 +301,8 @@
   --shine: #a63920;
 }
 .face.solo {
-  --suit: #5c3112;
-  --shine: #a56620;
+  --suit: #201d36;
+  --shine: #48446b;
 }
 .face.copy {
   --suit: #421b35;
@@ -314,6 +314,9 @@
   aspect-ratio: 3/4;
   background: url(/dong-ho.webp) 0 0/400% 300%;
   z-index: -1;
+}
+.print.tanner {
+  background: url(/ke-chan-doi.webp) center top/cover;
 }
 .print.wolf {
   background: url(/soi-dau-dan.webp) center/cover;

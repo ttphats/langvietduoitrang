@@ -12,7 +12,7 @@ export default function Reveal({ v, run }: { v: View; run: (c: Command) => void 
   const sides = [
     ...new Set(
       r.winners.map((id) =>
-        r.final[id] === "tanner" ? "Thợ Thuộc Da" : teams[roles[r.final[id]].team],
+        r.final[id] === "tanner" ? roles.tanner.name : teams[roles[r.final[id]].team],
       ),
     ),
   ];

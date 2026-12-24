@@ -87,9 +87,9 @@ export function outcome(s: State): Result {
     return team === "solo" ? killed.includes(id) : team === "village" ? village : wolves;
   });
   const reason = wolfDown
-    ? "Dân làng đã loại được Sói." + (tanner ? " Thợ Thuộc Da cũng bị loại và cùng thắng." : "")
+    ? "Dân làng đã loại được Sói." + (tanner ? ` ${roles.tanner.name} cũng bị loại và cùng thắng.` : "")
     : tanner
-      ? "Thợ Thuộc Da bị loại và thắng một mình."
+      ? `${roles.tanner.name} bị loại và thắng một mình.`
       : wolves
         ? "Có Sói trong làng và tất cả Sói đều sống."
         : village

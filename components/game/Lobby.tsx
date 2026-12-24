@@ -4,6 +4,8 @@ import { QRCodeSVG } from "qrcode.react";
 import { Copy, Share2, QrCode, Plus, Minus, Check } from "lucide-react";
 import { allRoles, deckIssue, maxCards, roles } from "@/lib/roles";
 import type { Role, Command, View } from "@/types/game";
+import RoomWords from "../ui/RoomWords";
+import { roomWords } from "@/lib/roomCode";
 import Modal from "../ui/Modal";
 import { Face, Guide } from "./RoleCard";
 import { Players } from "./PlayerCard";
@@ -26,7 +28,12 @@ export default function Lobby({
   async function share(link: boolean) {
     try {
       if (link && navigator.share) {
-        await navigator.share({ title: "Ma Sói Một Đêm", url: invite });
+        const hint = roomWords(v.code).join(" · ");
+        await navigator.share({
+          title: "Ma Sói Một Đêm",
+          text: "Mã phòng " + v.code + (hint ? " — " + hint : ""),
+          url: invite,
+        });
         return;
       }
       await navigator.clipboard.writeText(link ? invite : v.code);
@@ -63,6 +70,7 @@ export default function Lobby({
             </button>
           </div>
         </div>
+        <RoomWords code={v.code} />
         {copied && <small role="status">Đã sao chép</small>}
         <h2>Người chơi · {v.players.length}/15</h2>
         <Players
@@ -135,6 +143,10 @@ export default function Lobby({
       </div>
       {qr && (
         <Modal title="Mời bạn vào làng" onClose={() => setQR(false)}>
+          <div className="center">
+            <h3>{v.code}</h3>
+            <RoomWords code={v.code} />
+          </div>
           <QRCodeSVG value={invite} size={224} marginSize={3} style={{ alignSelf: "center" }} />
           <input aria-label="Liên kết mời" readOnly onFocus={(e) => e.target.select()} value={invite} />
         </Modal>

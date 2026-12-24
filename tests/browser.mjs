@@ -48,6 +48,11 @@ try {
   await wait(a, "Phòng chờ");
   const code = new URL(a.url()).searchParams.get("room");
   assert.equal(code.length, 4);
+  const cues = await a.locator(".roomWords .cue").allTextContents();
+  assert.equal(cues.length, 4);
+  await click(a, "Mã QR");
+  assert.deepEqual(await a.locator("dialog .cue").allTextContents(), cues);
+  await click(a, "Đóng");
   for (const [p, name] of [
     [b, "Bình"],
     [c, "Châu"],
@@ -64,6 +69,7 @@ try {
     }
     await p.getByRole("dialog", { name: "Vào phòng" }).waitFor();
     assert.equal(await p.locator("input").nth(1).inputValue(), code);
+    assert.deepEqual(await p.locator("dialog .cue").allTextContents(), cues);
     await p.locator("input").first().fill(name);
     await click(p, "Tham gia");
     await wait(p, "Phòng chờ");
@@ -107,14 +113,29 @@ try {
       await p.screenshot({ path: ".next/deal.png" });
     }
     await fit(p);
-    await click(p, "Tôi đã hiểu nhiệm vụ");
+    await p.locator(".lesson").evaluate((el) => el.scrollIntoView({ block: "start" }));
+    await p.waitForTimeout(820);
+    const lesson = await p.locator(".lesson").boundingBox();
+    const footer = await p.locator(".readyAction").boundingBox();
+    assert.ok(lesson.y + lesson.height <= footer.y);
+    await fit(p);
+    if (p !== c) await p.screenshot({ path: p === a ? ".next/guide.png" : ".next/guide-small.png" });
+    await click(p, "Tôi đã hiểu nhiệm vụ, sẵn sàng!");
     await p.locator(".dealt").waitFor({ state: "detached" });
+    if (p === a) {
+      await wait(a, "Bạn đã sẵn sàng!");
+      assert.deepEqual(await a.locator(".readiness li").allTextContents(), ["Bình", "Châu"]);
+      await a.waitForTimeout(600);
+      await a.screenshot({ path: ".next/waiting.png" });
+    }
+    if (p === b) await a.waitForFunction(() => document.querySelectorAll(".readiness li").length === 1);
   }
   const other = await b.context().newPage();
   await b.close();
   await other.goto(base);
   await other.getByText(/Tiếp tục ·/).click();
   await wait(other, "Ban đêm");
+  assert.equal(await other.locator(".readiness").count(), 0);
   await other.waitForTimeout(750);
   await other.screenshot({ path: ".next/night.png" });
   list[1] = other;

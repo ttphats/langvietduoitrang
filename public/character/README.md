@@ -13,8 +13,18 @@
 - `say-ruou.png` - Say Rượu 🍺
 - `mat-ngu.png` - Mất Ngủ 😴
 - `dan-lang.png` - Dân Làng 👨
-- `tho-thuoc-da.png` - Thợ Thuộc Da 🪢
 - `tho-san.png` - Thợ Săn 🏹
+
+## Kẻ Chán Đời
+
+Lá `tanner` dùng tranh riêng [ke-chan-doi.webp](../ke-chan-doi.webp), tạo bằng ImageGen tích hợp với [bộ tranh gốc](../dong-ho.webp) làm mẫu.
+
+<details>
+<summary>Lời nhắc tạo tranh</summary>
+
+Vẽ một tranh đơn dọc 3:4 cho lá Kẻ Chán Đời. Dùng bộ tranh đính kèm làm mẫu nét khắc gỗ Đông Hồ, màu phẳng, viền mực đen dày, giấy điệp vàng có hạt. Một anh nho sinh làng Việt trưởng thành, tóc búi hơi rối, áo chàm cổ chéo, má tì nặng lên lòng bàn tay, mắt mở hé liếc một chiếc lá vàng rơi, lông mày rũ và miệng trễ xuống, vẻ ngán ngẩm pha hài hước. Trăng son và mây cuộn sau đầu. Cận cảnh, khuôn mặt và bàn tay thật lớn ở nửa trên, phần dưới là vạt áo. Tranh tràn mép, không chữ, không khung, không chia ô, không dụng cụ thuộc da.
+
+</details>
 
 ## Quy cách
 

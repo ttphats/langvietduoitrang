@@ -93,7 +93,7 @@ export const roles = {
     "Bạn chọn Bình. Nếu bạn bị loại, Bình cũng bị loại dù chỉ có một phiếu.",
   ),
   tanner: make(
-    "Thợ Thuộc Da",
+    "Kẻ Chán Đời",
     10,
     "solo",
     "Bạn ngủ suốt đêm. Khi trời sáng, hãy nghe xem làng đang nghi ai.",
@@ -102,7 +102,7 @@ export const roles = {
 };
 export const goals = {
   village: "Khi cả làng loại được ít nhất một Ma Sói.",
-  wolves: "Khi có Sói trong làng và tất cả Sói sống sót, miễn là Thợ Thuộc Da không thắng.",
+  wolves: `Khi có Sói trong làng và tất cả Sói sống sót, miễn là ${roles.tanner.name} không thắng.`,
   solo: "Khi chính bạn bị loại, kể cả khi bị Thợ Săn kéo theo.",
   copy: "Thắng theo vai đã sao chép. Khi bị đổi bài, thắng theo lá cuối cùng.",
 };
