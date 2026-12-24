@@ -15,13 +15,23 @@ const local = globalThis as typeof globalThis & { villageRooms?: Map<string, Roo
 const memory = (local.villageRooms ??= new Map<string, Room>());
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const codeOf = () => Array.from({ length: 4 }, () => alphabet[randomInt(alphabet.length)]).join("");
+const privateKey = () => {
+  let key = process.env.FIREBASE_PRIVATE_KEY?.trim() ?? "";
+  if (
+    key.length >= 2 &&
+    ((key.startsWith('"') && key.endsWith('"')) || (key.startsWith("'") && key.endsWith("'")))
+  ) {
+    key = key.slice(1, -1);
+  }
+  return key.replace(/\\r\\n/g, "\n").replace(/\\n/g, "\n").replace(/\\r/g, "\r");
+};
 const admin = () =>
   getApps()[0] ??
   initializeApp({
     credential: cert({
       projectId: config.projectId,
       clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-      privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
+      privateKey: privateKey(),
     }),
   });
 
