@@ -1,0 +1,266 @@
+"use client";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { BookOpen, Clock3, LogOut, MoonStar } from "lucide-react";
+import type { Command, View } from "@/types/game";
+import { cloud, lastOnline, type Presence } from "@/lib/firebase";
+import { last, remember, RoomError, send, subscribe } from "@/lib/firebaseService";
+import { phases } from "@/lib/roles";
+import Lobby from "@/components/game/Lobby";
+import Night, { Deal } from "@/components/game/NightPhase";
+import Day from "@/components/game/DiscussionPhase";
+import Vote from "@/components/game/VotingPhase";
+import Reveal from "@/components/game/RevealPhase";
+import Modal from "@/components/ui/Modal";
+import { Handbook } from "@/components/game/RoleCard";
+
+function Room({ code }: { code: string }) {
+  const router = useRouter();
+  const [v, setView] = useState<View | null>(null);
+  const [presence, setPresence] = useState<Presence>({});
+  const [error, setError] = useState("");
+  const [guide, setGuide] = useState(false);
+  const [online, setOnline] = useState(true);
+  const [now, setNow] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
+  const offset = useRef(0);
+  const [since, setSince] = useState(0);
+  const exiting = useRef(false);
+  const accept = useCallback((next: View) => {
+    setView((old) => (old && old.revision > next.revision ? old : next));
+  }, []);
+  const exit = useCallback(() => {
+    if (exiting.current) return;
+    exiting.current = true;
+    if (localStorage.getItem(last) === code) localStorage.removeItem(last);
+    router.replace("/");
+  }, [code, router]);
+  useEffect(() => {
+    let live = true,
+      pending = false,
+      stop: (() => void) | undefined;
+    let stream = false;
+    async function sync() {
+      if (!live || pending || lock.current || exiting.current) return;
+      pending = true;
+      try {
+        const res = await send({ op: "sync", code });
+        if (!live || exiting.current) return;
+        if (!res.view) {
+          exit();
+          return;
+        }
+        const val = res.view;
+        offset.current = res.now - Date.now();
+        setSince(res.since);
+        setNow(res.now);
+        setPresence(res.presence);
+        setOnline(true);
+        if (!lock.current) accept(val);
+        if (!stream) {
+          setError("");
+          remember(val);
+          if (cloud) {
+            stop = await subscribe(val, accept, setPresence, setOnline, exit);
+            if (!live) stop();
+          }
+          stream = true;
+        }
+      } catch (e) {
+        if (!live) return;
+        if (e instanceof RoomError && /không còn|không tồn tại|Mã phòng/.test(e.message)) {
+          if (stream) {
+            exit();
+            return;
+          }
+          if (localStorage.getItem(last) === code) localStorage.removeItem(last);
+        }
+        setOnline(false);
+        if (!stream) setError(e instanceof Error ? e.message : "Chưa kết nối được.");
+      } finally {
+        pending = false;
+      }
+    }
+    void sync();
+    const timer = setInterval(() => setNow(Date.now() + offset.current), 400);
+    const poll = setInterval(
+      () => {
+        if (!cloud || !stream) void sync();
+      },
+      cloud ? 5000 : 1600,
+    );
+    const wake = () => {
+      if (!document.hidden) void sync();
+    };
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("online", wake);
+    return () => {
+      live = false;
+      stop?.();
+      clearInterval(timer);
+      clearInterval(poll);
+      document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("online", wake);
+    };
+  }, [accept, exit, code]);
+
+  const run = useCallback(
+    async (c: Command) => {
+      if (!v || lock.current || exiting.current) return;
+      lock.current = true;
+      const quiet = c.op === "advance" || c.op === "claim";
+      if (!quiet) {
+        setBusy(true);
+        setError("");
+      }
+      try {
+        const res = await send({
+          ...c,
+          code,
+          phase: v.phase,
+          turn: v.turn,
+          round: v.round,
+          revision: v.revision,
+        });
+        if (!res.view) {
+          exit();
+          return;
+        }
+        offset.current = res.now - Date.now();
+        setSince(res.since);
+        accept(res.view);
+        setPresence(res.presence);
+        setOnline(true);
+      } catch (e) {
+        if (!quiet) setError(e instanceof Error ? e.message : "Không thực hiện được. Vui lòng thử lại.");
+        else if (!(e instanceof RoomError)) setOnline(false);
+      } finally {
+        lock.current = false;
+        setBusy(false);
+      }
+    },
+    [v, code, accept, exit],
+  );
+  const lastHost = v ? lastOnline(presence[v.host]) : 0;
+  const expired = !!v?.until && now >= v.until;
+  const missing = !!v && v.host !== v.me && now - (lastHost || since) >= 60000;
+  const revision = v?.revision;
+  const latest = useRef(run);
+  useEffect(() => {
+    latest.current = run;
+  }, [run]);
+  useEffect(() => {
+    if (!expired && !missing) return;
+    const job = () =>
+      void latest.current(expired ? { op: "advance" } : { op: "claim", target: v?.host });
+    const delay = expired && v?.host === v?.me ? 0 : 400 + Math.random() * 1200;
+    const once = setTimeout(job, delay);
+    const retry = setInterval(job, 4000);
+    return () => {
+      clearTimeout(once);
+      clearInterval(retry);
+    };
+  }, [expired, missing, revision, v?.host, v?.me]);
+  useEffect(() => {
+    if (!error || revision === undefined) return;
+    const t = setTimeout(() => setError(""), 5500);
+    return () => clearTimeout(t);
+  }, [error, revision]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [v?.phase, v?.turn]);
+
+  if (!v)
+    return (
+      <main className="wrap stack center">
+        <MoonStar />
+        <h2>{error || "Đang vào làng…"}</h2>
+        <button className="btn" onClick={exit}>
+          Về trang chủ
+        </button>
+      </main>
+    );
+  const seconds = Math.max(0, Math.ceil((v.until - now) / 1000));
+  const offline = v.players
+    .filter((p) => p.id !== v.me && now - (lastOnline(presence[p.id]) || since) > (cloud ? 5000 : 6500))
+    .map((p) => p.id);
+  const canLeave = v.phase === "lobby" || v.phase === "result";
+  const props = { v, run, offline };
+  const duration = v.phase === "night" ? (v.turn === "copy" ? 45 : 25) : v.phase === "day" ? 300 : 60;
+  return (
+    <main className={"wrap stack playing " + v.phase}>
+      <div aria-hidden className="sky" />
+      <header className="row">
+        <div>
+          <small>
+            Phòng {code} · {v.players.find((p) => p.id === v.me)?.name}
+          </small>
+          <h1>{phases[v.phase]}</h1>
+        </div>
+        <div className="inline">
+          <button className="icon" onClick={() => setGuide(true)} aria-label="Xem các vai">
+            <BookOpen />
+          </button>
+          {canLeave && (
+            <button
+              className="icon"
+              aria-label="Rời phòng"
+              onClick={() => {
+                if (confirm("Bạn muốn rời phòng?")) void run({ op: "leave" });
+              }}
+            >
+              <LogOut />
+            </button>
+          )}
+        </div>
+      </header>
+      {!!v.until && (
+        <div className={"timer " + (seconds <= 5 ? "ending" : "")}>
+          <Clock3 size={19} />
+          {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+          <span
+            key={v.until}
+            style={{
+              transform: "scaleX(" + Math.min(1, Math.max(0, (v.until - now) / (duration * 1000))) + ")",
+            }}
+          />
+        </div>
+      )}
+      {!online && <aside role="status">Mất kết nối · Đang kết nối lại…</aside>}
+      {error && (
+        <aside className="error toast" role="alert">
+          {error}
+        </aside>
+      )}
+      <fieldset
+        className="stack phase"
+        disabled={busy || expired || !online}
+        key={v.phase + v.round + (v.turn ?? "")}
+      >
+        {v.phase === "lobby" && <Lobby {...props} />}
+        {v.phase === "deal" && <Deal {...props} />}
+        {v.phase === "night" && <Night key={v.action ?? "waiting"} {...props} />}
+        {v.phase === "day" && <Day {...props} />}
+        {v.phase === "vote" && <Vote {...props} />}
+        {v.phase === "result" && <Reveal {...props} />}
+      </fieldset>
+      {guide && (
+        <Modal title="Các vai trong ván" onClose={() => setGuide(false)}>
+          <Handbook deck={v.deck} />
+        </Modal>
+      )}
+    </main>
+  );
+}
+function CurrentRoom() {
+  const code = useSearchParams().get("room") ?? "";
+  return <Room code={code} key={code} />;
+}
+export default function Game() {
+  return (
+    <Suspense>
+      <CurrentRoom />
+    </Suspense>
+  );
+}

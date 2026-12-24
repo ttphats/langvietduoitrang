@@ -1,0 +1,145 @@
+import { createHash, randomInt } from "node:crypto";
+import { cert, getApps, initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { change, GameError, view, type State } from "./gameLogic";
+import { cloud, config, lastOnline, root, ttl, type Presence } from "./firebase";
+import type { Command } from "../types/game";
+
+type Room = {
+  data: string;
+  views: Record<string, string>;
+  expires: number;
+  presence?: Presence;
+  since: number;
+};
+const local = globalThis as typeof globalThis & { villageRooms?: Map<string, Room> };
+const memory = (local.villageRooms ??= new Map<string, Room>());
+const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const codeOf = () => Array.from({ length: 4 }, () => alphabet[randomInt(alphabet.length)]).join("");
+const admin = () =>
+  getApps()[0] ??
+  initializeApp({
+    credential: cert({
+      projectId: config.projectId,
+      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+      privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
+    }),
+  });
+
+async function identity(token: string) {
+  if (!cloud) {
+    if (process.env.VERCEL || process.env.NEXT_PUBLIC_FIREBASE_API_KEY)
+      throw new GameError("Máy chủ chưa cấu hình đủ Firebase.");
+    if (!/^[a-f0-9]{64}$/.test(token)) throw new GameError("Phiên đã hết hạn.");
+    return createHash("sha256").update(token).digest("hex").slice(0, 24);
+  }
+  const { uid } = await getAuth(admin())
+    .verifyIdToken(token)
+    .catch(() => {
+      throw new GameError("Không xác thực được phiên. Hãy tải lại trang.");
+    });
+  if (!/^[a-zA-Z0-9_-]{1,128}$/.test(uid)) throw new GameError("Phiên không hợp lệ.");
+  return uid;
+}
+async function database(path: string, init: RequestInit = {}) {
+  const token = await admin().options.credential!.getAccessToken();
+  const res = await fetch(config.databaseURL!.replace(/\/$/, "") + "/" + root + path, {
+    ...init,
+    cache: "no-store",
+    signal: AbortSignal.timeout(9000),
+    headers: {
+      Authorization: "Bearer " + token.access_token,
+      "Content-Type": "application/json",
+      ...init.headers,
+    },
+  });
+  if (!res.ok && res.status !== 412) throw new Error("Firebase " + res.status);
+  return res;
+}
+
+// Keep authoritative state and all per-player projections in the same conditional write.
+// JSON strings preserve empty lists and prevent RTDB from converting numeric maps to arrays.
+async function transact<T>(
+  code: string,
+  fn: (room: Room | undefined) => [Room | null | undefined, T],
+): Promise<T> {
+  const path = "/" + code + ".json";
+  for (let i = 0; i < 20; i++) {
+    const res = cloud ? await database(path, { headers: { "X-Firebase-ETag": "true" } }) : null;
+    const [next, answer] = fn(res ? ((await res.json()) ?? undefined) : memory.get(code));
+    if (next === undefined) return answer;
+    if (res) {
+      const tag = res.headers.get("etag");
+      if (!tag) throw new Error("Firebase ETag");
+      const saved = await database(path + "?print=silent", {
+        method: "PUT",
+        headers: { "if-match": tag },
+        body: JSON.stringify(next),
+      });
+      if (saved.status === 412) {
+        await saved.body?.cancel();
+        await new Promise((resolve) => setTimeout(resolve, randomInt(10, 80)));
+        continue;
+      }
+    } else if (next) memory.set(code, next);
+    else memory.delete(code);
+    return answer;
+  }
+  throw new GameError("Phòng đang bận. Hãy thử lại.");
+}
+export async function cleanup() {
+  const now = Date.now();
+  if (!cloud) {
+    for (const [code, r] of memory) if (r.expires <= now) memory.delete(code);
+    return;
+  }
+  const res = await database(".json?orderBy=%22expires%22&endAt=" + now + "&limitToFirst=200");
+  const keys = Object.keys((await res.json()) ?? {});
+  for (let i = 0; i < keys.length; i += 5)
+    await Promise.all(
+      keys
+        .slice(i, i + 5)
+        .map((code) => transact(code, (r) => [r && r.expires <= now ? null : undefined, true])),
+    );
+}
+export async function processCommand(token: string, c: Command) {
+  const id = await identity(token);
+  const code = c.op === "create" ? codeOf() : c.code;
+  if (typeof code !== "string" || !/^[A-Z2-9]{4}$/.test(code))
+    throw new GameError("Mã phòng gồm 4 ký tự.");
+  if (!cloud && c.op === "create") await cleanup();
+  return transact(code, (entry) => {
+    const now = Date.now();
+    const room = entry && entry.expires > now ? entry : undefined;
+    const current: State | null = room ? JSON.parse(room.data) : null;
+    if (!room && c.op !== "create") throw new GameError("Phòng không tồn tại hoặc đã hết hạn.");
+    const presence: Presence = { ...room?.presence };
+    if (!cloud) presence[id] = { local: now };
+    if (c.op === "claim" && current && room) {
+      const seen = lastOnline(presence[current.host]) || room.since;
+      if (now - seen < 60000) throw new GameError("Chủ phòng vẫn đang kết nối.");
+    }
+    const s = change(current, id, c, now);
+    const views: Record<string, string> = {};
+    for (const p of s.players) views[p.id] = JSON.stringify(view(s, p.id, code));
+    const mine = views[id];
+    for (const key of Object.keys(presence)) if (!Object.hasOwn(views, key)) delete presence[key];
+    const updated: Room = {
+      data: JSON.stringify(s),
+      views,
+      presence,
+      expires: now + ttl,
+      since: room && current?.host === s.host ? room.since : now,
+    };
+    const unchanged = cloud && room?.data === updated.data;
+    return [
+      unchanged ? undefined : s.players.length ? updated : null,
+      {
+        now,
+        view: mine ? JSON.parse(mine) : null,
+        presence,
+        since: updated.since,
+      },
+    ];
+  });
+}

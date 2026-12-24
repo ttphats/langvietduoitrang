@@ -1,0 +1,185 @@
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { ArrowRight, BookOpen, Clock3, DoorOpen, Plus, UsersRound, Layers } from "lucide-react";
+import { Face, Guide } from "@/components/game/RoleCard";
+import Modal from "@/components/ui/Modal";
+import { last, remember, send } from "@/lib/firebaseService";
+import { phases } from "@/lib/roles";
+import type { Role, View } from "@/types/game";
+
+export default function Entrance() {
+  const router = useRouter();
+  const param = useSearchParams().get("room")?.toUpperCase() ?? "";
+  const [focus, setFocus] = useState<Role>();
+  const [mode, setMode] = useState<"create" | "join" | null>(param ? "join" : null);
+  const [code, setCode] = useState(param);
+  const [name, setName] = useState("");
+  const [resume, setResume] = useState<View | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let live = true;
+    async function restore() {
+      const room = localStorage.getItem(last);
+      setName(localStorage.getItem("lang-viet.name") ?? "");
+      if (room)
+        try {
+          const { view } = await send({ op: "sync", code: room });
+          if (live && view) {
+            setResume(view);
+            if (param === room) router.replace("/game?room=" + room);
+          }
+        } catch {
+          /* A new room can still be joined. */
+        }
+    }
+    void restore();
+    return () => {
+      live = false;
+    };
+  }, [router, param]);
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!mode || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const { view } = await send({ op: mode, code, name });
+      if (view) {
+        remember(view);
+        router.push("/game?room=" + view.code);
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Chưa thể vào phòng.");
+      setBusy(false);
+    }
+  }
+  return (
+    <main className="landing">
+      <div className="panorama" aria-hidden>
+        <div className="moonlight" />
+        {Array.from({ length: 22 }, (_, i) => (
+          <i
+            className="spark"
+            key={i}
+            style={{
+              left: ((i * 37) % 99) + "%",
+              top: 30 + ((i * 13) % 42) + "%",
+              animationDuration: 6 + (i % 6) + "s",
+              animationDelay: -(i * 0.85) + "s",
+            }}
+          />
+        ))}
+      </div>
+      <div className="welcome">
+        <h1 aria-label="Ma Sói Một Đêm">
+          <span className="brush" aria-hidden />
+          <span className="subtitle">
+            <i /> Một đêm <i />
+          </span>
+        </h1>
+        <div className="fan" aria-label="Xem thử ba vai">
+          {(["trouble", "seer", "wolf"] as Role[]).map((role) => (
+            <button type="button" key={role} onClick={() => setFocus(role)}>
+              <Face role={role} />
+            </button>
+          ))}
+        </div>
+        <div className="dock">
+          <div className="meta">
+            <UsersRound /> 3–15 người <span /> <Clock3 /> 10–15 phút
+          </div>
+          <div className="actions">
+            {resume && (
+              <Link className="btn return" href={"/game?room=" + resume.code}>
+                Tiếp tục · {resume.code} · {phases[resume.phase]} <ArrowRight />
+              </Link>
+            )}
+            <button className="btn gold" onClick={() => setMode("create")}>
+              <Plus /> Tạo phòng
+            </button>
+            <button className="btn" onClick={() => setMode("join")}>
+              <DoorOpen /> Vào phòng
+            </button>
+          </div>
+          <nav className="bookmarks">
+            <Link href="/rules">
+              <BookOpen /> Cách chơi
+            </Link>
+            <Link href="/rules#vai">
+              <Layers /> 12 vai trò
+            </Link>
+          </nav>
+        </div>
+      </div>
+      {focus && (
+        <Modal title="Lá bài" onClose={() => setFocus(undefined)}>
+          <Guide role={focus} />
+        </Modal>
+      )}
+      {mode && (
+        <Modal
+          title={mode === "create" ? "Tạo phòng" : "Vào phòng"}
+          onClose={() => {
+            setMode(null);
+            setBusy(false);
+            setError("");
+          }}
+        >
+          <form className="stack" onSubmit={submit}>
+            <label>
+              Tên của bạn
+              <input
+                autoFocus
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Nhập tên để vào làng"
+                maxLength={20}
+              />
+            </label>
+            {mode === "join" ? (
+              <label>
+                Mã phòng
+                <input
+                  required
+                  value={code}
+                  onChange={(e) =>
+                    setCode(
+                      e.target.value
+                        .toUpperCase()
+                        .replace(/[^A-Z0-9]/g, "")
+                        .slice(0, 4),
+                    )
+                  }
+                  placeholder="4 ký tự"
+                  autoComplete="off"
+                  minLength={4}
+                  maxLength={4}
+                />
+              </label>
+            ) : (
+              <p className="inline">
+                <Layers />
+                Bạn có thể chọn bộ bài và mời bạn bè sau khi tạo phòng.
+              </p>
+            )}
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
+            <button
+              disabled={busy || !name.trim() || (mode === "join" && code.length !== 4)}
+              className="btn gold"
+            >
+              {busy ? "Đang kết nối…" : mode === "create" ? "Tạo phòng ngay" : "Tham gia"} <ArrowRight />
+            </button>
+          </form>
+        </Modal>
+      )}
+    </main>
+  );
+}

@@ -1,0 +1,21 @@
+import { processCommand } from "@/lib/rooms";
+import { GameError } from "@/lib/gameLogic";
+
+export async function POST(req: Request) {
+  try {
+    const raw = await req.text();
+    if (raw.length > 2048) throw new GameError("Yêu cầu quá dài.");
+    const command = JSON.parse(raw);
+    if (!command || typeof command.op !== "string") throw new GameError("Yêu cầu không hợp lệ.");
+    const token = req.headers.get("authorization")?.replace(/^Bearer /, "") ?? "";
+    const result = await processCommand(token, command);
+    return Response.json(result, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (e) {
+    if (e instanceof GameError) return Response.json({ error: e.message }, { status: 400 });
+    console.error("Lỗi máy chủ phòng", e instanceof Error ? e.name : "");
+    return Response.json(
+      { error: "Không kết nối được máy chủ phòng. Hãy kiểm tra cấu hình hoặc thử lại." },
+      { status: 503 },
+    );
+  }
+}
