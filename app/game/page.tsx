@@ -8,7 +8,8 @@ import { last, remember, RoomError, send, subscribe } from "@/lib/firebaseServic
 import { phases } from "@/lib/roles";
 import HostControls from "@/components/game/HostControls";
 import Lobby from "@/components/game/Lobby";
-import Night, { Deal } from "@/components/game/NightPhase";
+import { Deal } from "@/components/game/Deal";
+import Night from "@/components/game/NightPhase";
 import Day from "@/components/game/DiscussionPhase";
 import Vote from "@/components/game/VotingPhase";
 import Reveal from "@/components/game/RevealPhase";

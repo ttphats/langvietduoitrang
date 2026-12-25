@@ -20,8 +20,8 @@ export default function Rules() {
           "Chỉ thao tác khi được gọi. Bạn thức theo vai ban đầu. Xác nhận khi đã xem xong. Vai không có người chơi sẽ được bỏ qua, người chờ chỉ thấy làng đang ngủ.",
         ],
         [
-          "Tìm Sói lúc trời sáng",
-          "Nói chuyện trực tiếp hoặc qua cuộc gọi riêng. Chủ phòng mở bỏ phiếu khi cả làng đã sẵn sàng. Bạn có thể nói thật hoặc đánh lạc hướng. Hãy tìm người đang giữ lá Sói sau mọi lần đổi bài.",
+          `Tìm ${roles.wolf.name} lúc trời sáng`,
+          `Nói chuyện trực tiếp hoặc qua cuộc gọi riêng. Bạn có thể nói thật hoặc đánh lạc hướng. Hãy tìm người giữ lá ${roles.wolf.name} sau mọi lần đổi bài. Chủ phòng mở bỏ phiếu khi cả làng đã sẵn sàng.`,
         ],
         [
           "Bỏ phiếu kín",
@@ -41,12 +41,16 @@ export default function Rules() {
       <section className="box stack">
         <h2>Ai thắng?</h2>
         <p>
-          Dân làng thắng khi loại được Sói, hoặc khi không có Sói trong làng và không ai bị loại. Sói và
-          Tay Sai thắng nếu có Sói trong làng, tất cả Sói sống sót và {roles.tanner.name} không thắng.
+          Dân làng thắng khi loại được ít nhất một {roles.wolf.name}. Nếu trong làng không có {roles.wolf.name},
+          dân làng thắng khi không ai bị loại.
         </p>
         <p>
-          {roles.tanner.name} thắng nếu bị loại, kể cả khi bị Thợ Săn kéo theo. Nếu có Sói bị loại cùng,
-          phe Dân cũng thắng.
+          {roles.wolf.name} và {roles.minion.name} thắng khi có {roles.wolf.name} trong làng, cả bầy
+          sống sót và {roles.tanner.name} không thắng.
+        </p>
+        <p>
+          {roles.tanner.name} thắng nếu bị loại, kể cả khi bị Thợ Săn kéo theo. Nếu có {roles.wolf.name} bị
+          loại cùng, phe Dân cũng thắng.
         </p>
         <p>
           Chủ phòng có thể tạm dừng, chuyển quyền, hủy ván hoặc mời người chơi ra. Bài ở ghế trống được

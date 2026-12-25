@@ -1,10 +1,15 @@
 /* Two faces share a footprint so the table stays still while a card turns. */
+:root {
+  --turn-ease: cubic-bezier(0.32, 0.08, 0.18, 1);
+  --lift-ease: cubic-bezier(0.2, 0.78, 0.25, 1);
+}
 .rotor {
   display: block;
   position: relative;
   width: 100%;
   aspect-ratio: 2/3;
   transform-style: preserve-3d;
+  transform: rotateY(0deg);
 }
 .rotor > .cardBack,
 .rotor > .face {
@@ -20,7 +25,8 @@
   transform: rotateY(180deg);
 }
 .deal .dealt {
-  width: min(85vw, 43svh, 350px);
+  width: clamp(240px, calc((100svh - 302px) * 0.625), 350px);
+  max-width: 100%;
   margin: clamp(8px, 3svh, 28px) auto;
   gap: 12px;
 }
@@ -34,20 +40,38 @@
 }
 .discovery .rotor {
   aspect-ratio: 5/8;
-  transition: transform 0.55s cubic-bezier(0.3, 0.04, 0.18, 1);
+  transition: transform 0.48s var(--turn-ease);
 }
 .opened .rotor,
 .turns {
   transform: rotateY(180deg);
 }
 .closing .rotor {
-  transition-duration: 0.4s;
+  transition-duration: 0.36s;
 }
 .discovery .cardBack {
   box-shadow:
     0 0 0 1px #eeb96e,
     0 20px 44px #00110dcc,
     0 0 48px #ffcf7361;
+}
+.dealActions {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  gap: 8px;
+}
+.dealActions .btn {
+  padding: 8px 14px;
+  min-height: 44px;
+  gap: 6px;
+  font-size: 15px;
+  scroll-margin-block: 16px 140px;
+}
+@media (max-height: 700px) {
+  .deal .dealt {
+    margin-block: 6px;
+  }
 }
 .dealt .prompt {
   margin: auto;
@@ -338,11 +362,11 @@ dialog .roomWords {
   perspective: 850px;
 }
 .sight .rotor {
-  transition: transform 0.54s cubic-bezier(0.22, 0.06, 0.2, 1);
+  transition: transform 0.46s var(--turn-ease);
 }
 .sight button.lifting .rotor {
-  transform: rotateY(72deg) translateZ(5px);
-  transition-duration: 0.26s;
+  transform: rotateY(24deg) translateZ(8px);
+  transition: transform 0.24s var(--lift-ease);
 }
 .sight button:is(.seen, .covered) {
   color: var(--gold);
@@ -376,11 +400,17 @@ dialog .roomWords {
 .focused .cardName {
   font-size: clamp(16px, 11.5cqw, 31px);
 }
-.night .awake:has(.focused) > .inline .face {
-  width: 54px;
+.night .awake:has(.lookTable) > .inline .face {
+  width: 60px;
 }
-.night .awake:has(.focused) > .inline {
+.night .awake:has(.lookTable) > .inline {
   gap: 12px;
+}
+.nightTable button {
+  transition: none;
+}
+.nightTable button:disabled {
+  opacity: 1;
 }
 @media (max-width: 480px) {
   .lookTable.focused {
@@ -392,10 +422,16 @@ dialog .roomWords {
   padding-top: 18px;
   margin-top: 0;
 }
-.nightTable .cardBack {
-  transition:
-    transform 0.18s,
-    box-shadow 0.18s;
+.nightTable button[aria-pressed] .cardBack {
+  transition: transform 0.24s var(--lift-ease);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .nightTable button[aria-pressed="false"]:enabled:hover .cardBack {
+    transform: translateY(-4px);
+  }
+  .sight button:enabled:not(.seen, .covered, .lifting):hover .rotor {
+    transform: rotateY(10deg) translateZ(6px);
+  }
 }
 .nightTable button[aria-pressed="true"] {
   color: var(--gold);
@@ -414,6 +450,20 @@ dialog .roomWords {
   padding: 10px 0 max(10px, env(safe-area-inset-bottom));
   background: linear-gradient(transparent, #071f19ee 35%);
   border-radius: 24px;
+}
+.resultCards {
+  width: 100%;
+}
+.resultCards.concealed {
+  visibility: hidden;
+}
+.resultCards.concealed .journey::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  visibility: visible;
+  background: url(/trong-dong.webp) center/cover;
+  border-radius: 6% / 4%;
 }
 .receipt {
   display: flex;
@@ -434,6 +484,7 @@ dialog .roomWords {
   line-height: 1.3;
 }
 .journey {
+  position: relative;
   perspective: 950px;
 }
 .receipt.copy:has(~ .receipt) .seat {
@@ -529,8 +580,21 @@ dialog:has(.hostTools) {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .dealt:not(.opened, .closing) .discovery {
-    animation: driftCard 3s ease-in-out infinite alternate;
+  /* A short highlight travels across the print just as the front comes into view. */
+  :is(.opened .discovery, .sight .seen, .turns) .print::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 22%, #fff1bd57 48%, transparent 68%);
+    animation: cardLight 0.43s 0.13s backwards;
+    opacity: 0;
+  }
+  .swap .turns .print::after {
+    animation-delay: 0.81s;
+  }
+  .discovery .rotor,
+  .sight :is(.lifting, .seen) .rotor {
+    will-change: transform;
   }
   .opened .lesson {
     animation: rise 0.45s 0.25s backwards;
@@ -542,61 +606,56 @@ dialog:has(.hostTools) {
     animation-delay: 0.48s;
   }
   .actionResult:has(.swap) .secret {
-    animation-delay: 0.8s;
+    animation-delay: 0.68s;
   }
   .actionResult:has(.swap .turns) .secret {
-    animation-delay: 1.22s;
+    animation-delay: 1.04s;
   }
   .actionResult:has(.receipt) + .gold {
     animation: rise 0.26s 0.55s backwards;
   }
   .actionResult:has(.swap) + .gold {
-    animation-delay: 0.85s;
+    animation-delay: 0.72s;
   }
   .actionResult:has(.swap .turns) + .gold {
-    animation-delay: 1.35s;
+    animation-delay: 1.15s;
   }
   .turns {
-    animation: inspectCard 0.55s cubic-bezier(0.25, 0.08, 0.19, 1) backwards;
+    animation: inspectCard 0.48s var(--turn-ease) backwards;
   }
   .receipt.copy .turns {
-    animation-duration: 0.9s;
+    animation-duration: 0.55s;
   }
   .swap .journey {
-    animation: exchange 0.8s cubic-bezier(0.52, 0.05, 0.24, 1) backwards;
+    animation: exchange 0.68s ease-in-out backwards;
   }
   .swap .turns {
-    animation-delay: 0.8s;
+    animation-delay: 0.68s;
   }
   .resultFlip {
     animation: showResult 0.55s backwards;
   }
 }
-@keyframes driftCard {
-  from {
-    transform: translateY(3px) rotate(-1deg);
-  }
-  to {
-    transform: translateY(-6px) rotate(1deg);
-  }
+@keyframes cardLight {
+  from { transform: translateX(-95%); opacity: 0; }
+  35% { opacity: 1; }
+  to { transform: translateX(90%); opacity: 0; }
 }
 @keyframes inspectCard {
-  from {
-    transform: rotateY(0deg);
-  }
-  48% {
-    transform: translateZ(40px) rotateY(88deg);
-  }
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(180deg); }
 }
 @keyframes exchange {
   0% {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.35, 0, 0.65, 0.6);
   }
   50% {
-    transform: translate(calc(var(--offset) * 0.5), var(--arc)) rotate(var(--incline));
+    transform: translate3d(calc(var(--offset) * 0.5), var(--arc), 0) rotate(var(--incline));
+    animation-timing-function: cubic-bezier(0.35, 0.4, 0.65, 1);
   }
   100% {
-    transform: translateX(var(--offset));
+    transform: translate3d(var(--offset), 0, 0) rotate(0deg);
   }
 }
 @keyframes showResult {
@@ -607,4 +666,110 @@ dialog:has(.hostTools) {
   to {
     transform: perspective(500px) rotateY(0);
   }
+}
+
+/* Keep the practice table anchored as the number of visible cards changes. */
+dialog:has(.practice) {
+  width: min(96vw, 540px);
+  max-height: 95dvh;
+  margin: max(2.5dvh, env(safe-area-inset-top)) auto auto;
+  background:
+    linear-gradient(#05251fd9, #061f1cef 300px, #071e1b),
+    url(/san-dinh.webp) center top / auto 440px no-repeat;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.sheet:has(> .practice) {
+  padding: 12px 14px 6px;
+  gap: 4px;
+}
+.sheet:has(> .practice) > .row h2 {
+  font-size: 24px;
+}
+.practice {
+  gap: 12px;
+}
+.practice > small {
+  margin: -4px 0 2px;
+  line-height: 1.4;
+  color: #c7e2d9;
+}
+.practice .box {
+  background: linear-gradient(145deg, #18493ed9, #092620ea);
+  border-color: #deb87370;
+  box-shadow: inset 0 1px 1px #ffefc625;
+}
+.practice .awake > .inline .face {
+  width: 60px;
+}
+.practice .awake > .inline h2 {
+  font-size: clamp(22px, 6vw, 28px);
+}
+.practice p {
+  color: #f4eedc;
+}
+.practice .seat:only-child {
+  width: clamp(120px, 20svh, 190px);
+}
+.practice .actionResult, .practice .resultCards {
+  gap: 8px;
+}
+.practice .secret {
+  padding: 9px 12px;
+}
+.practice .sleeping {
+  margin: 0;
+  padding: 52px 0 20px;
+}
+.practice .scenarios {
+  display: flex;
+  padding: 3px;
+  border-radius: 17px;
+  background: #041916be;
+  border: 1px solid var(--line);
+}
+.scenarios button {
+  flex: 1;
+  font-size: 15px;
+  border-radius: 14px;
+  padding: 4px;
+  color: var(--muted);
+}
+.scenarios button[aria-pressed="true"] {
+  background: #245346;
+  color: var(--gold);
+  box-shadow: inset 0 0 0 1px #ffda8866;
+  font-weight: 600;
+}
+.practice .sticky {
+  gap: 4px;
+}
+@media (max-width: 380px) {
+  .sheet:has(> .practice) {
+    padding-inline: 9px;
+  }
+  .practice .box {
+    padding: 12px 10px;
+  }
+  .practice > small {
+    font-size: 13px;
+  }
+}
+@media (pointer: coarse) {
+  /* Avoid repeatedly blurring overlapping layers while the table moves. */
+  dialog, .playing .awake, .lesson, .readiness, .readyAction {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: #092621f5;
+  }
+  dialog::backdrop {
+    backdrop-filter: none;
+    background: #010e0be0;
+  }
+  .spark:nth-child(even) {
+    display: none;
+  }
+}
+body:has(dialog[open]) :is(.spark, .moonlight) {
+  animation-play-state: paused;
 }

@@ -1,8 +1,10 @@
 "use client";
 import { MoonStar, Trophy, Lightbulb, ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { allRoles, roles, teams, goals, mission, advanced } from "@/lib/roles";
+import { allRoles, roles, goals, advanced } from "@/lib/roles";
 import type { Role } from "@/types/game";
+import { Face } from "./Face";
+import { PracticeButton } from "./NightPractice";
 import Modal from "../ui/Modal";
 export function Art({ tile }: { tile: number }) {
   return (
@@ -13,33 +15,6 @@ export function Art({ tile }: { tile: number }) {
         backgroundPosition: ((tile % 4) * 100) / 3 + "% " + (Math.floor(tile / 4) * 100) / 3 + "%",
       }}
     />
-  );
-}
-export function Face({ role, count, large = false }: { role: Role; count?: number; large?: boolean }) {
-  const r = roles[role];
-  return (
-    <span className={"face " + r.team + (large ? " full" : "")}>
-      <span
-        className={"print " + role}
-        aria-hidden
-        style={
-          role === "wolf" || role === "tanner"
-            ? undefined
-            : { backgroundPosition: ((r.tile % 4) * 100) / 3 + "% " + Math.floor(r.tile / 4) * 50 + "%" }
-        }
-      />
-      <span className="caption">
-        {large && <small>{teams[r.team]}</small>}
-        <span className="cardName">{r.name}</span>
-        {large && (
-          <span className="skill">
-            <span>Nhiệm vụ của bạn</span>
-            {mission[role]}
-          </span>
-        )}
-      </span>
-      {!!count && <span className="stamp">×{count}</span>}
-    </span>
   );
 }
 export function Instructions({ role }: { role: Role }) {
@@ -59,7 +34,7 @@ export function Instructions({ role }: { role: Role }) {
           <h3>Bạn thắng khi nào?</h3>
           <p>
             {r.team === "village" && ["drunk", "robber", "awake"].includes(role)
-              ? "Nếu cuối đêm bạn ở phe Dân, hãy cùng làng loại ít nhất một Sói. Nếu đã đổi phe, bạn thắng theo lá mới."
+              ? `Nếu cuối đêm bạn ở phe Dân, hãy cùng làng loại ít nhất một ${roles.wolf.name}. Nếu đã đổi phe, bạn thắng theo lá mới.`
               : goals[r.team]}
           </p>
         </div>
@@ -76,7 +51,9 @@ export function Instructions({ role }: { role: Role }) {
           Xem thêm <ChevronDown size={18} aria-hidden />
         </summary>
         <p>{advanced[role]}</p>
-        {r.team === "village" && <p>Nếu không có Sói trong làng, phe Dân thắng khi không ai bị loại.</p>}
+        {r.team === "village" && (
+          <p>Nếu không có {roles.wolf.name} trong làng, phe Dân thắng khi không ai bị loại.</p>
+        )}
         <p>Phe của bạn được tính theo lá cuối đêm. Lá ở giữa bàn và ghế trống không tính thắng thua.</p>
       </details>
     </section>
@@ -87,6 +64,7 @@ export function Guide({ role }: { role: Role }) {
     <div className="guide">
       <h2 className="sr">{roles[role].name}</h2>
       <Face role={role} large />
+      <PracticeButton role={role} />
       <Instructions role={role} />
     </div>
   );
@@ -95,7 +73,7 @@ export function Handbook({ deck = allRoles }: { deck?: Role[] }) {
   const [selected, setSelected] = useState<Role>();
   return (
     <>
-      <p className="hint">Chạm một lá để đọc cách chơi và điều kiện thắng.</p>
+      <p className="hint">Chạm một lá để xem cách chơi và thử lượt đêm.</p>
       <div className="gallery">
         {allRoles
           .filter((r) => deck.includes(r))

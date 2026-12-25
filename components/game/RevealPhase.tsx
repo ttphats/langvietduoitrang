@@ -1,7 +1,7 @@
 import { Trophy } from "lucide-react";
 import { roles, teams } from "@/lib/roles";
 import type { Command, View } from "@/types/game";
-import { Face } from "./RoleCard";
+import { Face } from "./Face";
 export default function Reveal({ v, run }: { v: View; run: (c: Command) => void }) {
   const r = v.result!;
   const names = (list: string[]) =>

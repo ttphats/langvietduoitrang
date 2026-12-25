@@ -38,9 +38,19 @@ try {
   await a.waitForTimeout(850);
   await a.screenshot({ path: ".next/desktop.png" });
   await a.setViewportSize({ width: 390, height: 812 });
-  await click(a, "Ma Sói");
+  await click(a, "Lang Nhân");
   await a.waitForTimeout(800);
   await a.screenshot({ path: ".next/soi.png" });
+  await click(a, "Thử lượt đêm");
+  const practice = a.getByRole("dialog", { name: "Thử lượt đêm" });
+  await click(practice, "Có đồng bầy");
+  await practice.locator(".recognize.wolf").waitFor();
+  await click(practice, "Đơn độc");
+  await click(practice, "Bên trái");
+  await practice.locator(".focused .seen").waitFor();
+  await click(practice, "Hoàn thành lượt");
+  await click(practice, "Thử lại");
+  await click(practice, "Về hướng dẫn");
   await click(a, "Đóng");
   await click(a, "Tạo phòng");
   await a.locator("input").fill("An");
@@ -111,6 +121,12 @@ try {
       assert.equal(await p.locator(".guide h2").textContent(), role);
       await p.waitForTimeout(850);
       await p.screenshot({ path: ".next/deal.png" });
+      const tryTurn = await p.locator(".dealActions").boundingBox();
+      const ready = await p.locator(".readyAction").boundingBox();
+      assert.ok(tryTurn.y + tryTurn.height <= ready.y);
+      await click(p, "Thử lượt đêm");
+      await click(practice, "Về hướng dẫn");
+      assert.equal(await p.locator(".guide h2").textContent(), role);
     }
     await fit(p);
     await p.locator(".lesson").evaluate((el) => el.scrollIntoView({ block: "start" }));
@@ -148,7 +164,7 @@ try {
       if (await pick.count()) {
         await fit(p);
         const direct = (await p.locator(".sight").count()) > 0;
-        const seer = await p.getByRole("heading", { name: "Tiên Tri" }).isVisible();
+        const seer = await p.getByRole("heading", { name: "Thầy Bói" }).isVisible();
         await pick.first().click();
         if (direct) {
           await p.locator(".sight .seen .face").first().waitFor();
@@ -161,7 +177,7 @@ try {
             await p.locator(".sight .seen .face").nth(1).waitFor();
           }
         } else {
-          if ((await body(p)).includes("Kẻ Gây Rối")) {
+          if ((await body(p)).includes("Tráo Chủ")) {
             assert.ok(await p.locator(".night .sticky .gold").isDisabled());
             await pick.nth(1).click();
             await pick.nth(1).click();

@@ -7,7 +7,8 @@ import type { Role, Command, View } from "@/types/game";
 import RoomWords from "../ui/RoomWords";
 import { roomWords } from "@/lib/roomCode";
 import Modal from "../ui/Modal";
-import { Face, Guide } from "./RoleCard";
+import { Face } from "./Face";
+import { Guide } from "./RoleCard";
 import { Players } from "./PlayerCard";
 
 export default function Lobby({

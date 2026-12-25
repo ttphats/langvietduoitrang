@@ -1,104 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Check, Eye, EyeOff, MoonStar } from "lucide-react";
 import type { Command, Effect, Role, View } from "@/types/game";
 import { roles } from "@/lib/roles";
-import { Face, Instructions } from "./RoleCard";
+import { Face } from "./Face";
 
-type Props = { v: View; run: (c: Command) => void };
-function Readiness({ v, offline }: { v: View; offline: string[] }) {
-  const waiting = v.players.filter((p) => !v.ready.includes(p.id));
-  return (
-    <section className="readiness" aria-live="polite">
-      <div className="row">
-        <strong>Đang chờ</strong>
-        <span>
-          {v.ready.length}/{v.players.length} đã sẵn sàng
-        </span>
-      </div>
-      <div className="readyMeter" aria-hidden>
-        {v.players.map((p, i) => (
-          <i key={p.id} className={i < v.ready.length ? "lit" : ""} />
-        ))}
-      </div>
-      <ul>
-        {waiting.map(({ id, name }) => (
-          <li key={id} className={id === v.me ? "mySeat" : ""}>
-            {name}
-            {id === v.me ? " (bạn)" : offline.includes(id) ? " · mất kết nối" : ""}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-export function Deal({ v, run, offline }: Props & { offline: string[] }) {
-  const [open, setOpen] = useState(false);
-  const [closing, setClosing] = useState(false);
-  if (v.ready.includes(v.me))
-    return (
-      <section className="box stack readyScene">
-        <div className="center stack">
-          <MoonStar size={38} />
-          <h2>Bạn đã sẵn sàng!</h2>
-          <p>Giữ kín vai của bạn. Đêm sẽ bắt đầu khi mọi người đều sẵn sàng.</p>
-        </div>
-        <Readiness v={v} offline={offline} />
-      </section>
-    );
-  const role = v.mine!;
-  async function ready() {
-    setClosing(true);
-    setOpen(false);
-    window.scrollTo(0, 0);
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      await new Promise((resolve) => setTimeout(resolve, 420));
-    await run({ op: "ready" });
-    setClosing(false);
-  }
-  return (
-    <div className={"guide dealt" + (open ? " opened" : "") + (closing ? " closing" : "")}>
-      <button
-        className="discovery"
-        disabled={closing}
-        onClick={() => setOpen(!open)}
-        aria-label={open ? "Úp bài" : "Lật lá bài"}
-        aria-describedby={open ? "my-role" : undefined}
-      >
-        <span className="rotor" id="my-role" aria-hidden={!open}>
-          <span className="cardBack" />
-          <Face role={role} large />
-        </span>
-      </button>
-      {open ? (
-        <>
-          <h2 className="sr">{roles[role].name}</h2>
-          <button className="text" onClick={() => setOpen(false)}>
-            <EyeOff size={17} /> Úp bài tạm thời
-          </button>
-          <Instructions role={role} />
-          <Readiness v={v} offline={offline} />
-          <div className="readyAction">
-            <small>Khi tất cả sẵn sàng, đêm sẽ bắt đầu.</small>
-            <button className="btn gold" onClick={ready}>
-              Tôi đã hiểu nhiệm vụ, sẵn sàng!
-            </button>
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="center">
-            <button className="text prompt" disabled={closing} onClick={() => setOpen(true)}>
-              <Eye size={19} />
-              Chạm để khám phá vai của bạn
-            </button>
-            <small>Chỉ mình bạn được thấy lá bài này.</small>
-          </div>
-          <Readiness v={v} offline={offline} />
-        </>
-      )}
-    </div>
-  );
-}
+type Props = {
+  v: Pick<View, "me" | "players" | "turn" | "action" | "effects" | "note" | "copied">;
+  run: (c: Command) => void;
+};
 
 const center = ["Bên trái", "Chính giữa", "Bên phải"].map((name, i) => ({ id: ":" + (i + 1), name }));
 function SightGrid({
@@ -146,6 +55,12 @@ function SightGrid({
   );
 }
 
+function resetTableScroll(element: HTMLElement) {
+  const dialog = element.closest("dialog");
+  if (dialog) dialog.scrollTop = 0;
+  else window.scrollTo(0, 0);
+}
+
 function Look({
   v,
   run,
@@ -160,33 +75,43 @@ function Look({
   const table = useRef<HTMLDivElement>(null);
   const previous = useRef(new Map<string, DOMRect>());
   useLayoutEffect(() => {
-    if (v.action || !table.current || !previous.current.size) return;
-    window.scrollTo(0, 0);
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      for (const button of table.current.querySelectorAll("button[data-card]")) {
-        const from = previous.current.get(button.getAttribute("data-card")!);
-        if (!from) continue;
-        const to = button.getBoundingClientRect();
-        button.animate(
-          [
-            {
-              transformOrigin: "top left",
-              transform: `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / to.width})`,
-            },
-            { transformOrigin: "top left", transform: "none" },
-          ],
-          { duration: 510, easing: "cubic-bezier(.22,.06,.2,1)" },
-        );
-      }
-    }
+    const grid = table.current;
+    if (!grid) return;
+    if (!v.action) resetTableScroll(grid);
+    if (!previous.current.size) return;
+    // Measure the surviving cards together before starting any animations.
+    const positions = Array.from(grid.querySelectorAll<HTMLElement>("[data-card]"), (button) => ({
+      button,
+      from: previous.current.get(button.dataset.card!),
+      to: button.getBoundingClientRect(),
+    }));
     previous.current.clear();
-  }, [v.action]);
+    for (const { button, from, to } of positions) {
+      if (!from || !to.width) continue;
+      button.animate(
+        [
+          {
+            transformOrigin: "top left",
+            transform: `translate3d(${from.left - to.left}px, ${from.top - to.top}px, 0) scale(${from.width / to.width})`,
+          },
+          { transformOrigin: "top left", transform: "translate3d(0, 0, 0) scale(1)" },
+        ],
+        { duration: v.action ? 240 : 460, easing: "cubic-bezier(.2,.78,.25,1)" },
+      );
+    }
+  }, [v.action, middleStarted]);
   async function flip(id: string) {
     if (!v.action || pending || seen[id]) return;
     previous.current.clear();
-    table.current?.querySelectorAll("button[data-card]").forEach((button) => {
-      previous.current.set(button.getAttribute("data-card")!, button.getBoundingClientRect());
-    });
+    const firstMiddle = role === "seer" && !middleStarted && id.startsWith(":");
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      table.current?.querySelectorAll<HTMLElement>("[data-card]").forEach((button) => {
+        const key = button.dataset.card!;
+        if (key === id || seen[key] || (firstMiddle && key.startsWith(":"))) {
+          previous.current.set(key, button.getBoundingClientRect());
+        }
+      });
+    }
     setPending(id);
     try {
       await run({ op: "act", action: v.action, choices: [id] });
@@ -201,7 +126,7 @@ function Look({
       {v.action && (
         <p>
           {role === "wolf"
-            ? "Bạn là Sói đơn độc. Chạm một lá giữa bàn để lật xem."
+            ? `Bạn là ${roles.wolf.name} đơn độc. Chạm một lá giữa bàn để lật xem.`
             : role === "copy"
               ? "Chạm lá của một người để xem và sao chép vai của họ."
               : middleStarted
@@ -308,8 +233,9 @@ export default function Night({ v, run }: Props) {
     v.action === "seer" ||
     v.action === "copy" ||
     (v.turn !== "awake" && v.effects?.some((e) => e.kind === "reveal"));
-  useEffect(() => {
-    if (!looking || (v.copied && count === 1)) window.scrollTo(0, 0);
+  const panel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (panel.current && (!looking || (v.copied && count === 1))) resetTableScroll(panel.current);
   }, [count, looking, v.copied]);
   if (!v.turn)
     return (
@@ -327,7 +253,7 @@ export default function Night({ v, run }: Props) {
     !v.effects?.some((e) => e.kind === "pass" || (e.kind === "reveal" && v.turn === "wolf"));
   return (
     <>
-      <div className="box stack awake">
+      <div className="box stack awake" ref={panel}>
         <div className="inline">
           <Face role={role} />
           <div>
@@ -347,18 +273,17 @@ export default function Night({ v, run }: Props) {
         )}
         {(cardsOnly ? !v.action : v.note && !(looking && v.action === "wolf")) && (
           <div className="stack center actionResult">
-            {!hidden && (
-              <>
-                {!(looking && revealed) &&
-                  v.effects?.map((effect, i) => (
-                    <ActionCards key={i} effect={effect} me={v.me} turn={v.turn!} />
-                  ))}
+            {!(looking && revealed) && (
+              <div className={"stack resultCards" + (hidden ? " concealed" : "")} aria-hidden={hidden}>
+                {v.effects?.map((effect, i) => (
+                  <ActionCards key={i} effect={effect} me={v.me} turn={v.turn!} />
+                ))}
                 {!cardsOnly && (
                   <aside key={count} className="secret" role="status">
                     {v.note}
                   </aside>
                 )}
-              </>
+              </div>
             )}
             {!v.action && (
               <button className="text" onClick={() => setHidden(!hidden)}>

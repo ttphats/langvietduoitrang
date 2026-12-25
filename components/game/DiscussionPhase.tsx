@@ -1,5 +1,6 @@
 import { Players } from "./PlayerCard";
 import { Art } from "./RoleCard";
+import { roles } from "@/lib/roles";
 import type { Command, View } from "@/types/game";
 export default function Day({
   v,
@@ -19,7 +20,7 @@ export default function Day({
         </div>
         <p>
           Hãy nói chuyện trực tiếp hoặc qua cuộc gọi riêng. Ai đã xem bài? Ai đã tráo bài? Cùng tìm người
-          đang giữ lá Sói.
+          đang giữ lá {roles.wolf.name}.
         </p>
         <aside>Phe của bạn được tính theo lá cuối đêm. Không được lật bài lúc này.</aside>
         <Players v={v} offline={offline} />

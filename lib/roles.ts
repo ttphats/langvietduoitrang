@@ -2,7 +2,7 @@ import type { Role } from "../types/game";
 
 export const teams = {
   village: "Phe Dân",
-  wolves: "Phe Ma Sói",
+  wolves: "Phe Lang Nhân",
   solo: "Độc lập",
   copy: "Theo vai sao chép",
 };
@@ -20,70 +20,70 @@ export const roles = {
     11,
     "copy",
     "Xem bài một người khác và nhận vai đó. Làm theo hướng dẫn ngay khi sao chép. Vai mới đi theo lá Song Trùng nếu lá bị tráo.",
-    "Nếu sao chép Tiên Tri, bạn soi ngay trong lượt này. Nếu sao chép Sói, bạn thức cùng bầy Sói.",
+    "Sao chép Thầy Bói thì bạn soi ngay trong lượt này. Sao chép Lang Nhân thì bạn thức cùng bầy.",
   ),
   wolf: make(
-    "Ma Sói",
+    "Lang Nhân",
     0,
     "wolves",
-    "Nhận diện những Sói khác. Nếu chỉ mình bạn thức, bạn được xem một lá giữa bàn.",
+    "Nhìn xem ai cùng bầy. Nếu chỉ mình bạn thức, bạn được xem một lá giữa bàn.",
     "Khi thấy lá Dân Làng ở giữa, bạn có thể giả làm Dân Làng lúc tranh luận.",
   ),
   minion: make(
     "Tay Sai",
     1,
     "wolves",
-    "Bạn sẽ được thấy ai là Ma Sói. Ma Sói không biết bạn là đồng đội.",
-    "Nếu cả làng nghi An là Sói, bạn có thể cố tình khiến mọi người nghi ngờ mình để cứu An.",
+    "Bạn biết ai là Lang Nhân, nhưng cả bầy không biết bạn là đồng đội.",
+    "Nếu cả làng nghi An là Lang Nhân, bạn có thể cố tình khiến mọi người nghi ngờ mình để cứu An.",
   ),
   mason: make(
-    "Hội Tam Điểm",
+    "Huynh Đệ",
     2,
     "village",
-    "Nhìn xem ai thức cùng mình. Hai lá Hội Tam Điểm luôn được đưa vào bộ bài cùng nhau.",
+    "Nhìn xem ai là huynh đệ của mình. Hai lá Huynh Đệ luôn đi thành cặp trong bộ bài.",
     "Nếu không thấy đồng đội, lá còn lại có thể nằm giữa bàn.",
   ),
   seer: make(
-    "Tiên Tri",
+    "Thầy Bói",
     3,
     "village",
     "Xem bài của một người khác hoặc hai lá khác nhau giữa bàn. Không được đổi bài.",
-    "Bạn thấy Nam là Sói lúc soi. Sau đó Nam vẫn có thể bị đổi bài.",
+    "Bạn soi thấy Nam giữ lá Lang Nhân. Đến sáng, lá ấy có thể đã sang tay người khác.",
   ),
   robber: make(
-    "Đạo Tặc",
+    "Đạo Chích",
     4,
     "village",
     "Bạn có thể đổi bài với một người khác rồi xem lá vừa lấy. Không thực hiện kỹ năng của lá mới.",
-    "Lấy bài Sói của Lan thì bạn có thể phải giúp Sói thắng.",
+    "Nếu lấy lá Lang Nhân của Lan và giữ đến sáng, bạn phải giúp cả bầy sống sót.",
   ),
   trouble: make(
-    "Kẻ Gây Rối",
+    "Tráo Chủ",
     5,
     "village",
     "Bạn có thể tráo bài của hai người khác. Bạn không được xem hai lá này.",
     "Nếu vừa đổi bài An và Hà, hãy hỏi cả hai đã thấy gì trước khi tiết lộ.",
   ),
   drunk: make(
-    "Say Rượu",
+    "Bợm Rượu",
     6,
     "village",
     "Bắt buộc đổi bài của mình với một lá giữa bàn. Bạn không được xem bài mới.",
-    "Nếu đổi với lá Sói, bạn có thể thành Sói mà không hề biết.",
+    "Bạn có thể đổi trúng lá Lang Nhân mà chẳng hay biết.",
   ),
   awake: make(
     "Mất Ngủ",
     7,
     "village",
     "Cuối đêm bạn được nhìn lại lá bài trước mặt để biết vai hiện tại của mình.",
-    "Nếu thấy lá Đạo Tặc, rất có thể bạn đã bị lấy bài trong đêm.",
+    "Nếu thấy lá Đạo Chích, rất có thể bạn đã bị lấy bài trong đêm.",
   ),
   villager: make(
     "Dân Làng",
     8,
     "village",
     "Bạn ngủ suốt đêm. Ban ngày hãy đối chiếu lời khai của mọi người.",
-    "Hỏi ai đã đổi bài, rồi xếp các hành động theo thứ tự để tìm Sói.",
+    "Hỏi ai đã đổi bài, rồi xếp các hành động theo thứ tự để tìm Lang Nhân.",
   ),
   hunter: make(
     "Thợ Săn",
@@ -101,42 +101,42 @@ export const roles = {
   ),
 };
 export const goals = {
-  village: "Khi cả làng loại được ít nhất một Ma Sói.",
-  wolves: `Khi có Sói trong làng và tất cả Sói sống sót, miễn là ${roles.tanner.name} không thắng.`,
+  village: "Khi cả làng loại được ít nhất một Lang Nhân.",
+  wolves: `Khi có Lang Nhân trong làng, cả bầy sống sót và ${roles.tanner.name} không thắng.`,
   solo: "Khi chính bạn bị loại, kể cả khi bị Thợ Săn kéo theo.",
   copy: "Thắng theo vai đã sao chép. Khi bị đổi bài, thắng theo lá cuối cùng.",
 };
 export const mission: Record<Role, string> = {
   wolf: "Che giấu thân phận và giúp cả bầy sống sót.",
-  minion: "Bảo vệ Ma Sói bằng cách đánh lạc hướng dân làng.",
-  mason: "Tìm người cùng hội để cùng kiểm tra lời kể của cả làng.",
-  seer: "Tìm manh mối về lá Sói rồi giúp cả làng ghép các lời kể.",
-  robber: "Chọn xem có nên lấy bài của ai đó. Nhớ lá mới để biết mình theo phe nào.",
-  trouble: "Làm xáo trộn vị trí các lá bài để thử lời khai của hai người.",
-  drunk: "Hỏi xem ai đã soi bài giữa bàn để đoán vai mới của bạn.",
+  minion: "Bảo vệ Lang Nhân bằng cách đánh lạc hướng dân làng.",
+  mason: "Nhận mặt huynh đệ, cùng nhau đối chiếu lời kể của dân làng.",
+  seer: "Soi bài để giúp làng lần ra dấu vết của Lang Nhân.",
+  robber: "Nếu ra tay, hãy nhớ lá vừa lấy để biết mình theo phe nào.",
+  trouble: "Tráo bài hai người khác rồi nghe xem họ kể gì lúc sáng.",
+  drunk: "Hỏi xem ai đã soi bài giữa bàn để đoán mình vừa đổi được lá gì.",
   awake: "Kiểm tra xem có ai tráo bài của bạn trong đêm.",
-  villager: "Lắng nghe, tìm điểm mâu thuẫn và cùng làng tìm Sói.",
-  hunter: "Nhắm đúng Sói khi bỏ phiếu vì bạn có thể kéo người đó theo.",
+  villager: "Lắng nghe, tìm điểm mâu thuẫn và cùng làng tìm Lang Nhân.",
+  hunter: "Nhắm đúng Lang Nhân khi bỏ phiếu vì bạn có thể kéo người đó theo.",
   tanner: "Làm cho mọi người nghi ngờ và bỏ phiếu loại bạn.",
   copy: "Mượn vai của một người khác. Từ đó bạn có cùng mục tiêu với vai vừa thấy.",
 };
 export const advanced: Record<Role, string> = {
   wolf: "Chỉ những người thức cùng bầy mới nhận ra nhau. Bạn không biết ai là Tay Sai.",
   minion:
-    "Bạn không phải Sói. Nếu Sói còn sống, bạn có thể hy sinh để cứu bầy. Nếu không có Sói trong làng, bạn không thắng.",
-  mason: "Hai lá luôn đi thành cặp trong bộ bài. Người Song Trùng sao chép vai này cũng thức cùng hội.",
-  seer: "Bạn chỉ biết lá tại lúc soi. Hãy hỏi Đạo Tặc và Kẻ Gây Rối xem sau đó bài đi đâu.",
-  robber: "Nếu bỏ qua, bài vẫn ở chỗ cũ. Nếu lấy lá Sói, hãy bảo vệ bầy Sói trừ khi bạn lại bị đổi bài.",
+    "Bạn có thể hy sinh để cứu cả bầy. Nếu không có Lang Nhân trong làng, một mình Tay Sai không thể thắng.",
+  mason: "Nếu Người Song Trùng sao chép vai Huynh Đệ, người đó cũng thức cùng hai anh em.",
+  seer: "Bạn chỉ biết lá bài lúc soi. Hãy hỏi Đạo Chích và Tráo Chủ xem sau đó bài đi đâu.",
+  robber: "Nếu bỏ qua, bài vẫn ở chỗ cũ. Nếu lấy lá Lang Nhân, hãy bảo vệ cả bầy trừ khi bạn lại bị đổi bài.",
   trouble: "Bạn có thể giữ nguyên hai lá. Nếu chỉ còn một người khác trong ván, hãy chọn không tráo.",
-  drunk: "Bạn không được bỏ lượt. Nếu đổi trúng lá Sói, bạn có thể trở thành Sói duy nhất.",
+  drunk: "Bạn không được bỏ lượt. Sau khi đổi bài, bạn có thể là Lang Nhân duy nhất trong làng.",
   awake:
     "Nếu nhìn thấy lá Song Trùng, bạn theo phe mà lá đó đã sao chép. Bạn không được xem lại lượt sao chép.",
   villager: "Nếu ai đó lấy bài của bạn, vai mới có thể đưa bạn sang phe khác dù bạn đã ngủ cả đêm.",
   hunter:
     "Nếu bạn bị loại, người bạn bỏ phiếu cũng bị loại. Quyền này thuộc người giữ lá Thợ Săn cuối đêm.",
   tanner:
-    "Nếu Sói cũng bị loại, bạn cùng thắng với phe Dân. Phe Ma Sói và Tay Sai luôn thua khi bạn thắng.",
-  copy: "Tiên Tri, Đạo Tặc, Kẻ Gây Rối, Say Rượu và Tay Sai dùng khả năng ngay. Sói, Hội Tam Điểm và Mất Ngủ chờ đúng lượt. Vai sao chép đi theo lá Song Trùng.",
+    "Nếu Lang Nhân cũng bị loại, bạn cùng thắng với phe Dân. Lang Nhân và Tay Sai luôn thua khi bạn thắng.",
+  copy: "Thầy Bói, Đạo Chích, Tráo Chủ, Bợm Rượu và Tay Sai dùng khả năng ngay. Lang Nhân, Huynh Đệ và Mất Ngủ chờ đúng lượt. Vai sao chép đi theo lá Song Trùng.",
 };
 export const allRoles = Object.keys(roles) as Role[];
 export const order: Role[] = [
@@ -179,8 +179,8 @@ export function deckIssue(deck: Role[], n: number) {
   if (n < 3) return "Cần ít nhất 3 người";
   const diff = n + 3 - deck.length;
   if (diff) return diff > 0 ? "Chọn thêm " + diff + " lá" : "Bỏ bớt " + -diff + " lá";
-  if (!deck.includes("wolf")) return "Cần ít nhất 1 lá Ma Sói";
-  if (deck.filter((r) => r === "mason").length === 1) return "Cần đủ cặp Hội Tam Điểm";
+  if (!deck.includes("wolf")) return `Cần ít nhất 1 lá ${roles.wolf.name}`;
+  if (deck.filter((r) => r === "mason").length === 1) return `Cần đủ cặp ${roles.mason.name}`;
   return "";
 }
 export const phases = {

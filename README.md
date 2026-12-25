@@ -30,9 +30,11 @@ Mở [http://localhost:3000](http://localhost:3000) để chơi game.
 ## 🎯 Cách chơi
 
 1. Nhóm 3–15 người vào phòng. Chủ phòng chọn số lá bằng số người cộng ba. Mỗi người lật bài riêng và bấm **Tôi đã hiểu nhiệm vụ**.
-2. Hệ thống gọi lần lượt những vai có người giữ. Sói đơn độc và Tiên Tri chạm để lật bài. Khi tráo, chọn đủ lá rồi bấm **Tráo bài**. Kẻ Gây Rối và Đạo Tặc có thể bỏ qua. Mỗi người tự kết thúc lượt sau khi xem xong.
+2. Hệ thống gọi lần lượt những vai có người giữ. Lang Nhân đơn độc và Thầy Bói chạm để lật bài. Khi tráo, chọn đủ lá rồi bấm **Tráo bài**. Tráo Chủ và Đạo Chích có thể bỏ qua. Mỗi người tự kết thúc lượt sau khi xem xong.
 3. Thảo luận trực tiếp hoặc qua ứng dụng gọi riêng. Chủ phòng bấm **Bắt đầu bỏ phiếu** khi cả làng đã sẵn sàng.
 4. Mỗi người chọn một người khác. Khi đủ phiếu, cả làng cùng xem kết quả theo lá cuối đêm. Luật chi tiết ở trang `/rules`.
+
+**Thử lượt đêm** ngay dưới lá bài trong cẩm nang hoặc khi nhận bài. Bạn có thể tập lật, tráo, sao chép và nhận diện đồng đội trên bàn mẫu. Chọn **Làm lại** để thử cách khác hoặc **Về hướng dẫn** để quay lại. Thao tác thử chỉ diễn ra trên thiết bị của bạn.
 
 Nếu đóng trình duyệt, hãy mở lại trên cùng thiết bị và trình duyệt, rồi chọn **Tiếp tục**. Xóa dữ liệu trình duyệt hoặc kết thúc phiên ẩn danh có thể làm mất quyền vào ghế cũ.
 

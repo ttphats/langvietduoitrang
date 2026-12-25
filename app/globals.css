@@ -49,8 +49,8 @@ a {
     filter 0.15s;
   min-height: 44px;
 }
-button:active:not(:disabled),
-.btn:active {
+button:active:not(:disabled, .fan button, .nightTable button, .discovery),
+a.btn:active {
   transform: scale(0.98);
 }
 button:disabled {
@@ -157,10 +157,10 @@ input::placeholder {
     inset 0 1px #ffffff0d;
   overflow-wrap: anywhere;
 }
-.btn:hover,
-.target:hover,
-.icon:hover {
-  filter: brightness(1.14);
+@media (hover: hover) and (pointer: fine) {
+  :is(.btn, .target, .icon):hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
 }
 .btn.gold {
   background: linear-gradient(#ffda8d, #ffb953);
@@ -499,7 +499,7 @@ details {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *, *::before, *::after {
     animation: none !important;
     transition: none !important;
   }
@@ -692,7 +692,6 @@ details {
   .phase,
   .secret,
   dialog[open],
-  .playing .awake,
   .result .roleRow,
   details[open] .stack {
     animation: rise 0.46s cubic-bezier(0.18, 0.78, 0.23, 1) backwards;

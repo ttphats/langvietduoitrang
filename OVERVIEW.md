@@ -43,14 +43,14 @@
    - ✅ Hiển thị role với description
    - ✅ Modal action cho từng role:
      - Người Song Trùng sao chép vai một người khác
-     - Ma Sói: Xem đồng đội hoặc 1 lá giữa
-     - Minion: Xem Ma Sói
-     - Mason: Nhận diện người cùng Hội Tam Điểm
-     - Seer: Chọn 1 người HOẶC 2 lá giữa
-     - Robber: Chọn 1 người để cướp role
-     - Troublemaker: Chọn 2 người để đổi
-     - Drunk: Chọn 1 lá giữa để đổi
-     - Insomniac: Xem role hiện tại
+     - Lang Nhân nhận mặt đồng bầy, nếu đơn độc có thể xem một lá giữa bàn
+     - Tay Sai nhận mặt Lang Nhân
+     - Huynh Đệ nhận ra nhau
+     - Thầy Bói xem bài của một người khác hoặc hai lá giữa bàn
+     - Đạo Chích có thể đổi bài với một người khác rồi xem lá mới
+     - Tráo Chủ có thể tráo bài của hai người khác mà không xem
+     - Bợm Rượu phải đổi bài với một lá giữa bàn mà không xem
+     - Mất Ngủ xem lại lá của mình cuối đêm
    - ✅ Hiển thị thông tin đã xem
 
 4. **Discussion Phase**

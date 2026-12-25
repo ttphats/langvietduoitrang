@@ -2,7 +2,9 @@ import { roomWords, roomAlphabet } from "../lib/roomCode";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { change, view, outcome, type State } from "../lib/gameLogic";
-import { preset, deckIssue, allRoles } from "../lib/roles";
+import { nightView } from "../lib/night";
+import { practiceStep, startPractice } from "../lib/nightPractice";
+import { preset, deckIssue, allRoles, order } from "../lib/roles";
 import type { Command, Role } from "../types/game";
 
 test("Bốn từ gợi nhớ khớp chữ đầu kể cả khi mã phòng lặp chữ", () => {
@@ -86,11 +88,11 @@ test("Bộ gợi ý và một ván đủ lượt từ 3 đến 15 người", () 
   }
   assert.throws(() => change(room(15), "x", { op: "join", name: "Tràn" }));
 });
-test("Sói đơn độc, Tiên Tri, đổi bài nối tiếp, Mất Ngủ nhìn bài cuối", () => {
+test("Lang Nhân đơn độc, Thầy Bói, đổi bài nối tiếp, Mất Ngủ nhìn bài cuối", () => {
   let s = game("wolf", "seer", "robber", "trouble", "drunk", "awake");
   assert.throws(() => act(s, "1", "0"));
   s = act(s, "0", ":1");
-  assert.match(s.notes[0], /Ma Sói/);
+  assert.match(s.notes[0], /Lang Nhân/);
   assert.equal(view(s, "1", "ABCD").note, undefined);
   s = next(s);
   assert.throws(() => act(s, "1", ":2", ":2"));
@@ -108,7 +110,7 @@ test("Sói đơn độc, Tiên Tri, đổi bài nối tiếp, Mất Ngủ nhìn 
   assert.equal(s.cards[4], "tanner");
   assert.doesNotMatch(s.notes[4], /Chán Đời/);
   s = next(s);
-  assert.match(s.notes[5], /Ma Sói/);
+  assert.match(s.notes[5], /Lang Nhân/);
   assert.equal(next(s).phase, "day");
 });
 test("Song Trùng sao chép cả 11 vai còn lại, không thức hành động hai lần", () => {
@@ -122,7 +124,7 @@ test("Song Trùng sao chép cả 11 vai còn lại, không thức hành động 
       assert.equal(outcome(s).final[2], "robber");
       assert.equal(outcome(s).final[0], "villager");
     }
-    if (role === "minion") assert.match(s.notes[0], /Không có Sói/);
+    if (role === "minion") assert.match(s.notes[0], /Không có Lang Nhân/);
     while (s.phase === "night") {
       s = next(s);
       assert.equal(s.actions[0], undefined);
@@ -130,7 +132,7 @@ test("Song Trùng sao chép cả 11 vai còn lại, không thức hành động 
     }
   }
 });
-test("Tay Sai chỉ biết Sói, hai Hội Tam Điểm nhận nhau", () => {
+test("Tay Sai chỉ biết Lang Nhân, hai Huynh Đệ nhận nhau", () => {
   let s = game("wolf", "wolf", "minion", "mason", "mason");
   assert.equal(s.actions[0], undefined);
   assert.doesNotMatch(s.notes[0], /Bạn 2/);
@@ -139,7 +141,7 @@ test("Tay Sai chỉ biết Sói, hai Hội Tam Điểm nhận nhau", () => {
   s = next(s);
   assert.match(s.notes[3], /Bạn 4/);
 });
-test("Đồng phiếu, Thợ Săn kéo Sói, Kẻ Chán Đời đồng thắng", () => {
+test("Đồng phiếu, Thợ Săn kéo Lang Nhân, Kẻ Chán Đời đồng thắng", () => {
   const s = game("hunter", "wolf", "minion", "villager", "tanner", "villager");
   s.votes = { "0": "1", "1": "0", "2": "4", "3": "0", "4": "3", "5": "4" };
   assert.deepEqual(outcome(s).killed, ["0", "4", "1"]);
@@ -187,7 +189,7 @@ test("Lượt riêng, không lộ tiến độ, không tự hết giờ và khô
   assert.equal(view(s, "1", "ABCD").note, undefined);
   assert.equal(next(s).phase, "day");
 });
-test("Từng Sói phải xác nhận, chỉ chủ phòng quản lý và mở bỏ phiếu", () => {
+test("Từng Lang Nhân phải xác nhận, chỉ chủ phòng quản lý và mở bỏ phiếu", () => {
   let s = game("villager", "wolf", "wolf");
   s = send(s, "1", { op: "finishTurn" });
   assert.equal(view(s, "1", "ABCD").turn, undefined);
@@ -241,7 +243,7 @@ test("Mời ra trong lúc chia, tạm dừng và khi chỉ còn hai người", (
   assert.equal(s.phase, "lobby");
   assert.equal(s.paused, false);
 });
-test("Lá giữa tự bỏ qua, có thể không tráo, Say Rượu bắt buộc đổi", () => {
+test("Lá giữa tự bỏ qua, có thể không tráo, Bợm Rượu bắt buộc đổi", () => {
   assert.equal(game("villager", "hunter", "tanner").phase, "day");
   let s = game("trouble", "drunk", "villager");
   const before = s.cards;
@@ -252,7 +254,7 @@ test("Lá giữa tự bỏ qua, có thể không tráo, Say Rượu bắt buộc
   assert.throws(() => send(s, "1", { op: "finishTurn" }));
   assert.deepEqual(act(s, "1", ":2").effects[1][0].shown, {});
 });
-test("Tiên Tri lật từng lá giữa, không được soi thêm người hoặc lật lại sau khi tải trang", () => {
+test("Thầy Bói lật từng lá giữa, không được soi thêm người hoặc lật lại sau khi tải trang", () => {
   for (const copied of [false, true]) {
     let s = copied
       ? act(game("copy", "seer", "villager"), "0", "1")
@@ -271,9 +273,48 @@ test("Tiên Tri lật từng lá giữa, không được soi thêm người ho�
     assert.throws(() => send(synced, "0", { op: "finishTurn" }));
     s = act(synced, "0", ":3");
     assert.equal(s.actions[0], undefined);
-    assert.match(s.notes[0], /Ma Sói.*Kẻ Chán Đời/);
+    assert.match(s.notes[0], /Lang Nhân.*Kẻ Chán Đời/);
     assert.equal(view(s, "0", "ABCD").note, undefined);
     assert.throws(() => act(s, "0", ":2"));
     assert.notEqual(next(s).turn, s.turn);
   }
+});
+
+test("Lượt thử của cả 12 vai dùng đúng thao tác và không thay đổi bàn ban đầu", () => {
+  const choices: Partial<Record<Role, string[]>> = {
+    seer: [":1"], wolf: [":2"], robber: ["an"], trouble: ["an", "lan"], drunk: [":3"], copy: ["lan"],
+  };
+  for (const role of allRoles) {
+    const initial = startPractice(role);
+    let s = initial;
+    assert.equal(s.turn, order.includes(role) ? role : undefined);
+    if (!s.turn) assert.equal(s.actions.me, undefined);
+    for (let i = 0; i < 2 && s.actions.me; i++) {
+      const action = s.actions.me;
+      s = practiceStep(s, { op: "act", action, choices: i && action === "seer" ? [":2"] : choices[action] });
+    }
+    const v = nightView(s, "me");
+    assert.equal(v.action, undefined);
+    if (role === "seer") assert.equal(v.effects?.length, 2);
+    if (role === "drunk" || role === "trouble") assert.deepEqual(v.effects?.[0].shown, {});
+    if (role === "robber") assert.deepEqual(v.effects?.[0].shown, { me: "seer" });
+    if (role === "awake") assert.deepEqual(v.effects?.[0].shown, { me: "robber" });
+    if (role === "copy") assert.equal(v.copied, "robber");
+    assert.equal(practiceStep(s, { op: "finishTurn" }).phase, "day");
+    assert.deepEqual(initial, startPractice(role));
+  }
+});
+test("Bàn thử hỗ trợ các tình huống nhận mặt và lượt sau của Người Song Trùng", () => {
+  for (const role of ["mason", "minion", "wolf"] as const) {
+    const normal = startPractice(role);
+    const other = startPractice(role, true);
+    assert.equal(!!normal.effects.me, role !== "wolf");
+    assert.equal(!!other.effects.me, role === "wolf");
+  }
+  assert.equal(startPractice("awake", true).cards.me, "awake");
+  const copy = practiceStep(startPractice("copy"), { op: "act", action: "copy", choices: ["binh"] });
+  const pack = practiceStep(copy, { op: "finishTurn" });
+  assert.equal(pack.turn, "wolf");
+  assert.equal(pack.effects.me[0].targets[0].id, "binh");
+  assert.equal(practiceStep(pack, { op: "finishTurn" }).phase, "day");
 });
