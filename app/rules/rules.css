@@ -76,16 +76,16 @@
   margin: 0 0 6px;
   font: bold 20px/1.2 var(--serif);
 }
-.manual .ruleBook details {
+.manual :is(.roundSteps, .winRules) details {
   padding: 0 12px;
   margin-top: 12px;
   border-radius: 14px;
   background: #0219139c;
   color: var(--gold);
 }
-.ruleBook summary { min-height: 46px; gap: 7px; font-size: 15px; }
-.ruleBook details[open] { padding-bottom: 12px; }
-.ruleBook details[open] summary { margin-bottom: 6px; }
+:is(.roundSteps, .winRules) summary { min-height: 46px; gap: 7px; font-size: 15px; }
+:is(.roundSteps, .winRules) details[open] { padding-bottom: 12px; }
+:is(.roundSteps, .winRules) details[open] summary { margin-bottom: 6px; }
 .wakeOrder {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(146px, 1fr));

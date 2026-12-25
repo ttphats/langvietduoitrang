@@ -49,7 +49,7 @@ a {
     filter 0.15s;
   min-height: 44px;
 }
-button:active:not(:disabled, .fan button, .nightTable button, .discovery),
+button:active:not(:disabled, .fan button, .nightTable button, .discovery, .journey),
 a.btn:active {
   transform: scale(0.98);
 }

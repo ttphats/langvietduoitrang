@@ -51,9 +51,9 @@ try {
   await practice.locator(".recognize.wolf").waitFor();
   assert.equal(await practice.locator(".cardOwner").innerText(), "Bình");
   assert.equal(await practice.locator(".secret").count(), 0);
-  await click(practice, "Ẩn thông tin");
+  await practice.locator(".recognize .journey").click();
   assert.equal(await practice.locator(".cardOwner").isVisible(), false);
-  await click(practice, "Xem lại");
+  await practice.locator(".recognize .journey").click();
   await a.setViewportSize({ width: 320, height: 568 });
   await a.waitForTimeout(600);
   const finishNight = practice.getByRole("button", { name: "Tôi đã xem xong" });
@@ -69,7 +69,7 @@ try {
   await wait(practice, "Lời kể trong làng");
   await click(practice, "Bắt đầu bỏ phiếu");
   await click(practice, "Lan");
-  await click(practice, "Xác nhận chọn Lan");
+  await click(practice, "Loại Lan khỏi làng");
   await practice.locator(".verdict .spared").waitFor();
   await click(practice, "Thử lại lượt đêm");
   await click(practice, "Chơi từ đầu");
@@ -86,7 +86,10 @@ try {
   await click(a, "Thầy Bói");
   await click(a, "Bắt đầu ván thử");
   await click(a, "Lật lá bài");
-  await click(a, "Tôi đã hiểu nhiệm vụ, sẵn sàng!");
+  assert.equal(await a.locator(".dealActions, .lucide-eye, .lucide-eye-off").count(), 0);
+  await click(a, "Úp bài");
+  await click(a, "Lật lá bài");
+  await click(a, "Tôi đã sẵn sàng");
   await click(a, "Bình");
   await a.locator(".focused .seen").waitFor();
   await click(a, "Hoàn thành lượt");
@@ -95,8 +98,8 @@ try {
   await fit(a);
   await click(a, "Bắt đầu bỏ phiếu");
   await click(a, "Bình");
-  await click(a, "Xác nhận chọn Bình");
-  await wait(a, "Bạn đã chọn Bình");
+  await click(a, "Loại Bình khỏi làng");
+  await wait(a, "Bạn đã bỏ phiếu loại Bình");
   await a.locator(".strawMan").waitFor();
   assert.equal(await a.locator(".roleRow.result").count(), 4);
   assert.equal(await a.locator(".effigyLabel strong").innerText(), "Bình");
@@ -169,14 +172,14 @@ try {
   await a.screenshot({ path: ".next/dealt.png" });
   const list = [a, b, c];
   for (const p of list) {
-    await click(p, "Chạm để khám phá vai của bạn");
+    await click(p, "Lật lá bài");
     await wait(p, "Đêm nay bạn làm gì?");
     await wait(p, "Ví dụ thực tế");
     await wait(p, "Xem thêm");
     const role = await p.locator(".guide h2").textContent();
     if (p === a) {
       await p.reload();
-      await click(p, "Chạm để khám phá vai của bạn");
+      await click(p, "Lật lá bài");
       assert.equal(await p.locator(".guide h2").textContent(), role);
       await p.waitForTimeout(850);
       await p.screenshot({ path: ".next/deal.png" });
@@ -192,10 +195,16 @@ try {
     await p.waitForTimeout(820);
     const lesson = await p.locator(".lesson").boundingBox();
     const footer = await p.locator(".readyAction").boundingBox();
-    assert.ok(lesson.y + lesson.height <= footer.y);
+    const progress = await p.locator(".readiness").boundingBox();
+    assert.ok(lesson.y + lesson.height <= progress.y);
+    assert.ok(progress.y + progress.height <= footer.y);
+    await p.locator(".lesson summary").click();
+    await p.locator(".lesson details[open]").waitFor();
+    await fit(p);
+    await p.locator(".lesson summary").click();
     await fit(p);
     if (p !== c) await p.screenshot({ path: p === a ? ".next/guide.png" : ".next/guide-small.png" });
-    await click(p, "Tôi đã hiểu nhiệm vụ, sẵn sàng!");
+    await click(p, "Tôi đã sẵn sàng");
     await p.locator(".dealt").waitFor({ state: "detached" });
     if (p === a) {
       await wait(a, "Bạn đã sẵn sàng!");
@@ -248,7 +257,7 @@ try {
           await p.locator(".night .sticky .gold").click();
           await p.locator(".receipt.swap").waitFor();
         }
-        const result = p.locator(direct ? ".focused .seen" : ".secret");
+        const result = p.locator(direct ? ".focused .seen" : ".receipt.swap");
         await result.first().waitFor();
         if (direct) {
           assert.equal(await p.locator(".secret, .focused p, .focused button:not(.seen)").count(), 0);
@@ -258,7 +267,7 @@ try {
           assert.ok(width >= (seer ? 128 : 185));
           await result.first().click();
           await p.locator(".focused .covered").first().waitFor();
-          await click(p, "Xem lại");
+          await p.locator(".focused .covered").first().click();
           await result.first().waitFor();
         }
         await p.waitForTimeout(1550);
@@ -290,8 +299,9 @@ try {
   await Promise.all(
     list.map(async (p, i) => {
       await wait(p, "Bỏ phiếu");
-      await click(p, ["Bình", "An", "An"][i]);
-      await p.getByText(/Xác nhận chọn/).click();
+      const target = ["Bình", "An", "An"][i];
+      await click(p, target);
+      await click(p, "Loại " + target + " khỏi làng");
     }),
   );
   await Promise.all(

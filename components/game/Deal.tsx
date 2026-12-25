@@ -1,5 +1,5 @@
 import { useId, useState, type MouseEvent, type ReactNode } from "react";
-import { Eye, EyeOff, MoonStar } from "lucide-react";
+import { Check, MoonStar, UsersRound } from "lucide-react";
 import type { Command, View } from "@/types/game";
 import { roles } from "@/lib/roles";
 import { Face } from "./Face";
@@ -8,12 +8,13 @@ import { Instructions } from "./Instructions";
 type Props = { v: View; run: (c: Command) => void };
 function Readiness({ v, offline }: { v: View; offline: string[] }) {
   const waiting = v.players.filter((p) => !v.ready.includes(p.id));
+  const onlyMe = waiting.length === 1 && waiting[0].id === v.me;
   return (
     <section className="readiness" aria-live="polite">
       <div className="row">
-        <strong>Đang chờ</strong>
+        <strong><UsersRound size={17} aria-hidden /> Sẵn sàng</strong>
         <span>
-          {v.ready.length}/{v.players.length} đã sẵn sàng
+          {v.ready.length}/{v.players.length} người
         </span>
       </div>
       <div className="readyMeter" aria-hidden>
@@ -21,14 +22,18 @@ function Readiness({ v, offline }: { v: View; offline: string[] }) {
           <i key={p.id} className={i < v.ready.length ? "lit" : ""} />
         ))}
       </div>
-      <ul>
-        {waiting.map(({ id, name }) => (
-          <li key={id} className={id === v.me ? "mySeat" : ""}>
-            {name}
-            {id === v.me && name !== "Bạn" ? " (bạn)" : offline.includes(id) ? " · mất kết nối" : ""}
-          </li>
-        ))}
-      </ul>
+      {onlyMe ? (
+        <small>Cả làng đang chờ bạn.</small>
+      ) : (
+        <ul aria-label="Đang chờ">
+          {waiting.map(({ id, name }) => (
+            <li key={id} className={id === v.me ? "mySeat" : ""}>
+              {name}
+              {id === v.me && name !== "Bạn" ? " (bạn)" : offline.includes(id) ? " · mất kết nối" : ""}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
@@ -74,28 +79,21 @@ export function Deal({ v, run, offline, children }: Props & { offline: string[];
       {open ? (
         <>
           <h2 className="sr">{roles[role].name}</h2>
-          <div className="dealActions">
-            <button className="text" onClick={() => setOpen(false)} aria-label="Úp bài tạm thời">
-              <EyeOff size={17} /> Úp bài
-            </button>
-            {children}
-          </div>
+          {children && <div className="dealActions">{children}</div>}
           <Instructions role={role} />
-          <Readiness v={v} offline={offline} />
-          <div className="readyAction">
-            <small>Khi tất cả sẵn sàng, đêm sẽ bắt đầu.</small>
-            <button className="btn gold" onClick={ready}>
-              Tôi đã hiểu nhiệm vụ, sẵn sàng!
-            </button>
+          <div className="dealStatus">
+            <Readiness v={v} offline={offline} />
+            <div className="readyAction">
+              <button className="btn gold" onClick={ready}>
+                <Check size={20} aria-hidden /> Tôi đã sẵn sàng
+              </button>
+            </div>
           </div>
         </>
       ) : (
         <>
           <div className="center">
-            <button className="text prompt" disabled={closing} onClick={() => setOpen(true)}>
-              <Eye size={19} />
-              Chạm để khám phá vai của bạn
-            </button>
+            <p className="prompt">Chạm vào lá bài để xem vai của bạn</p>
             <small>Chỉ mình bạn được thấy lá bài này.</small>
           </div>
           <Readiness v={v} offline={offline} />

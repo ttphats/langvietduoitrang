@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Check, Eye, EyeOff, MoonStar } from "lucide-react";
+import { Check, MoonStar } from "lucide-react";
 import type { Command, Effect, Role, View } from "@/types/game";
 import { roles } from "@/lib/roles";
 import { Face } from "./Face";
@@ -200,7 +200,13 @@ function SwapPicker({ v, run, role }: Props & { role: Role }) {
 
 // Names stay in fixed seats. During a swap each back travels to the other seat
 // before the recipient can see any card the server allowed them to inspect.
-function ActionCards({ effect, me, turn }: { effect: Effect; me: string; turn: Role }) {
+function ActionCards({ effect, me, turn, hidden, toggle }: {
+  effect: Effect;
+  me: string;
+  turn: Role;
+  hidden: boolean;
+  toggle?: () => void;
+}) {
   const { kind, targets, shown } = effect;
   if (!targets.length) return null;
   const swap = kind === "swap";
@@ -210,16 +216,22 @@ function ActionCards({ effect, me, turn }: { effect: Effect; me: string; turn: R
       {targets.map(({ id, name }, i) => {
         const destination = swap ? targets[1 - i].id : id;
         const face = shown?.[destination] ?? group;
+        const Card = toggle ? "button" : "div";
+        const description = [group && name, face && roles[face].name, "Úp bài"].filter(Boolean).join(" · ");
         return (
           <div className="seat" key={id}>
-            <div className="journey">
-              <div className={"rotor" + (face ? " turns" : "")}>
+            <Card
+              className="journey"
+              onClick={toggle}
+              aria-label={toggle ? (hidden ? "Xem lại" : description) : undefined}
+            >
+              <span className={"rotor" + (face ? " turns" : "")} aria-hidden={hidden}>
                 <span className="cardBack" aria-hidden>
                   {swap && turn !== "robber" && <span className="stamp">{i === 0 ? "I" : "II"}</span>}
                 </span>
                 {face && <Face role={face} owner={group ? name : undefined} />}
-              </div>
-            </div>
+              </span>
+            </Card>
             {!group && !id.startsWith(":") && <b>{id === me ? "Bạn" : name}</b>}
           </div>
         );
@@ -230,6 +242,7 @@ function ActionCards({ effect, me, turn }: { effect: Effect; me: string; turn: R
 
 export default function Night({ v, run }: Props) {
   const [hidden, setHidden] = useState(false);
+  const toggle = () => setHidden((value) => !value);
   const count = v.effects?.length ?? 0;
   const looking =
     v.action === "wolf" ||
@@ -276,14 +289,21 @@ export default function Night({ v, run }: Props) {
             role={role}
             key={role}
             hidden={hidden}
-            toggle={() => setHidden(!hidden)}
+            toggle={toggle}
           />
         )}
         {hasResult && !(looking && revealed) && (
           <div className="stack center actionResult">
-            <div className={"stack resultCards" + (hidden ? " concealed" : "")} aria-hidden={hidden}>
+            <div className={"stack resultCards" + (hidden ? " concealed" : "")}>
               {v.effects?.map((effect, i) => (
-                <ActionCards key={i} effect={effect} me={v.me} turn={role} />
+                <ActionCards
+                  key={i}
+                  effect={effect}
+                  me={v.me}
+                  turn={role}
+                  hidden={hidden}
+                  toggle={v.action ? undefined : toggle}
+                />
               ))}
               {!cardsOnly && (
                 <aside key={count} className="secret" role="status">
@@ -297,15 +317,6 @@ export default function Night({ v, run }: Props) {
           !looking && <SwapPicker v={v} run={run} key={v.action} role={v.action} />
         ) : (
           <div className="finishNight">
-            {hasResult && (
-              <button
-                className="icon"
-                aria-label={hidden ? "Xem lại" : "Ẩn thông tin"}
-                onClick={() => setHidden(!hidden)}
-              >
-                {hidden ? <Eye /> : <EyeOff />}
-              </button>
-            )}
             <button className="btn gold" onClick={() => run({ op: "finishTurn" })}>
               {recognition ? "Tôi đã xem xong" : "Hoàn thành lượt"}
             </button>

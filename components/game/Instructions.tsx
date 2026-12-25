@@ -1,35 +1,27 @@
-import { MoonStar, Trophy, Lightbulb, ChevronDown } from "lucide-react";
+import { MoonStar, Trophy, MessageCircle, ChevronDown } from "lucide-react";
 import { roles, goals, advanced } from "@/lib/roles";
 import type { Role } from "@/types/game";
 
 export function Instructions({ role }: { role: Role }) {
   const r = roles[role];
+  const canChangeTeam = ["drunk", "robber", "awake"].includes(role);
   return (
     <section className="lesson">
-      <div className="lessonItem">
-        <MoonStar aria-hidden />
-        <div>
-          <h3>Đêm nay bạn làm gì?</h3>
-          <p>{r.skill}</p>
-        </div>
+      <div className="nightLesson">
+        <h3><MoonStar aria-hidden /> Đêm nay bạn làm gì?</h3>
+        <p>{r.skill}</p>
       </div>
-      <div className="lessonItem">
-        <Trophy aria-hidden />
-        <div>
-          <h3>Bạn thắng khi nào?</h3>
-          <p>
-            {r.team === "village" && ["drunk", "robber", "awake"].includes(role)
-              ? `Nếu cuối đêm bạn ở phe Dân, hãy cùng làng loại ít nhất một ${roles.wolf.name}. Nếu đã đổi phe, bạn thắng theo lá mới.`
-              : goals[r.team]}
-          </p>
-        </div>
+      <div className="winLesson">
+        <h3><Trophy aria-hidden /> Bạn thắng khi nào?</h3>
+        <p>
+          {canChangeTeam
+            ? "Bạn thắng theo lá cuối đêm. Nếu vẫn ở phe Dân, hãy cùng làng loại ít nhất một Lang Nhân."
+            : goals[r.team]}
+        </p>
       </div>
-      <div className="lessonItem example">
-        <Lightbulb aria-hidden />
-        <div>
-          <h3>Ví dụ thực tế</h3>
-          <p>{r.example}</p>
-        </div>
+      <div className="example">
+        <h3><MessageCircle aria-hidden /> Ví dụ thực tế</h3>
+        <p>{r.example}</p>
       </div>
       <details>
         <summary>
