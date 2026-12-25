@@ -10,7 +10,7 @@ import HostControls from "@/components/game/HostControls";
 import Lobby from "@/components/game/Lobby";
 import { Deal } from "@/components/game/Deal";
 import Night from "@/components/game/NightPhase";
-import { VillageSky } from "@/components/game/VillageSky";
+import { useSceneImages, VillageSky } from "@/components/game/VillageSky";
 import Day from "@/components/game/DiscussionPhase";
 import Vote from "@/components/game/VotingPhase";
 import Reveal from "@/components/game/RevealPhase";
@@ -20,6 +20,7 @@ import { Handbook } from "@/components/game/RoleCard";
 function Room({ code }: { code: string }) {
   const router = useRouter();
   const [v, setView] = useState<View | null>(null);
+  useSceneImages(v?.phase);
   const [presence, setPresence] = useState<Presence>({});
   const [error, setError] = useState("");
   const [guide, setGuide] = useState(false);

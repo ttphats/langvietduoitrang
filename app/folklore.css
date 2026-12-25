@@ -775,9 +775,16 @@ dialog::backdrop {
 @media (max-width: 620px) {
   .sky:before,
   .sky:after {
+    height: 78svh;
     background-size: auto 78svh;
     background-repeat: no-repeat;
-    mask-image: linear-gradient(black 54svh, transparent 78svh);
+  }
+  /* Fade into the sky color directly, avoiding two full-screen masks at dawn. */
+  .sky:before {
+    background-image: linear-gradient(#001b1610, #021e1866 55%, #03211c), url(/san-dinh.webp);
+  }
+  .sky:after {
+    background-image: linear-gradient(#001b1610, #2216066e 65%, #03211c), url(/binh-minh.webp);
   }
 }
 /* Giao diện hiển thị bài và nhịp chuyển lượt. */

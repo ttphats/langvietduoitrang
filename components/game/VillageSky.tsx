@@ -1,4 +1,25 @@
+import { useEffect } from "react";
 import type { Phase } from "@/types/game";
+
+const councilImages = ["/chieu-san-dinh.webp", "/dan-hop-lang.webp"];
+const verdictImages = ["/dong-lua.webp"];
+
+export function useSceneImages(phase?: Phase) {
+  const upcoming = phase === "deal" || phase === "night" ? councilImages
+    : phase === "day" || phase === "vote" ? verdictImages : undefined;
+
+  useEffect(() => {
+    // Decode CSS backgrounds during the preceding phase without blocking play.
+    for (const src of upcoming ?? []) {
+      const image = new Image();
+      image.fetchPriority = "low";
+      image.src = src;
+      void image.decode().catch(() => {
+        // CSS can retry the request when the scene appears.
+      });
+    }
+  }, [upcoming]);
+}
 
 export function Swallows() {
   return (

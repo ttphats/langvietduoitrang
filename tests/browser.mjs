@@ -53,9 +53,14 @@ try {
   await click(a, "Lang Nhân");
   await a.waitForTimeout(800);
   await a.screenshot({ path: ".next/soi.png" });
+  const councilImages = Promise.all([
+    a.waitForRequest("**/chieu-san-dinh.webp"),
+    a.waitForRequest("**/dan-hop-lang.webp"),
+  ]);
   await click(a, "Chơi thử vai này");
   const practice = a.locator("dialog:has(.practice)");
   await confirmPractice(practice);
+  await councilImages;
   await click(practice, "Có đồng bầy");
   await practice.locator(".recognize.wolf").waitFor();
   assert.equal(await practice.locator(".cardOwner").innerText(), "Bình");
@@ -74,8 +79,10 @@ try {
   await click(practice, "Đơn độc");
   await click(practice, "Bên trái");
   await practice.locator(".focused .seen").waitFor();
+  const fieldImage = a.waitForRequest("**/dong-lua.webp");
   await click(practice, "Hoàn thành lượt");
   await wait(practice, "Lời kể trong làng");
+  await fieldImage;
   await click(practice, "Bắt đầu bỏ phiếu");
   await click(practice, "Phát");
   await click(practice, "Loại Phát khỏi làng");

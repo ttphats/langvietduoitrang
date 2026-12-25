@@ -9,7 +9,7 @@ import { allRoles, phases, roles } from "@/lib/roles";
 import type { Command, Role } from "@/types/game";
 import Modal from "../ui/Modal";
 import { Face } from "./Face";
-import { VillageSky } from "./VillageSky";
+import { useSceneImages, VillageSky } from "./VillageSky";
 import { NightWaiting } from "./NightWaiting";
 import { Deal } from "./Deal";
 import Night from "./NightPhase";
@@ -28,6 +28,7 @@ export default function Practice({ initialRole, close }: { initialRole: Role; cl
   const root = useRef<HTMLDivElement>(null);
   const v = state && view(state, "me", "DEMO");
   const phase = v?.phase ?? "lobby";
+  useSceneImages(phase);
   const title = v ? phases[phase] : "Chọn vai của bạn";
   const status = v ? "Ván mẫu · Bước " + (steps.indexOf(phase) + 1) + "/5" : "Chơi thử một ván";
   const scenarios = practiceScenarios[role];

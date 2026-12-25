@@ -90,7 +90,13 @@
   transform-origin: 24px 18px;
 }
 @media (max-width: 620px) {
-  .playing.night .sky::before { background-position: 59% top; }
+  .playing:is(.night, .day, .vote, .result) .sky::before { background-position: 59% top; }
+  .playing:is(.day, .vote, .result) > header,
+  .playing:is(.day, .result) .phase > :is(.box, p) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: #092c25ed;
+  }
   .water { inset: 55svh 0 auto; height: 11svh; }
   .sky .swallows { top: 12svh; }
 }
@@ -105,10 +111,16 @@
     animation: shootingStar 11s 0.5s infinite;
   }
   .day .sunrise {
-    animation: firstLight 1.9s ease-out;
+    animation: firstLight 1.1s ease-out;
   }
   .playing.day > .phase {
-    animation: rise 0.68s 0.4s var(--lift-ease) backwards;
+    animation: rise .4s .08s var(--lift-ease) backwards;
+  }
+  .result > .phase {
+    animation: none;
+  }
+  .result .verdict {
+    animation: rise .32s var(--lift-ease) backwards;
   }
   .swallows { animation: crossSky 16s linear infinite; }
   .spared .swallows { animation-duration: 26s; }
@@ -160,7 +172,7 @@
   aspect-ratio: 1;
   isolation: isolate;
   overflow: hidden;
-  background: url(/chieu-san-dinh.webp) center / cover;
+  background: #735335 url(/chieu-san-dinh.webp) center / cover;
 }
 .circleSeats {
   margin: 0;
@@ -379,7 +391,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: url(/dong-lua.webp) center/cover;
+  background: #996a2c url(/dong-lua.webp) center/cover;
   display: flex;
   justify-content: center;
   align-items: end;
