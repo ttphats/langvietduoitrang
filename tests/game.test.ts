@@ -175,6 +175,12 @@ test("Lá Song Trùng ở giữa giữ nguyên tên và bảng kết quả tồn
   assert.equal(s.result?.players.length, 3);
   assert.equal(s.players.length, 2);
 });
+test("Chủ phòng rời sảnh trước ván thì toàn bộ phòng bị giải tán", () => {
+  const s = send(room(3), "0", { op: "leave" });
+  assert.deepEqual(s.players, []);
+  assert.equal(s.host, "");
+  assert.throws(() => change(s, "1", { op: "sync" }));
+});
 test("Lượt riêng, không lộ tiến độ, không tự hết giờ và không tráo lại khi tải lại", () => {
   let s = game("villager", "trouble", "awake");
   assert.equal(s.turn, "trouble");

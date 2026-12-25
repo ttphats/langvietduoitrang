@@ -5,6 +5,7 @@ Game Ma Sói 1 Đêm (One Night Ultimate Werewolf) được phát triển bằng
 ## ✨ Tính năng
 
 - Mỗi người một điện thoại. Mời bạn bằng mã phòng, liên kết hoặc mã QR.
+- Toàn hệ thống nhận tối đa 90 ghế chơi; khi đầy, người chơi mới được báo quay lại sau.
 - 12 vai, có tranh minh họa, hướng dẫn, ví dụ và luật nâng cao.
 - Xác nhận lượt riêng, điều phối tự động, bỏ phiếu kín.
 - Chủ phòng có thể tạm dừng, tiếp tục, chuyển quyền, mời người chơi ra và hủy ván.
@@ -46,6 +47,8 @@ Ván mẫu chạy trong bộ nhớ trình duyệt và dùng chung luật với p
 
 Nếu đóng trình duyệt, hãy mở lại trên cùng thiết bị và trình duyệt, rồi chọn **Tiếp tục**. Xóa dữ liệu trình duyệt hoặc kết thúc phiên ẩn danh có thể làm mất quyền vào ghế cũ.
 
+Ghế vẫn được tính khi người chơi mất kết nối; ghế được giải phóng khi họ rời phòng, chủ phòng mời họ ra hoặc phòng hết hạn. Giới hạn 90 là số ghế của ứng dụng, không phải bộ đếm kết nối Firebase: mở nhiều tab hoặc các ứng dụng khác dùng chung Firebase vẫn có thể làm tăng số kết nối thực tế.
+
 ## 🛠️ Tech Stack
 
 - **Framework**: Next.js 16 (App Router)
@@ -84,7 +87,7 @@ npm run build
 npm start -- -p 3107
 ```
 
-Trong cửa sổ khác, chạy `node tests/rooms.mjs` để thử 15 phiên hoặc `node tests/browser.mjs` nếu đã có Playwright và Chromium. Chế độ này lưu phòng trong một tiến trình và mất dữ liệu khi tắt máy chủ. Không đặt biến thử nghiệm trên Vercel. Khi chuyển về Firebase, bỏ biến này và build lại.
+Trong cửa sổ khác, chạy `node tests/rooms.mjs` để thử phòng 29 người, giới hạn 90 ghế và giải tán phòng khi chủ rời sảnh; hoặc chạy `node tests/browser.mjs` nếu đã có Playwright và Chromium. Chế độ này lưu phòng trong một tiến trình và mất dữ liệu khi tắt máy chủ. Không đặt biến thử nghiệm trên Vercel. Khi chuyển về Firebase, bỏ biến này và build lại.
 
 ## 📝 License
 

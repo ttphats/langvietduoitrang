@@ -1,4 +1,4 @@
-import { createHash, randomInt } from "node:crypto";
+import { createHash, randomInt, randomUUID } from "node:crypto";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { roomAlphabet } from "./roomCode";
 import { change, GameError, view, type State } from "./gameLogic";
@@ -12,9 +12,22 @@ type Room = {
   presence?: Presence;
   since: number;
 };
-const local = globalThis as typeof globalThis & { villageRooms?: Map<string, Room> };
+type CapacitySeat = { room: string; uid: string; expires: number; reservation?: boolean };
+type CapacityState = {
+  initialized: true;
+  expires: number;
+  seats: Record<string, CapacitySeat>;
+};
+const local = globalThis as typeof globalThis & {
+  villageRooms?: Map<string, Room>;
+  villageCapacity?: Map<string, CapacitySeat>;
+  villageCapacityInitialized?: boolean;
+};
 const memory = (local.villageRooms ??= new Map<string, Room>());
+const capacityMemory = (local.villageCapacity ??= new Map<string, CapacitySeat>());
 const identities = new Map<string, { uid: string; expires: number }>();
+const maxActivePlayers = 90;
+const capacityPath = "/_capacity.json";
 const codeOf = () =>
   Array.from({ length: 4 }, () => roomAlphabet[randomInt(roomAlphabet.length)]).join("");
 class CodeInUse extends GameError {}
@@ -106,6 +119,173 @@ async function database(path: string, init: RequestInit = {}) {
   return res;
 }
 
+function capacityKey(code: string, uid: string) {
+  return code + ":" + uid;
+}
+
+async function seatsInRooms(now: number) {
+  const res = await database(".json");
+  const rooms = (await res.json()) as Record<string, Room> | null;
+  const seats: Record<string, CapacitySeat> = {};
+  for (const [code, room] of Object.entries(rooms ?? {})) {
+    if (!/^[A-Z2-9]{4}$/.test(code) || !room?.data || room.expires <= now) continue;
+    const state = JSON.parse(room.data) as State;
+    for (const player of state.players)
+      seats[capacityKey(code, player.id)] = { room: code, uid: player.id, expires: room.expires };
+  }
+  return seats;
+}
+
+async function capacityTransaction<T>(
+  update: (seats: Record<string, CapacitySeat>, now: number) => { changed: boolean; value: T },
+) {
+  if (!cloud) {
+    const now = Date.now();
+    if (!local.villageCapacityInitialized) {
+      for (const [code, room] of memory) {
+        if (room.expires <= now) continue;
+        const state = JSON.parse(room.data) as State;
+        for (const player of state.players) {
+          const key = capacityKey(code, player.id);
+          if (!capacityMemory.has(key))
+            capacityMemory.set(key, { room: code, uid: player.id, expires: room.expires });
+        }
+      }
+      local.villageCapacityInitialized = true;
+    }
+    let seats = Object.fromEntries(capacityMemory);
+    const active = Object.values(seats).some((seat) => seat.expires <= now);
+    const changed = active;
+    if (active) {
+      const reservations = Object.fromEntries(
+        Object.entries(seats).filter(([, seat]) => seat.expires > now),
+      );
+      seats = {};
+      for (const [code, room] of memory) {
+        if (room.expires <= now) continue;
+        const state = JSON.parse(room.data) as State;
+        for (const player of state.players)
+          seats[capacityKey(code, player.id)] = {
+            room: code,
+            uid: player.id,
+            expires: room.expires,
+          };
+      }
+      Object.assign(seats, reservations);
+    }
+    const result = update(seats, now);
+    if (changed || result.changed) {
+      capacityMemory.clear();
+      for (const [key, seat] of Object.entries(seats)) capacityMemory.set(key, seat);
+    }
+    return result.value;
+  }
+
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const res = await database(capacityPath, { headers: { "X-Firebase-ETag": "true" } });
+    const tag = res.headers.get("etag");
+    if (!tag) throw new Error("Firebase capacity ETag");
+    const stored = (await res.json()) as CapacityState | null;
+    const now = Date.now();
+    const initialized = !!stored?.initialized && !!stored.seats;
+    let seats = initialized ? { ...stored.seats } : await seatsInRooms(now);
+    let changed = !initialized;
+    const active = Object.values(seats).some((seat) => seat.expires <= now);
+    if (active) {
+      const reservations = Object.fromEntries(
+        Object.entries(seats).filter(([, seat]) => seat.expires > now),
+      );
+      seats = await seatsInRooms(now);
+      Object.assign(seats, reservations);
+      changed = true;
+    }
+    const result = update(seats, now);
+    if (!changed && !result.changed) return result.value;
+    const next: CapacityState = { initialized: true, expires: Number.MAX_SAFE_INTEGER, seats };
+    const saved = await database(capacityPath, {
+      method: "PUT",
+      headers: { "if-match": tag },
+      body: JSON.stringify(next),
+    });
+    if (saved.status === 412) {
+      await saved.body?.cancel();
+      await new Promise((resolve) => setTimeout(resolve, randomInt(10, 80)));
+      continue;
+    }
+    return result.value;
+  }
+  throw new GameError("Hệ thống đang bận. Hãy thử lại.");
+}
+
+async function reserveSeat(code: string, uid: string) {
+  const memberKey = capacityKey(code, uid);
+  const reservation = await capacityTransaction((seats, now) => {
+    if (seats[memberKey]) return { changed: false, value: undefined };
+    if (Object.keys(seats).length >= maxActivePlayers)
+      return { changed: false, value: null };
+    const key = memberKey + ":r:" + randomUUID();
+    seats[key] = { room: code, uid, expires: now + ttl, reservation: true };
+    return { changed: true, value: key };
+  });
+  if (reservation === null)
+    throw new GameError(
+      `Làng đang đủ ${maxActivePlayers} người tham gia. Vui lòng quay lại sau.`,
+    );
+  return reservation;
+}
+
+async function releaseReservation(key: string) {
+  await capacityTransaction((seats) => {
+    const changed = Object.hasOwn(seats, key);
+    delete seats[key];
+    return { changed, value: undefined };
+  });
+}
+
+async function confirmSeat(code: string, uid: string) {
+  const key = capacityKey(code, uid);
+  await capacityTransaction((seats, now) => {
+    let changed = !seats[key];
+    for (const [reservationKey, seat] of Object.entries(seats)) {
+      if (seat.room === code && seat.uid === uid && seat.reservation) {
+        delete seats[reservationKey];
+        changed = true;
+      }
+    }
+    if (!seats[key]) {
+      seats[key] = { room: code, uid, expires: now + ttl };
+      changed = true;
+    }
+    return { changed, value: undefined };
+  });
+}
+
+async function releaseSeat(code: string, uid: string) {
+  await capacityTransaction((seats) => {
+    let changed = false;
+    for (const [key, seat] of Object.entries(seats)) {
+      if (seat.room === code && seat.uid === uid) {
+        delete seats[key];
+        changed = true;
+      }
+    }
+    return { changed, value: undefined };
+  });
+}
+
+async function releaseRoomSeats(code: string) {
+  await capacityTransaction((seats) => {
+    let changed = false;
+    for (const [key, seat] of Object.entries(seats)) {
+      if (seat.room === code) {
+        delete seats[key];
+        changed = true;
+      }
+    }
+    return { changed, value: undefined };
+  });
+}
+
 // Keep authoritative state and all per-player projections in the same conditional write.
 // JSON strings preserve empty lists and prevent RTDB from converting numeric maps to arrays.
 async function transact<T>(
@@ -139,7 +319,12 @@ async function transact<T>(
 export async function cleanup() {
   const now = Date.now();
   if (!cloud) {
-    for (const [code, r] of memory) if (r.expires <= now) memory.delete(code);
+    for (const [code, r] of memory) {
+      if (r.expires <= now) {
+        memory.delete(code);
+        await releaseRoomSeats(code);
+      }
+    }
     return;
   }
   const res = await database(".json?orderBy=%22expires%22&endAt=" + now + "&limitToFirst=200");
@@ -148,21 +333,51 @@ export async function cleanup() {
     await Promise.all(
       keys
         .slice(i, i + 5)
-        .map((code) => transact(code, (r) => [r && r.expires <= now ? null : undefined, true])),
+        .map(async (code) => {
+          const deleted = await transact(code, (r) => {
+            const shouldDelete = !!r && r.expires <= now;
+            return [shouldDelete ? null : undefined, shouldDelete];
+          });
+          if (deleted) await releaseRoomSeats(code);
+        }),
     );
 }
 export async function processCommand(token: string, c: Command) {
   const id = await identity(token);
-  if (c.op !== "create") return applyCommand(id, c, c.code);
+  if (c.op === "join") {
+    const code = typeof c.code === "string" ? c.code : "";
+    if (!/^[A-Z2-9]{4}$/.test(code)) throw new GameError("Mã phòng gồm 4 ký tự.");
+    return executeCommand(id, c, code, true);
+  }
+  if (c.op !== "create") {
+    const code = typeof c.code === "string" ? c.code : "";
+    return executeCommand(id, c, code, false);
+  }
   if (!cloud) await cleanup();
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
-      return await applyCommand(id, c, codeOf());
+      return await executeCommand(id, c, codeOf(), true);
     } catch (error) {
       if (!(error instanceof CodeInUse)) throw error;
     }
   }
   throw new GameError("Chưa tạo được mã phòng. Hãy thử lại.");
+}
+async function executeCommand(id: string, c: Command, code: string, reserve: boolean) {
+  const reservation = reserve ? await reserveSeat(code, id) : undefined;
+  let result: Awaited<ReturnType<typeof applyCommand>>;
+  try {
+    result = await applyCommand(id, c, code);
+  } catch (error) {
+    if (reservation) await releaseReservation(reservation);
+    throw error;
+  }
+  if (result.deleted) await releaseRoomSeats(code);
+  else {
+    if (reserve) await confirmSeat(code, id);
+    for (const uid of result.removed) await releaseSeat(code, uid);
+  }
+  return result.response;
 }
 function applyCommand(id: string, c: Command, code?: string) {
   if (typeof code !== "string" || !/^[A-Z2-9]{4}$/.test(code))
@@ -175,7 +390,10 @@ function applyCommand(id: string, c: Command, code?: string) {
     // A shared game URL may be opened before the visitor has a seat.
     // A failed restore must neither create membership nor reveal any room data.
     if (c.op === "restore" && !current?.players.some((p) => p.id === id)) {
-      return [undefined, { now, view: null, presence: {}, since: 0 }];
+      return [
+        undefined,
+        { response: { now, view: null, presence: {}, since: 0 }, removed: [], deleted: false },
+      ];
     }
     if (!room && c.op !== "create") throw new GameError("Phòng không tồn tại hoặc đã hết hạn.");
     const presence: Presence = { ...room?.presence };
@@ -199,13 +417,20 @@ function applyCommand(id: string, c: Command, code?: string) {
       since: room && current?.host === s.host ? room.since : now,
     };
     const unchanged = cloud && room?.data === updated.data;
+    const removed = (current?.players ?? [])
+      .filter((player) => !s.players.some((next) => next.id === player.id))
+      .map((player) => player.id);
     return [
       unchanged ? undefined : s.players.length ? updated : null,
       {
-        now,
-        view: mine ? JSON.parse(mine) : null,
-        presence,
-        since: updated.since,
+        response: {
+          now,
+          view: mine ? JSON.parse(mine) : null,
+          presence,
+          since: updated.since,
+        },
+        removed,
+        deleted: !s.players.length,
       },
     ];
   });

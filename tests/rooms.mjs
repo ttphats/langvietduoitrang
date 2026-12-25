@@ -52,12 +52,12 @@ await request(1, "resume", state(paused), 400);
 const passed = await request(0, "transferHost", { ...state(paused), target: views[1].me });
 assert.equal(passed.host, views[1].me);
 const kicked = await request(1, "kick", { ...state(passed), target: views[2].me });
-assert.equal(kicked.players.length, 14);
+assert.equal(kicked.players.length, 28);
 await request(2, "sync", {}, 400);
 assert.equal(await request(2, "restore"), null);
 const reset = await request(1, "cancelGame", state(kicked));
 assert.equal(reset.phase, "lobby");
-assert.equal(reset.players.length, 14);
+assert.equal(reset.players.length, 28);
 await request(2, "join", { name: "Bình" });
 const second = await request(1, "start", state(await request(1, "sync")));
 await Promise.all(seats.map((i) => request(i, "ready", state(second))));
@@ -101,6 +101,30 @@ const results = await all();
 assert.ok(results.every((v) => v.phase === "result"));
 for (const v of results) assert.deepEqual(v.result, results[0].result);
 assert.deepEqual(results[0].result.killed, []);
-console.log(
-  "29 phiên riêng biệt, chặn người thứ 30, kiểm tra quyền chủ phòng và đồng bộ cả ván thành công.",
-);
+
+async function fillRoom(name) {
+  const host = await request(0, "create", { name });
+  code = host.code;
+  await Promise.all(
+    guests.map((i) => request(i, "join", { name: `${name} ${i}` })),
+  );
+  assert.equal((await request(0, "sync")).players.length, 29);
+}
+await fillRoom("Làng B");
+await fillRoom("Làng C");
+const capacityLobby = await request(0, "create", { name: "Làng giới hạn" });
+code = capacityLobby.code;
+await request(1, "join", { name: "Khách 1" });
+await request(2, "join", { name: "Khách 2" });
+await request(3, "join", { name: "Khách 3" }, 400);
+const beforeHostLeaves = await request(0, "sync");
+assert.equal(beforeHostLeaves.players.length, 3);
+assert.equal(await request(0, "leave", state(beforeHostLeaves)), null);
+assert.equal(await request(1, "restore"), null);
+
+const replacement = await request(0, "create", { name: "Làng thay thế" });
+code = replacement.code;
+await request(1, "join", { name: "Khách 1" });
+await request(2, "join", { name: "Khách 2" });
+await request(3, "join", { name: "Khách 3" }, 400);
+console.log("Giới hạn 90 người, giải tán sảnh khi chủ rời và giải phóng chỗ thành công.");

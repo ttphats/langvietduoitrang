@@ -221,6 +221,11 @@ export function applyCommand(
     case "leave": {
       const target = c.op === "leave" ? uid : c.target;
       check(c.op === "leave" ? !playing : host && target !== uid && s.phase !== "result");
+      if (c.op === "leave" && host && s.phase === "lobby") {
+        s.players = [];
+        s.host = "";
+        break;
+      }
       const p = s.players.find((p) => p.id === target);
       check(p);
       remove(s, p);
