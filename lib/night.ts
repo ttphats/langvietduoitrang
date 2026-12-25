@@ -55,7 +55,7 @@ function recognize(s: NightState, id: string, role: Role) {
     : role === "mason"
       ? `Không có ${roles.mason.name} nào khác thức cùng bạn.`
       : role === "minion"
-        ? `Không có ${roles.wolf.name} nào thức dậy.`
+        ? `Không có ${roles.wolf.name} trong làng.`
         : `Bạn là ${roles.wolf.name} đơn độc. Có thể xem một lá giữa bàn.`;
 }
 export function nightGroup(s: NightState, r: Role) {

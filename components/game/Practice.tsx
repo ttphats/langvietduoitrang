@@ -4,7 +4,7 @@ import HomeLink from "../ui/HomeLink";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Check, Play, RotateCcw, Sunrise } from "lucide-react";
 import { view, type State } from "@/lib/gameEngine";
-import { guestVote, practiceClues, practiceScenarios, practiceStep, startPractice } from "@/lib/nightPractice";
+import { guestReady, guestVote, practiceClues, practiceScenarios, practiceStep, startPractice } from "@/lib/nightPractice";
 import { allRoles, phases, roles } from "@/lib/roles";
 import type { Command, Role } from "@/types/game";
 import Modal from "../ui/Modal";
@@ -16,13 +16,14 @@ import Day from "./DiscussionPhase";
 import Vote from "./VotingPhase";
 import Reveal from "./RevealPhase";
 
+const dealPractice = (role: Role, alternate = false) => startPractice(role, alternate, "deal");
 const steps = ["deal", "night", "day", "vote", "result"];
 
 export default function Practice({ initialRole, close }: { initialRole: Role; close?: () => void }) {
   const [role, setRole] = useState(initialRole);
   const [alternate, setAlternate] = useState(false);
   const [round, setRound] = useState(0);
-  const [state, setState] = useState<State | null>(() => close ? startPractice(initialRole) : null);
+  const [state, setState] = useState<State | null>(() => close ? dealPractice(initialRole) : null);
   const root = useRef<HTMLDivElement>(null);
   const v = state && view(state, "me", "DEMO");
   const phase = v?.phase ?? "lobby";
@@ -37,19 +38,21 @@ export default function Practice({ initialRole, close }: { initialRole: Role; cl
   }, [round, phase, v?.turn]);
 
   useEffect(() => {
-    if (state?.phase !== "vote" || !state.votes.me) return;
-    const timer = setTimeout(() => setState((old) => old === state ? guestVote(state) : old), 480);
+    if (!state) return;
+    const waiting = state.phase === "deal" && state.ready.includes("me");
+    if (!waiting && !(state.phase === "vote" && state.votes.me)) return;
+    const advance = waiting ? guestReady : guestVote;
+    const timer = setTimeout(() => setState((old) => old === state ? advance(state) : old), waiting ? 1400 : 480);
     return () => clearTimeout(timer);
   }, [state]);
 
-  function start(from: "deal" | "night", scenario = alternate) {
-    setAlternate(scenario);
-    setState(startPractice(role, scenario, from));
+  function start() {
+    setState(dealPractice(role, alternate));
     setRound((n) => n + 1);
   }
 
   function run(command: Command) {
-    if (command.op === "again") return start("deal");
+    if (command.op === "again") return start();
     // Ignore delayed card animations belonging to a previous attempt.
     setState((old) => old && old === state ? practiceStep(old, command) : old);
   }
@@ -60,7 +63,13 @@ export default function Practice({ initialRole, close }: { initialRole: Role; cl
         <button
           key={label}
           aria-pressed={alternate === (i === 1)}
-          onClick={() => v ? start("night", i === 1) : setAlternate(i === 1)}
+          onClick={() => {
+            setAlternate(i === 1);
+            if (v) {
+              setState(startPractice(role, i === 1, "night"));
+              setRound((n) => n + 1);
+            }
+          }}
         >
           {label}
         </button>
@@ -73,7 +82,7 @@ export default function Practice({ initialRole, close }: { initialRole: Role; cl
       {!v && (
         <>
           <section className="stack pickRole">
-            <p>Chơi cùng An, Bình và Lan từ lúc nhận bài đến khi tìm ra phe thắng. Cả ba sẽ tự chơi và bỏ phiếu.</p>
+            <p>Chơi cùng Phước, Bình và Phát từ lúc nhận bài đến khi tìm ra phe thắng. Cả ba sẽ tự chơi và bỏ phiếu.</p>
             <div className="gallery" role="group" aria-label="Chọn vai">
               {allRoles.map((r) => (
                 <button key={r} aria-label={roles[r].name} aria-pressed={role === r} onClick={() => {
@@ -89,7 +98,7 @@ export default function Practice({ initialRole, close }: { initialRole: Role; cl
           <div className="sticky stack startPractice">
             <strong aria-live="polite">{roles[role].name}</strong>
             {choices}
-            <button className="btn gold" onClick={() => start("deal")}>
+            <button className="btn gold" onClick={start}>
               <Play size={18} aria-hidden /> Bắt đầu ván thử
             </button>
           </div>
@@ -119,22 +128,17 @@ export default function Practice({ initialRole, close }: { initialRole: Role; cl
   );
 
   if (close) return (
-    <Modal title={phase === "night" ? "Thử lượt đêm" : title} onClose={close}>
+    <Modal title={title} onClose={close}>
       <div className={"practice stack " + phase}>
         <div className="row">
           <small>{status}</small>
-          {phase === "night" && (
-            <button className="text" onClick={() => start("deal")}>
-              <Play size={15} aria-hidden /> Chơi từ đầu
-            </button>
-          )}
         </div>
         {content}
         <div className="row">
           <button className="text" onClick={close}>Về hướng dẫn</button>
-          {phase !== "deal" && (
-            <button className="text" onClick={() => start("night")}>
-              <RotateCcw size={16} aria-hidden /> Thử lại lượt đêm
+          {phase !== "deal" && phase !== "result" && (
+            <button className="text" onClick={start}>
+              <RotateCcw size={16} aria-hidden /> Chơi từ đầu
             </button>
           )}
         </div>

@@ -29,6 +29,14 @@ const click = (p, name) => p.getByRole("button", { name, exact: true }).click();
 const body = (p) => p.locator("body").innerText();
 const wait = (p, text, timeout = 12000) =>
   p.getByText(text, { exact: true }).first().waitFor({ timeout });
+async function confirmPractice(table) {
+  await click(table, "Lật lá bài");
+  await click(table, "Tôi đã sẵn sàng");
+  await wait(table, "Đang đợi Phước, Phát");
+  assert.equal(await table.locator(".dealt").count(), 0);
+  await wait(table, "Đang đợi Phát");
+  await table.locator(".night").waitFor();
+}
 try {
   const [a, b, c] = await Promise.all([page(390), page(320), page(430)]);
   await a.goto(base);
@@ -45,8 +53,9 @@ try {
   await click(a, "Lang Nhân");
   await a.waitForTimeout(800);
   await a.screenshot({ path: ".next/soi.png" });
-  await click(a, "Thử lượt đêm");
+  await click(a, "Chơi thử vai này");
   const practice = a.locator("dialog:has(.practice)");
+  await confirmPractice(practice);
   await click(practice, "Có đồng bầy");
   await practice.locator(".recognize.wolf").waitFor();
   assert.equal(await practice.locator(".cardOwner").innerText(), "Bình");
@@ -68,11 +77,10 @@ try {
   await click(practice, "Hoàn thành lượt");
   await wait(practice, "Lời kể trong làng");
   await click(practice, "Bắt đầu bỏ phiếu");
-  await click(practice, "Lan");
-  await click(practice, "Loại Lan khỏi làng");
+  await click(practice, "Phát");
+  await click(practice, "Loại Phát khỏi làng");
   await practice.locator(".verdict .spared").waitFor();
-  await click(practice, "Thử lại lượt đêm");
-  await click(practice, "Chơi từ đầu");
+  await click(practice, "Chơi lại ván mẫu");
   await practice.locator(".discovery").waitFor();
   await click(practice, "Về hướng dẫn");
   await click(a, "Đóng");
@@ -88,9 +96,7 @@ try {
   await click(a, "Lật lá bài");
   assert.equal(await a.locator(".dealActions, .lucide-eye, .lucide-eye-off").count(), 0);
   await click(a, "Úp bài");
-  await click(a, "Lật lá bài");
-  await click(a, "Tôi đã sẵn sàng");
-  assert.equal(await a.locator(".dealt").count(), 0, "Ván mẫu chuyển thẳng sang đêm, không úp bài lần nữa");
+  await confirmPractice(a);
   await click(a, "Bình");
   await a.locator(".focused .seen").waitFor();
   await click(a, "Hoàn thành lượt");
@@ -101,6 +107,7 @@ try {
   await click(a, "Bình");
   await click(a, "Loại Bình khỏi làng");
   await wait(a, "Bạn đã bỏ phiếu loại Bình");
+  assert.match(await a.locator(".waitingLine").innerText(), /Đang đợi/);
   await a.locator(".strawMan").waitFor();
   assert.equal(await a.locator(".roleRow.result").count(), 4);
   assert.equal(await a.locator(".effigyLabel strong").innerText(), "Bình");
@@ -185,12 +192,12 @@ try {
       await click(a, "Xem các vai");
       await a.locator("dialog .gallery button").first().click();
       await a.locator("dialog .lesson").waitFor();
-      assert.equal(await a.getByText("Thử lượt đêm").count(), 0);
+      assert.equal(await a.getByText("Chơi thử vai này").count(), 0);
       await a.keyboard.press("Escape");
       await a.keyboard.press("Escape");
     }
     await fit(p);
-    assert.equal(await p.getByText("Thử lượt đêm").count(), 0);
+    assert.equal(await p.getByText("Chơi thử vai này").count(), 0);
     const first = await p.locator(".chapter").innerText();
     await click(p, "Cách thắng");
     assert.notEqual(await p.locator(".chapter").innerText(), first);
@@ -207,11 +214,11 @@ try {
     await p.locator(".dealt").waitFor({ state: "detached" });
     if (p === a) {
       await wait(a, "Bạn đã sẵn sàng!");
-      assert.deepEqual(await a.locator(".readiness li").allTextContents(), ["Bình", "Châu"]);
+      await wait(a, "Đang đợi Bình, Châu");
       await a.waitForTimeout(600);
       await a.screenshot({ path: ".next/waiting.png" });
     }
-    if (p === b) await a.waitForFunction(() => document.querySelectorAll(".readiness li").length === 1);
+    if (p === b) await wait(a, "Đang đợi Châu");
   }
   const other = await b.context().newPage();
   await b.close();
@@ -295,12 +302,16 @@ try {
   await a.screenshot({ path: ".next/day.png" });
   a.on("dialog", (d) => d.accept());
   await click(a, "Bắt đầu bỏ phiếu");
+  await wait(a, "Bỏ phiếu");
+  await click(a, "Bình");
+  await click(a, "Loại Bình khỏi làng");
+  await wait(a, "Bạn đã bỏ phiếu loại Bình");
+  await wait(a, "Đang đợi Bình, Châu");
   await Promise.all(
-    list.map(async (p, i) => {
+    list.slice(1).map(async (p) => {
       await wait(p, "Bỏ phiếu");
-      const target = ["Bình", "An", "An"][i];
-      await click(p, target);
-      await click(p, "Loại " + target + " khỏi làng");
+      await click(p, "An");
+      await click(p, "Loại An khỏi làng");
     }),
   );
   await Promise.all(
@@ -333,6 +344,12 @@ try {
   await c.getByRole("link", { name: "12 vai" }).click();
   await c.waitForURL(base + "/rules#vai");
   assert.equal(await c.locator("#vai .gallery button").count(), 12);
+  await click(c, "Thầy Bói");
+  await click(c, "Chơi thử vai này");
+  const guideTrial = c.locator("dialog:has(.practice)");
+  await confirmPractice(guideTrial);
+  await click(guideTrial, "Về hướng dẫn");
+  await click(c, "Đóng");
   await c.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const home = c.getByRole("link", { name: "Về trang chủ" });
   assert.ok(await home.evaluate((link) => link.getBoundingClientRect().top >= 0));

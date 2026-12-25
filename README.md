@@ -37,9 +37,9 @@ Mở [http://localhost:3000](http://localhost:3000) để chơi game.
 
 ### Chơi thử một ván
 
-Từ trang chủ, chọn **Chơi thử một ván** hoặc mở `/practice`. Chọn một trong 12 vai, nhận bài, thực hiện lượt đêm, đọc lời kể của An, Bình và Lan rồi bỏ phiếu để xem kết quả. Trên trang chủ hoặc trang Cách chơi, **Thử lượt đêm** đưa bạn vào thẳng lượt của mình. Bấm **Chơi từ đầu** để nhận bài trước.
+Từ trang chủ, chọn **Chơi thử một ván** hoặc mở `/practice`. Chọn một trong 12 vai, nhận bài, xác nhận sẵn sàng, chờ Phước và Phát, thực hiện lượt đêm, đọc lời kể của Phước, Bình và Phát rồi bỏ phiếu để xem kết quả. Trên trang chủ hoặc trang Cách chơi, **Chơi thử vai này** bắt đầu cùng quy trình từ bước nhận bài với vai đã chọn.
 
-Để thử lại cùng tình huống trên bản triển khai, mở `/practice?role=seer` và chọn **Bắt đầu ván thử**. Thử bầu Bình để loại Lang Nhân, An để loại Dân Làng hoặc Lan để mỗi người nhận một phiếu. Thay `seer` bằng mã vai trong [lib/roles.ts](lib/roles.ts). Lang Nhân, Tay Sai, Huynh Đệ và Mất Ngủ có hai tình huống để chọn.
+Để thử lại cùng tình huống trên bản triển khai, mở `/practice?role=seer` và chọn **Bắt đầu ván thử**. Thử bầu Bình để loại Lang Nhân, Phước để loại Dân Làng hoặc Phát để mỗi người nhận một phiếu. Thay `seer` bằng mã vai trong [lib/roles.ts](lib/roles.ts). Lang Nhân, Tay Sai, Huynh Đệ và Mất Ngủ có hai tình huống để chọn.
 
 Ván mẫu chạy trong bộ nhớ trình duyệt và dùng chung luật với phòng thật. Ba người chơi mẫu hành động theo kịch bản cố định. Tải lại trang để đặt lại bàn. Chế độ này không tạo phòng, không ghi Firebase và không kiểm tra đồng bộ giữa các thiết bị.
 

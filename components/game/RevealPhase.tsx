@@ -97,7 +97,7 @@ export default function Reveal({ v, run, practice }: {
             {practice ? "Chơi lại ván mẫu" : "Chơi lại cùng phòng"}
           </button>
         ) : (
-          <p>Đang chờ chủ phòng mở ván mới.</p>
+          <p>Đang chờ {v.players.find((p) => p.id === v.host)?.name} mở ván mới.</p>
         )}
       </div>
     </>

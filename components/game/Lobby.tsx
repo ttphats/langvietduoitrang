@@ -148,7 +148,7 @@ export default function Lobby({
             {issue || "Bắt đầu ván"}
           </button>
         ) : (
-          <p>Đang chờ chủ phòng bắt đầu…</p>
+          <p>Đang chờ {v.players.find((p) => p.id === v.host)?.name} bắt đầu ván.</p>
         )}
       </div>
       {qr && (

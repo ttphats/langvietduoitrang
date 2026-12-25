@@ -2,7 +2,7 @@ import { roomWords, roomAlphabet } from "../lib/roomCode";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { change, view, outcome, type State } from "../lib/gameLogic";
-import { guestVote, practiceClues, practiceStep, startPractice } from "../lib/nightPractice";
+import { guestReady, guestVote, practiceClues, practiceStep, startPractice } from "../lib/nightPractice";
 import { preset, deckIssue, allRoles, maxPlayers, order } from "../lib/roles";
 import type { Command, Role } from "../types/game";
 
@@ -71,10 +71,22 @@ test("Bộ gợi ý và một ván đủ lượt từ 3 đến 29 người", () 
     const v = view(s, "1", "ABCD");
     assert.equal(v.mine, s.original["1"]);
     assert.ok(!("original" in v || "cards" in v || "log" in v || v.result));
-    while (s.phase !== "vote") s = next(s);
+    while (s.phase !== "vote") {
+      assert.equal(view(s, "0", "ABCD").awaitingVotes, undefined);
+      s = next(s);
+    }
     assert.throws(() => send(s, "0", { op: "vote", target: "0" }));
     for (let i = 0; i < n; i++) {
       s = send(s, "" + i, { op: "vote", target: "" + ((i + 1) % n) });
+      if (s.phase === "vote") {
+        const expected = s.players.slice(i + 1).map((p) => p.id);
+        for (const id of ["0", String(n - 1)]) {
+          const snapshot = view(s, id, "ABCD");
+          assert.deepEqual(snapshot.awaitingVotes, expected);
+          assert.equal(snapshot.voted + expected.length, n);
+          assert.equal("votes" in snapshot, false);
+        }
+      }
       if (!i) {
         assert.equal(view(s, "1", "ABCD").vote, undefined);
         assert.throws(() => send(s, "0", { op: "vote", target: "1" }));
@@ -134,7 +146,7 @@ test("Song Trùng sao chép cả 11 vai còn lại, không thức hành động 
       assert.equal(outcome(s).final[2], "robber");
       assert.equal(outcome(s).final[0], "villager");
     }
-    if (role === "minion") assert.match(s.notes[0], /Không có Lang Nhân/);
+    if (role === "minion") assert.equal(s.notes[0], "Bạn đã sao chép Tay Sai. Không có Lang Nhân trong làng.");
     while (s.phase === "night") {
       s = next(s);
       assert.equal(s.actions[0], undefined);
@@ -240,6 +252,7 @@ test("Ghế trống giữ lá, bỏ lượt và phiếu, không tính phe", () =
   s = send(s, "0", { op: "kick", target: "3" });
   assert.deepEqual(s.votes, {});
   assert.ok(view(s, "2", "ABCD").revote);
+  assert.deepEqual(view(s, "2", "ABCD").awaitingVotes, ["0", "2", "4"]);
   s = next(s);
   assert.deepEqual(s.result?.winners, ["0", "2", "4"]);
   assert.equal(s.result?.emptyCards[1], "wolf");
@@ -248,6 +261,7 @@ test("Ghế trống giữ lá, bỏ lượt và phiếu, không tính phe", () =
 test("Mời ra trong lúc chia, tạm dừng và khi chỉ còn hai người", () => {
   let s = send(room(3), "0", { op: "start" });
   s = send(s, "0", { op: "ready" });
+  assert.deepEqual(send(s, "0", { op: "ready" }), s);
   s = send(s, "1", { op: "ready" });
   s = send(s, "0", { op: "pause" });
   s = send(s, "0", { op: "kick", target: "2" });
@@ -338,8 +352,17 @@ test("Bàn thử hỗ trợ các tình huống nhận mặt và lượt sau củ
 function practiceVote(role: Role, alternate = false) {
   const deal = startPractice(role, alternate, "deal");
   assert.equal(view(deal, "me", "DEMO").mine, role);
-  assert.equal(deal.ready.length, 3);
+  assert.deepEqual(deal.ready, ["binh"]);
+  assert.equal(guestReady(deal), deal);
   let s = practiceStep(deal, { op: "ready" });
+  for (const names of [["Phước", "Phát"], ["Phát"]]) {
+    const v = view(s, "me", "DEMO");
+    assert.equal(v.phase, "deal");
+    assert.equal(v.mine, undefined);
+    assert.deepEqual(v.players.filter((p) => !v.ready.includes(p.id)).map((p) => p.name), names);
+    s = guestReady(s);
+  }
+  assert.equal(guestReady(s), s);
   assert.equal(s.phase, "night");
   const choices: Partial<Record<Role, string[]>> = {
     seer: ["binh"], wolf: [":1"], robber: ["binh"], trouble: ["an", "binh"], drunk: [":2"], copy: ["binh"],

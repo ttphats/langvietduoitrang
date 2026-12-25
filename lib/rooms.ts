@@ -100,6 +100,10 @@ async function identity(token: string) {
   identities.set(key, { uid, expires: Date.now() + 60_000 });
   return uid;
 }
+export class DatabaseBusy extends Error {
+  constructor(readonly retryAfter: string) { super("Firebase 429"); }
+}
+
 async function database(path: string, init: RequestInit = {}) {
   const token = await admin().options.credential!.getAccessToken();
   const res = await fetch(config.databaseURL!.replace(/\/$/, "") + "/" + root + path, {
@@ -112,6 +116,10 @@ async function database(path: string, init: RequestInit = {}) {
       ...init.headers,
     },
   });
+  if (res.status === 429) {
+    await res.body?.cancel();
+    throw new DatabaseBusy(res.headers.get("Retry-After") ?? "5");
+  }
   if (!res.ok && res.status !== 412) {
     const detail = (await res.text()).slice(0, 500);
     throw new Error(`Firebase ${res.status}${detail ? `: ${detail}` : ""}`);
@@ -209,7 +217,7 @@ async function capacityTransaction<T>(
     });
     if (saved.status === 412) {
       await saved.body?.cancel();
-      await new Promise((resolve) => setTimeout(resolve, randomInt(10, 80)));
+      await new Promise((resolve) => setTimeout(resolve, randomInt(10, Math.min(800, 80 * 2 ** attempt))));
       continue;
     }
     return result.value;
@@ -307,7 +315,7 @@ async function transact<T>(
       });
       if (saved.status === 412) {
         await saved.body?.cancel();
-        await new Promise((resolve) => setTimeout(resolve, randomInt(10, 80)));
+        await new Promise((resolve) => setTimeout(resolve, randomInt(10, Math.min(800, 80 * 2 ** i))));
         continue;
       }
     } else if (next) memory.set(code, next);

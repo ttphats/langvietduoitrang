@@ -28,6 +28,7 @@ function Room({ code }: { code: string }) {
   const [busy, setBusy] = useState(false);
   const [savingDeck, setSavingDeck] = useState(false);
   const lock = useRef(false);
+  const mutation = useRef(0);
   const deckRunning = useRef(false);
   const queuedDeck = useRef<Role[] | null>(null);
   const offset = useRef(0);
@@ -56,12 +57,17 @@ function Room({ code }: { code: string }) {
       pending = false,
       stop: (() => void) | undefined;
     let stream = false;
+    let nextSync = 0;
+    let failures = 0;
     async function sync() {
-      if (!live || pending || lock.current || exiting.current) return;
+      if (!live || pending || lock.current || exiting.current || Date.now() < nextSync) return;
+      const start = mutation.current;
+      nextSync = Date.now() + 1000;
       pending = true;
       try {
         const res = await send({ op: stream ? "sync" : "restore", code });
-        if (!live || exiting.current) return;
+        if (!live || exiting.current || start !== mutation.current) return;
+        failures = 0;
         if (!res.view) {
           if (stream) exit();
           else {
@@ -75,9 +81,12 @@ function Room({ code }: { code: string }) {
         offset.current = res.now - Date.now();
         setSince(res.since);
         setNow(res.now);
-        setPresence(res.presence);
-        setOnline(true);
-        if (!lock.current) accept(val);
+        // Once subscribed, only the live stream owns connection and presence status.
+        if (!cloud || !stream) {
+          setPresence(res.presence);
+          setOnline(true);
+        }
+        accept(val);
         if (!stream) {
           setError("");
           remember(val);
@@ -88,12 +97,13 @@ function Room({ code }: { code: string }) {
           stream = true;
         }
       } catch (e) {
-        if (!live) return;
+        if (!live || start !== mutation.current) return;
+        nextSync = Date.now() + Math.min(30000, 1500 * 2 ** failures++) + Math.random() * 500;
         if (e instanceof RoomError && /không còn|không tồn tại|Mã phòng/.test(e.message)) {
           exit();
           return;
         }
-        setOnline(false);
+        if (!cloud || !stream) setOnline(false);
         if (!stream) setError(e instanceof Error ? e.message : "Chưa kết nối được.");
       } finally {
         pending = false;
@@ -103,7 +113,7 @@ function Room({ code }: { code: string }) {
     const timer = setInterval(() => setNow(Date.now() + offset.current), 1500);
     const poll = setInterval(
       () => {
-        if (!cloud || !stream) void sync();
+        if (!document.hidden && (!cloud || !stream)) void sync();
       },
       cloud ? 5000 : 1600,
     );
@@ -133,6 +143,7 @@ function Room({ code }: { code: string }) {
         return;
       }
       lock.current = true;
+      mutation.current++;
       const quiet = c.op === "claim";
       const isDeckChange = c.op === "deck" && !!c.deck;
       let authoritative = v;
@@ -164,8 +175,10 @@ function Room({ code }: { code: string }) {
           authoritative = res.view;
           offset.current = res.now - Date.now();
           setSince(res.since);
-          setPresence(res.presence);
-          setOnline(true);
+          if (!cloud) {
+            setPresence(res.presence);
+            setOnline(true);
+          }
           if (command.op === "deck" && queuedDeck.current !== null) {
             const deck = queuedDeck.current;
             const sentDeck = command.deck;
@@ -185,7 +198,7 @@ function Room({ code }: { code: string }) {
         }
       } catch (e) {
         if (!quiet) setError(e instanceof Error ? e.message : "Không thực hiện được. Vui lòng thử lại.");
-        else if (!(e instanceof RoomError)) setOnline(false);
+        else if (!cloud && !(e instanceof RoomError)) setOnline(false);
         if (isDeckChange) {
           queuedDeck.current = null;
           setView((current) =>
@@ -208,23 +221,30 @@ function Room({ code }: { code: string }) {
     [v, code, accept, exit],
   );
   const lastHost = v ? lastOnline(presence[v.host]) : 0;
-  const missing = !!v && v.host !== v.me && now - (lastHost || since) >= 60000;
+  const missing = online && !!v && v.host !== v.me && now - (lastHost || since) >= 60000;
+  // Stagger by seat so a successful claim can reach other clients before they try.
+  const claimSeat = missing ? v.players.filter((p) =>
+    p.id !== v.host && (p.id === v.me || now - lastOnline(presence[p.id]) < 6500)
+  ).findIndex((p) => p.id === v.me) : -1;
   const revision = v?.revision;
   const latest = useRef(run);
   useEffect(() => {
     latest.current = run;
   }, [run]);
   useEffect(() => {
-    if (!missing) return;
-    const job = () => void latest.current({ op: "claim", target: v?.host });
-    const delay = 400 + Math.random() * 1200;
-    const once = setTimeout(job, delay);
-    const retry = setInterval(job, 4000);
+    if (claimSeat < 0) return;
+    let timer: ReturnType<typeof setTimeout>;
+    let stopped = false;
+    async function claim() {
+      if (!document.hidden) await latest.current({ op: "claim", target: v?.host });
+      if (!stopped) timer = setTimeout(claim, 12000 + Math.random() * 3000);
+    }
+    timer = setTimeout(claim, 400 + claimSeat * 1200);
     return () => {
-      clearTimeout(once);
-      clearInterval(retry);
+      stopped = true;
+      clearTimeout(timer);
     };
-  }, [missing, revision, v?.host, v?.me]);
+  }, [claimSeat, v?.host]);
   useEffect(() => {
     if (!error || revision === undefined) return;
     const t = setTimeout(() => setError(""), 5500);
@@ -232,7 +252,7 @@ function Room({ code }: { code: string }) {
   }, [error, revision]);
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [v?.phase, v?.turn]);
+  }, [v?.phase, v?.turn, v?.vote]);
 
   if (!v)
     return (

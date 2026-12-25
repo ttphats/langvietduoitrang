@@ -101,7 +101,7 @@ export default function Day({ v, run, offline, clues }: Props) {
         </section>
       )}
       {v.host !== v.me ? (
-        <p>Chủ phòng sẽ mở bỏ phiếu khi cả làng đã bàn xong.</p>
+        <p>Chủ phòng {v.players.find((p) => p.id === v.host)?.name} sẽ mở bỏ phiếu khi cả làng đã bàn xong.</p>
       ) : (
         <div className="voteAction">
           <button

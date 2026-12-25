@@ -12,7 +12,7 @@ export function PracticeButton({ role }: { role: Role }) {
   return (
     <>
       <button className="btn gold" onClick={() => setOpen(true)}>
-        Thử lượt đêm
+        Chơi thử vai này
       </button>
       {open && createPortal(
         <Practice initialRole={role} close={() => setOpen(false)} />,

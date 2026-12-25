@@ -34,7 +34,13 @@ async function token() {
 }
 type Answer = { view: View | null; presence: Presence; now: number; since: number };
 export class RoomError extends Error {}
+let retryAt = 0;
+function rateLimited() {
+  const seconds = Math.ceil((retryAt - Date.now()) / 1000);
+  return new RoomError(`Quá nhiều yêu cầu. Vui lòng thử lại sau ${seconds} giây.`);
+}
 export async function send(command: Command): Promise<Answer> {
+  if (Date.now() < retryAt) throw rateLimited();
   const bearer = await token();
   const res = await fetch("/api/room", {
     method: "POST",
@@ -44,6 +50,13 @@ export async function send(command: Command): Promise<Answer> {
   }).catch(() => {
     throw new Error("Mất kết nối. Đang thử lại…");
   });
+  if (res.status === 429) {
+    const after = res.headers.get("Retry-After");
+    const now = Date.now();
+    const until = after && /^\d+$/.test(after) ? now + Number(after) * 1000 : Date.parse(after ?? "");
+    retryAt = Math.max(retryAt, now + 1000, Number.isFinite(until) ? until : now + 5000);
+    throw rateLimited();
+  }
   const data = await res.json();
   if (!res.ok) throw new RoomError(data.error);
   return data;

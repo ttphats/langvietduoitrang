@@ -10,9 +10,9 @@ export const practiceScenarios: Partial<Record<Role, [string, string]>> = {
 };
 
 const guests = [
-  { id: "an", name: "An" },
+  { id: "an", name: "Phước" },
   { id: "binh", name: "Bình" },
-  { id: "lan", name: "Lan" },
+  { id: "lan", name: "Phát" },
 ];
 
 // The sample deck is dealt in a repeatable order. No room, token or network is involved.
@@ -38,8 +38,10 @@ export function startPractice(role: Role, alternate = false, from: "deal" | "nig
   for (const { id, name } of guests) state = play(state, id, { op: "join", name });
   state = play(state, "me", { op: "deck", deck });
   state = play(state, "me", { op: "start" });
+  if (from === "deal") return play(state, "binh", { op: "ready" });
+  // The quick night preview skips the simulated wait.
   for (const { id } of guests) state = play(state, id, { op: "ready" });
-  return from === "deal" ? state : practiceStep(state, { op: "ready" });
+  return practiceStep(state, { op: "ready" });
 }
 
 // Stop at each turn belonging to the learner, including a copied role's later wake-up.
@@ -67,6 +69,14 @@ export function practiceStep(state: State, command: Command): State {
   return playGuestTurns(next);
 }
 
+export function guestReady(state: State): State {
+  if (state.phase !== "deal" || !state.ready.includes("me")) return state;
+  const guest = guests.find(({ id }) => !state.ready.includes(id));
+  if (!guest) return state;
+  const next = play(state, guest.id, { op: "ready" });
+  return next.phase === "night" && order.includes(next.original.me) ? playGuestTurns(next) : next;
+}
+
 export function guestVote(state: State): State {
   if (state.phase !== "vote" || !state.votes.me) return state;
   const guest = guests.find(({ id }) => !state.votes[id]);
@@ -82,7 +92,7 @@ export function guestVote(state: State): State {
 }
 
 export function practiceClues(state: State) {
-  // A copied Robber acts before An gets to look. Later swaps don't change what An saw.
+  // A copied Robber acts before the Seer gets to look. Later swaps do not change that observation.
   const seen = state.copied === "robber" ? state.cards.binh : state.original.binh;
   return [
     state.original.an === "seer" ? "Tôi soi thấy Bình giữ lá " + roles[seen].name + "."

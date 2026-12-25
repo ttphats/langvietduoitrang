@@ -48,6 +48,7 @@ export type View = {
   turn?: Role;
   ready: string[];
   voted: number;
+  awaitingVotes?: string[];
   vote?: string;
   result?: Result;
   mine?: Role;

@@ -263,7 +263,8 @@ export function applyCommand(
     }
     case "ready":
       check(s.phase === "deal");
-      if (!s.ready.includes(uid)) s.ready.push(uid);
+      if (s.ready.includes(uid)) return s;
+      s.ready.push(uid);
       progress(s);
       break;
     case "act":
@@ -330,6 +331,8 @@ export function view(s: State, me: string, code: string): View {
     ready: phase === "deal" ? ready : [],
     result,
     voted: Object.keys(s.votes).length,
+    // Only expose outstanding ballots, never targets, submission order or night actors.
+    awaitingVotes: phase === "vote" ? players.filter((p) => !s.votes[p.id]).map((p) => p.id) : undefined,
     vote: paused ? undefined : s.votes[me],
     revote: s.revote.includes(me),
     mine: !paused && phase === "deal" && !s.ready.includes(me) ? s.original[me] : undefined,

@@ -1,12 +1,16 @@
 import { useState } from "react";
 import type { Command, View } from "@/types/game";
+import { WaitingList } from "./WaitingList";
 import { Targets } from "./PlayerCard";
-export default function Vote({ v, run }: { v: View; run: (c: Command) => void }) {
+
+type Props = { v: View; offline?: string[]; run: (c: Command) => void };
+
+export default function Vote({ v, run, offline = [] }: Props) {
   const [target, choose] = useState("");
   const name = v.players.find((p) => p.id === (v.vote || target))?.name;
   const progress = Math.round((v.voted / Math.max(1, v.players.length)) * 100);
   return (
-    <section className="box stack ballot">
+    <section className={"box stack ballot" + (v.vote ? " villageWait" : "")}>
       <div className="ballotHeading">
         <span className="villageSeal" aria-hidden />
         <div>
@@ -31,9 +35,7 @@ export default function Vote({ v, run }: { v: View; run: (c: Command) => void })
         </div>
       </div>
       {v.vote ? (
-        <aside className="ballotWaiting">
-          Phiếu của bạn đã được giữ kín. Chờ cả làng bỏ phiếu xong.
-        </aside>
+        <WaitingList players={v.players.filter((p) => v.awaitingVotes?.includes(p.id))} offline={offline} />
       ) : (
         <>
           {v.revote && <aside className="ballotWarning">Người bạn chọn đã rời ván. Hãy bỏ phiếu lại.</aside>}

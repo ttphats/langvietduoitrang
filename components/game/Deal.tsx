@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import type { Command, View } from "@/types/game";
 import { roles } from "@/lib/roles";
+import { WaitingList } from "./WaitingList";
 import { Face } from "./Face";
 import { Instructions } from "./Instructions";
 
@@ -9,8 +10,8 @@ function Readiness({ v, offline, compact = false }: { v: View; offline: string[]
   const waiting = v.players.filter((p) => !v.ready.includes(p.id));
   const crowded = v.players.length > 8;
   return (
-    <section className="readiness" aria-live="polite">
-      <div className="readyCount">
+    <section className="readiness">
+      <div className="readyCount" aria-live="polite">
         {crowded ? (
           <progress value={v.ready.length} max={v.players.length} aria-label="Số người sẵn sàng" />
         ) : (
@@ -22,16 +23,7 @@ function Readiness({ v, offline, compact = false }: { v: View; offline: string[]
         )}
         <span>{v.ready.length}/{v.players.length} đã sẵn sàng</span>
       </div>
-      {!compact && (
-        <ul aria-label="Đang chờ">
-          {waiting.map(({ id, name }) => (
-            <li key={id}>
-              {name}
-              {id === v.me && name !== "Bạn" ? " (bạn)" : offline.includes(id) ? " · mất kết nối" : ""}
-            </li>
-          ))}
-        </ul>
-      )}
+      {!compact && <WaitingList players={waiting} offline={offline} />}
     </section>
   );
 }
@@ -40,9 +32,9 @@ export function Deal({ v, run, offline }: Props & { offline: string[] }) {
   const [open, setOpen] = useState(false);
   if (v.ready.includes(v.me))
     return (
-      <section className="box stack readyScene">
+      <section className="box stack readyScene villageWait">
         <div className="center stack">
-          <span className="seal" aria-hidden>Đã duyệt</span>
+          <span className="villageSeal" aria-hidden />
           <h2>Bạn đã sẵn sàng!</h2>
           <p>Giữ kín vai của bạn. Đêm sẽ bắt đầu khi mọi người đều sẵn sàng.</p>
         </div>

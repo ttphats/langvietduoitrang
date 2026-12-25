@@ -1,5 +1,5 @@
 /* Giấy mời vào làng */
-dialog:has(.villageEntry), .vote .ballot, .verdict .outcome {
+dialog:has(.villageEntry), .vote .ballot, .deal .readyScene, .verdict .outcome {
   color: #442811;
   background: var(--do-paper);
   text-shadow: none;
@@ -180,13 +180,40 @@ dialog:has(.villageEntry), .vote .ballot, .verdict .outcome {
   background: linear-gradient(transparent, #f3d597 30%);
 }
 .vote .ballotAction .btn { min-height: 52px; overflow-wrap: anywhere; }
-.ballot :is(.ballotWaiting, .ballotWarning) {
+.ballot .ballotWarning {
   border: 1px solid #884c27;
   border-radius: 4px;
   background: #ffecc4;
-  color: #613318;
+  color: #90260d;
 }
-.ballot .ballotWarning { color: #90260d; }
+.playing.vote:has(.villageWait)::before { display: none; }
+.vote .villageWait { gap: 9px; }
+.deal .readyScene { padding: 22px; }
+.readyScene .center { gap: 8px; }
+.readyScene h2 { color: #882812; }
+.phase .readyScene p { color: #442811; text-align: center; }
+.waitingLine {
+  min-width: 0;
+  margin-top: 4px;
+  color: #733417;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.waitingLine button {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  font: inherit;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.waitingLine button[aria-expanded="false"] {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 /* Bảng công bố ở sân đình */
 .result .verdict { border-radius: 10px; }
