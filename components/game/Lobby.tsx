@@ -16,10 +16,12 @@ export default function Lobby({
   v,
   run,
   offline,
+  busy,
 }: {
   v: View;
   run: (c: Command) => void;
   offline: string[];
+  busy: boolean;
 }) {
   const [qr, setQR] = useState(false);
   const [info, setInfo] = useState<Role>();
@@ -93,8 +95,10 @@ export default function Lobby({
           {v.players.length >= 3 ? "/" + (v.players.length + 3) : " lá"}
         </h2>
         {host && (
-          <button className="text" disabled={v.auto} onClick={() => run({ op: "resetDeck" })}>
-            {v.auto ? "Tự gợi ý" : "Dùng gợi ý"}
+          <button className="text" disabled={busy || v.auto} onClick={() => run({ op: "resetDeck" })}>
+            {v.auto
+              ? `Tự cân bằng · ${v.players.length} người`
+              : `Cân bằng cho ${v.players.length} người`}
           </button>
         )}
       </div>
@@ -137,7 +141,7 @@ export default function Lobby({
       <div className="sticky roomActions">
         <HomeLink />
         {host ? (
-          <button className="btn gold" disabled={!!issue} onClick={() => run({ op: "start" })}>
+          <button className="btn gold" disabled={busy || !!issue} onClick={() => run({ op: "start" })}>
             {issue || "Bắt đầu ván"}
           </button>
         ) : (

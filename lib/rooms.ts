@@ -1,5 +1,6 @@
 import { createHash, randomInt } from "node:crypto";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
 import { roomAlphabet } from "./roomCode";
 import { change, GameError, view, type State } from "./gameLogic";
 import { cloud, config, localOnly, lastOnline, root, ttl, type Presence } from "./firebase";
@@ -47,27 +48,13 @@ async function identity(token: string) {
     if (!/^[a-f0-9]{64}$/.test(token)) throw new GameError("Phiên đã hết hạn.");
     return createHash("sha256").update(token).digest("hex").slice(0, 24);
   }
-  let response: Response;
   try {
-    response = await fetch(
-      "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" +
-        encodeURIComponent(config.apiKey!),
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken: token }),
-        signal: AbortSignal.timeout(9000),
-      },
-    );
+    const { uid } = await getAuth(admin()).verifyIdToken(token);
+    if (!/^[a-zA-Z0-9_-]{1,128}$/.test(uid)) throw new Error("Invalid uid");
+    return uid;
   } catch {
-    throw new GameError("Không xác thực được phiên. Hãy thử lại.");
+    throw new GameError("Không xác thực được phiên. Hãy tải lại trang.");
   }
-  if (!response.ok) throw new GameError("Không xác thực được phiên. Hãy tải lại trang.");
-  const data = (await response.json()) as { users?: { localId?: string }[] };
-  const uid = data.users?.[0]?.localId;
-  if (!uid) throw new GameError("Không xác thực được phiên. Hãy tải lại trang.");
-  if (!/^[a-zA-Z0-9_-]{1,128}$/.test(uid)) throw new GameError("Phiên không hợp lệ.");
-  return uid;
 }
 async function database(path: string, init: RequestInit = {}) {
   const token = await admin().options.credential!.getAccessToken();

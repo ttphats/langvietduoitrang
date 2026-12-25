@@ -60,6 +60,7 @@ function next(s: State) {
 test("Bộ gợi ý và một ván đủ lượt từ 3 đến 15 người", () => {
   for (let n = 3; n <= 15; n++) {
     let s = room(n);
+    assert.deepEqual(s.deck, preset(n));
     assert.equal(deckIssue(preset(n), n), "");
     assert.throws(() => send(s, "1", { op: "start" }));
     assert.throws(() => send(s, "1", { op: "kick", target: "0" }));
@@ -86,6 +87,16 @@ test("Bộ gợi ý và một ván đủ lượt từ 3 đến 15 người", () 
     assert.equal(replay.players.length, n);
   }
   assert.throws(() => change(room(15), "x", { op: "join", name: "Tràn" }));
+});
+test("Cân bằng lại bộ bài dùng đúng số người hiện tại trong phòng", () => {
+  let s = room(5);
+  s = send(s, "0", { op: "deck", deck: ["wolf", "seer", "villager"] });
+  assert.equal(s.auto, false);
+  s = send(s, "0", { op: "resetDeck" });
+  assert.equal(s.auto, true);
+  assert.deepEqual(s.deck, preset(s.players.length));
+  s = send(s, "0", { op: "kick", target: "4" });
+  assert.deepEqual(s.deck, preset(s.players.length));
 });
 test("Lang Nhân đơn độc, Thầy Bói, đổi bài nối tiếp, Mất Ngủ nhìn bài cuối", () => {
   let s = game("wolf", "seer", "robber", "trouble", "drunk", "awake");

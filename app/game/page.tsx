@@ -2,7 +2,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BookOpen, LogOut, MoonStar } from "lucide-react";
-import type { Command, View } from "@/types/game";
+import type { Command, Role, View } from "@/types/game";
 import { cloud, lastOnline, type Presence } from "@/lib/firebase";
 import { last, remember, RoomError, send, subscribe } from "@/lib/firebaseService";
 import { phases } from "@/lib/roles";
@@ -27,18 +27,24 @@ function Room({ code }: { code: string }) {
   const [online, setOnline] = useState(true);
   const [now, setNow] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [savingDeck, setSavingDeck] = useState(false);
   const lock = useRef(false);
+  const deckRunning = useRef(false);
+  const queuedDeck = useRef<Role[] | null>(null);
   const offset = useRef(0);
   const [since, setSince] = useState(0);
   const exiting = useRef(false);
   const accept = useCallback((next: View) => {
-    setView((old) =>
-      old &&
-      (old.revision > next.revision ||
-        (old.revision === next.revision && old.privateRevision > next.privateRevision))
-        ? old
-        : next,
-    );
+    setView((old) => {
+      if (
+        old &&
+        (old.revision > next.revision ||
+          (old.revision === next.revision && old.privateRevision > next.privateRevision))
+      )
+        return old;
+      const deck = deckRunning.current ? queuedDeck.current : null;
+      return deck !== null && next.phase === "lobby" ? { ...next, deck, auto: false } : next;
+    });
   }, []);
   const exit = useCallback(() => {
     if (exiting.current) return;
@@ -119,37 +125,85 @@ function Room({ code }: { code: string }) {
 
   const run = useCallback(
     async (c: Command) => {
-      if (!v || lock.current || exiting.current) return;
+      if (!v || exiting.current) return;
+      if (lock.current) {
+        if (deckRunning.current && c.op === "deck" && c.deck) {
+          queuedDeck.current = c.deck;
+          setView((old) => (old ? { ...old, deck: c.deck!, auto: false } : old));
+        }
+        return;
+      }
       lock.current = true;
       const quiet = c.op === "claim";
+      const isDeckChange = c.op === "deck" && !!c.deck;
+      let authoritative = v;
+      let command = c;
+      deckRunning.current = isDeckChange;
+      if (isDeckChange) queuedDeck.current = c.deck!;
       if (!quiet) {
         setBusy(true);
         setError("");
       }
+      if (isDeckChange) {
+        setSavingDeck(true);
+        setView((old) => (old ? { ...old, deck: c.deck!, auto: false } : old));
+      }
       try {
-        const res = await send({
-          ...c,
-          code,
-          phase: v.phase,
-          turn: v.turn,
-          round: v.round,
-          revision: v.revision,
-        });
-        if (!res.view) {
-          exit();
-          return;
+        while (true) {
+          const res = await send({
+            ...command,
+            code,
+            phase: authoritative.phase,
+            turn: authoritative.turn,
+            round: authoritative.round,
+            revision: authoritative.revision,
+          });
+          if (!res.view) {
+            exit();
+            return;
+          }
+          authoritative = res.view;
+          offset.current = res.now - Date.now();
+          setSince(res.since);
+          setPresence(res.presence);
+          setOnline(true);
+          if (command.op === "deck" && queuedDeck.current !== null) {
+            const deck = queuedDeck.current;
+            const sentDeck = command.deck;
+            if (
+              !sentDeck ||
+              deck.length !== sentDeck.length ||
+              deck.some((role, index) => role !== sentDeck[index])
+            ) {
+              command = { op: "deck", deck };
+              setView({ ...authoritative, deck, auto: false });
+              continue;
+            }
+            queuedDeck.current = null;
+          }
+          accept(authoritative);
+          break;
         }
-        offset.current = res.now - Date.now();
-        setSince(res.since);
-        accept(res.view);
-        setPresence(res.presence);
-        setOnline(true);
       } catch (e) {
         if (!quiet) setError(e instanceof Error ? e.message : "Không thực hiện được. Vui lòng thử lại.");
         else if (!(e instanceof RoomError)) setOnline(false);
+        if (isDeckChange) {
+          queuedDeck.current = null;
+          setView((current) =>
+            current &&
+            (current.revision > authoritative.revision ||
+              (current.revision === authoritative.revision &&
+                current.privateRevision > authoritative.privateRevision))
+              ? current
+              : authoritative,
+          );
+        }
       } finally {
         lock.current = false;
+        deckRunning.current = false;
+        queuedDeck.current = null;
         setBusy(false);
+        setSavingDeck(false);
       }
     },
     [v, code, accept, exit],
@@ -235,7 +289,7 @@ function Room({ code }: { code: string }) {
       )}
       <fieldset
         className="stack phase"
-        disabled={busy || !online}
+        disabled={(busy && !savingDeck) || !online}
         key={v.phase + v.round + (v.turn ?? "")}
       >
         {v.paused ? (
@@ -252,7 +306,7 @@ function Room({ code }: { code: string }) {
           </section>
         ) : (
           <>
-            {v.phase === "lobby" && <Lobby {...props} />}
+            {v.phase === "lobby" && <Lobby {...props} busy={busy} />}
             {v.phase === "deal" && (
               <Deal {...props}>{v.mine && <PracticeButton role={v.mine} />}</Deal>
             )}
