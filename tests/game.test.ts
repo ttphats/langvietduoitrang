@@ -1,10 +1,16 @@
 import { roomWords, roomAlphabet } from "../lib/roomCode";
+import { roomInviteUrl } from "../lib/site";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { change, view, outcome, type State } from "../lib/gameLogic";
 import { guestReady, guestTurn, guestVote, practiceClues, practiceStep, startPractice } from "../lib/nightPractice";
 import { preset, deckIssue, allRoles, maxPlayers, order } from "../lib/roles";
 import type { Command, Role } from "../types/game";
+
+test("Link mời dùng tên miền chính và vẫn hỗ trợ phòng thử nghiệm", () => {
+  assert.equal(roomInviteUrl("BTSL"), "https://www.masoi1dem.io.vn/?room=BTSL");
+  assert.equal(roomInviteUrl("BTSL", "http://localhost:3107"), "http://localhost:3107/?room=BTSL");
+});
 
 test("Bốn từ gợi nhớ khớp chữ đầu kể cả khi mã phòng lặp chữ", () => {
   for (const c of roomAlphabet) {

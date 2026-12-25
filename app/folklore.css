@@ -190,11 +190,11 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .fan button {
-    animation: unfold 0.55s .4s cubic-bezier(0.2, 0.76, 0.22, 1) backwards;
+    animation: unfold .35s .1s cubic-bezier(0.2, 0.76, 0.22, 1) backwards;
   }
   .fan button:first-child,
   .fan button:nth-child(2) {
-    animation-delay: .49s;
+    animation-delay: .16s;
   }
 }
 @keyframes unfold {
@@ -848,7 +848,7 @@ dialog::backdrop {
     opacity: 0;
     visibility: hidden;
     background: radial-gradient(closest-side, transparent 10%, #06251e 76%);
-    animation: revealVillage .85s ease-in both;
+    animation: revealVillage .32s ease-in both;
   }
   .villageGate::before, .villageGate::after {
     content: "";
@@ -857,7 +857,7 @@ dialog::backdrop {
     aspect-ratio: 1;
     border-radius: 50%;
     background: url(/vong-trang.svg) center/contain no-repeat;
-    animation: openVillage .85s cubic-bezier(.34,.05,.61,.93) both;
+    animation: openVillage .32s cubic-bezier(.34,.05,.61,.93) both;
   }
   .villageGate::before {
     background-image: url(/vong-trang.svg), radial-gradient(closest-side, transparent 50%, #06251e 74%);

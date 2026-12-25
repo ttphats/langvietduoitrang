@@ -1,8 +1,8 @@
 import { Suspense } from "react";
-import Entrance from "./lobby/page-firebase";
+import Entrance, { Landing } from "./lobby/page-firebase";
 export default function Home() {
   return (
-    <Suspense>
+    <Suspense fallback={<Landing />}>
       <Entrance />
     </Suspense>
   );

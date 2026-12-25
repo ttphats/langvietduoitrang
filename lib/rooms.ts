@@ -1,5 +1,6 @@
 import { createHash, randomInt, randomUUID } from "node:crypto";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
+import { after } from "next/server";
 import { roomAlphabet } from "./roomCode";
 import { change, GameError, view, type State } from "./gameLogic";
 import { cloud, config, localOnly, lastOnline, root, ttl, type Presence } from "./firebase";
@@ -250,21 +251,18 @@ async function releaseReservation(key: string) {
   });
 }
 
-async function confirmSeat(code: string, uid: string) {
+async function confirmSeat(code: string, uid: string, reservation: string) {
   const key = capacityKey(code, uid);
   await capacityTransaction((seats, now) => {
-    let changed = !seats[key];
+    // A leave, kick or room deletion may have released this seat in the meantime.
+    if (!seats[reservation]) return { changed: false, value: undefined };
     for (const [reservationKey, seat] of Object.entries(seats)) {
       if (seat.room === code && seat.uid === uid && seat.reservation) {
         delete seats[reservationKey];
-        changed = true;
       }
     }
-    if (!seats[key]) {
-      seats[key] = { room: code, uid, expires: now + ttl };
-      changed = true;
-    }
-    return { changed, value: undefined };
+    seats[key] ??= { room: code, uid, expires: now + ttl };
+    return { changed: true, value: undefined };
   });
 }
 
@@ -351,7 +349,12 @@ export async function cleanup() {
     );
 }
 export async function processCommand(token: string, c: Command) {
-  const id = await identity(token);
+  // On cold starts, obtain the server credential while verifying the player.
+  // No database access takes place until identity() succeeds.
+  const [id] = await Promise.all([
+    identity(token),
+    cloud && token ? admin().options.credential!.getAccessToken() : undefined,
+  ]);
   if (c.op === "join") {
     const code = typeof c.code === "string" ? c.code : "";
     if (!/^[A-Z2-9]{4}$/.test(code)) throw new GameError("Mã phòng gồm 4 ký tự.");
@@ -382,7 +385,12 @@ async function executeCommand(id: string, c: Command, code: string, reserve: boo
   }
   if (result.deleted) await releaseRoomSeats(code);
   else {
-    if (reserve) await confirmSeat(code, id);
+    if (reservation) {
+      // Reservations already count towards the limit. Only bookkeeping remains.
+      const confirm = () => confirmSeat(code, id, reservation);
+      if (cloud) after(confirm);
+      else await confirm();
+    }
     for (const uid of result.removed) await releaseSeat(code, uid);
   }
   return result.response;

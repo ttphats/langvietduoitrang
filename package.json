@@ -10,7 +10,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsc tests/game.test.ts --module commonjs --target ES2022 --esModuleInterop --skipLibCheck --outDir .next/checks && node --test .next/checks/tests/game.test.js"
+    "test": "tsc tests/game.test.ts --types node --module commonjs --target ES2022 --esModuleInterop --skipLibCheck --outDir .next/checks && node --test .next/checks/tests/game.test.js"
   },
   "dependencies": {
     "firebase": "^12.12.1",

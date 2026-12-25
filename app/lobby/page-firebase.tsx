@@ -2,18 +2,24 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { ArrowRight, BookOpen, Clock3, DoorOpen, Plus, UsersRound, Layers, Play, MoonStar } from "lucide-react";
 import { Face } from "@/components/game/Face";
-import { Guide } from "@/components/game/RoleCard";
 import RoomWords from "@/components/ui/RoomWords";
 import Modal from "@/components/ui/Modal";
-import { last, remember, send } from "@/lib/firebaseService";
+import { last, prepareEntry, prepareRoom, send } from "@/lib/firebaseService";
 import { phases } from "@/lib/roles";
 import type { Role, View } from "@/types/game";
 
+const Guide = dynamic(() => import("@/components/game/RoleCard").then((m) => m.Guide));
+
 export default function Entrance() {
-  const router = useRouter();
   const param = useSearchParams().get("room")?.toUpperCase() ?? "";
+  return <Landing key={param} param={param} />;
+}
+
+export function Landing({ param = "" }: { param?: string }) {
+  const router = useRouter();
   const [focus, setFocus] = useState<Role>();
   const [mode, setMode] = useState<"create" | "join" | null>(param ? "join" : null);
   const [code, setCode] = useState(param);
@@ -22,19 +28,28 @@ export default function Entrance() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
+    if (!mode) return;
+    prepareRoom();
+    router.prefetch("/game");
+  }, [mode, router]);
+  useEffect(() => {
     let live = true;
     async function restore() {
       const room = localStorage.getItem(last);
       setName(localStorage.getItem("lang-viet.name") ?? "");
       if (room && (!param || room === param))
         try {
-          const { view } = await send({ op: "restore", code: room });
+          const result = await send({ op: "restore", code: room });
+          const { view } = result;
           if (!live || localStorage.getItem(last) !== room) return;
           if (!view) {
             localStorage.removeItem(last);
           } else {
             setResume(view);
-            if (param === room) router.replace("/game?room=" + room);
+            if (param === room) {
+              prepareEntry(result);
+              router.replace("/game?room=" + room);
+            }
           }
         } catch {
           /* A new room can still be joined. */
@@ -51,9 +66,10 @@ export default function Entrance() {
     setBusy(true);
     setError("");
     try {
-      const { view } = await send({ op: mode, code, name });
+      const result = await send({ op: mode, code, name });
+      const { view } = result;
       if (view) {
-        remember(view);
+        prepareEntry(result);
         router.push("/game?room=" + view.code);
       }
     } catch (e) {

@@ -131,8 +131,15 @@ try {
   await a.getByRole("link", { name: "Về trang chủ" }).click();
   await click(a, "Tạo phòng");
   await a.locator("input").fill("An");
+  const roomCalls = [];
+  const recordCommand = (req) => {
+    if (req.url() === base + "/api/room") roomCalls.push(req.postDataJSON().op);
+  };
+  a.on("request", recordCommand);
   await click(a, "Tạo phòng ngay");
   await wait(a, "Phòng chờ");
+  a.off("request", recordCommand);
+  assert.deepEqual(roomCalls, ["create"]);
   const code = new URL(a.url()).searchParams.get("room");
   assert.equal(code.length, 4);
   const cues = await a.locator(".roomWords .cue").allTextContents();
@@ -158,8 +165,12 @@ try {
     assert.equal(await p.locator("input").nth(1).inputValue(), code);
     assert.deepEqual(await p.locator("dialog .cue").allTextContents(), cues);
     await p.locator("input").first().fill(name);
+    roomCalls.length = 0;
+    p.on("request", recordCommand);
     await click(p, "Tham gia");
     await wait(p, "Phòng chờ");
+    p.off("request", recordCommand);
+    assert.deepEqual(roomCalls, ["join"]);
     if (p === b) {
       await p.waitForTimeout(750);
       await p.screenshot({ path: ".next/small.png" });

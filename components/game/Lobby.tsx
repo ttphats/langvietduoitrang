@@ -6,6 +6,8 @@ import { allRoles, deckIssue, maxCards, maxDeckCards, maxPlayers, roles } from "
 import type { Role, Command, View } from "@/types/game";
 import RoomWords from "../ui/RoomWords";
 import { roomWords } from "@/lib/roomCode";
+import { cloud } from "@/lib/firebase";
+import { roomInviteUrl } from "@/lib/site";
 import HomeLink from "../ui/HomeLink";
 import Modal from "../ui/Modal";
 import { Face } from "./Face";
@@ -27,7 +29,9 @@ export default function Lobby({
   const [info, setInfo] = useState<Role>();
   const [copied, setCopied] = useState(false);
   const host = v.host === v.me;
-  const invite = location.origin + "/?room=" + v.code;
+  const usePublicSite =
+    cloud && process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_VERCEL_ENV !== "preview";
+  const invite = roomInviteUrl(v.code, usePublicSite ? undefined : location.origin);
   const issue = deckIssue(v.deck, v.players.length);
   async function share(link: boolean) {
     try {

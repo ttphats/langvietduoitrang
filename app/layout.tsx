@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { siteOrigin } from "@/lib/site";
 import "./globals.css";
 import "./folklore.css";
 import "./game/cards.css";
@@ -6,6 +7,9 @@ import "./game/scenes.css";
 import "./game/edict.css";
 import "./game/village.css";
 export const metadata: Metadata = {
+  metadataBase: new URL(siteOrigin),
+  alternates: { canonical: "./" },
+  openGraph: { url: "./" },
   title: "Ma Sói 1 Đêm · Làng Việt Dưới Trăng",
   description:
     "Về làng khi trăng lên. Chơi Ma Sói 1 Đêm cùng 3–29 người bạn, có quản trò tự động và hướng dẫn bằng tiếng Việt.",

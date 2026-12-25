@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { BookOpen, LogOut, MoonStar } from "lucide-react";
 import type { Command, Role, View } from "@/types/game";
 import { cloud, lastOnline, type Presence } from "@/lib/firebase";
-import { last, remember, RoomError, send, subscribe } from "@/lib/firebaseService";
+import { last, remember, RoomError, send, subscribe, takeEntry } from "@/lib/firebaseService";
 import { phases } from "@/lib/roles";
 import HostControls from "@/components/game/HostControls";
 import Lobby from "@/components/game/Lobby";
@@ -65,7 +65,7 @@ function Room({ code }: { code: string }) {
       nextSync = Date.now() + 1000;
       pending = true;
       try {
-        const res = await send({ op: stream ? "sync" : "restore", code });
+        const res = (!stream && takeEntry(code)) || await send({ op: stream ? "sync" : "restore", code });
         if (!live || exiting.current || start !== mutation.current) return;
         failures = 0;
         if (!res.view) {

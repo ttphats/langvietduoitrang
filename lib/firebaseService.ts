@@ -5,14 +5,13 @@ async function connect() {
   const [
     { initializeApp, getApps },
     { getAuth, setPersistence, browserLocalPersistence, signInAnonymously },
-    { getDatabase },
-  ] = await Promise.all([import("firebase/app"), import("firebase/auth"), import("firebase/database")]);
+  ] = await Promise.all([import("firebase/app"), import("firebase/auth")]);
   const app = getApps()[0] ?? initializeApp(config);
   const auth = getAuth(app);
   await setPersistence(auth, browserLocalPersistence);
   await auth.authStateReady();
   const user = auth.currentUser ?? (await signInAnonymously(auth)).user;
-  return { user, db: getDatabase(app) };
+  return { user, app };
 }
 let session: ReturnType<typeof connect> | undefined;
 function account() {
@@ -20,6 +19,12 @@ function account() {
     session = undefined;
     throw new Error("Chưa đăng nhập được. Hãy kiểm tra mạng và chế độ đăng nhập ẩn danh trên Firebase.");
   }));
+}
+export function prepareRoom() {
+  if (!cloud) return;
+  // Let submit report errors and retry if the connection failed while typing.
+  void account().catch(() => {});
+  void import("firebase/database").catch(() => {});
 }
 async function token() {
   if (cloud) return (await account()).user.getIdToken();
@@ -33,6 +38,20 @@ async function token() {
   return secret;
 }
 type Answer = { view: View | null; presence: Presence; now: number; since: number };
+// Hand off one fresh, player-specific response across a client-side navigation.
+// Reloads and direct links must still check membership with the server.
+let entry: { answer: Answer; expires: number } | undefined;
+export function prepareEntry(answer: Answer) {
+  if (!answer.view) return;
+  remember(answer.view);
+  entry = { answer, expires: Date.now() + 5000 };
+}
+export function takeEntry(code: string) {
+  const pending = entry;
+  entry = undefined;
+  if (pending && pending.expires > Date.now() && pending.answer.view?.code === code)
+    return pending.answer;
+}
 export class RoomError extends Error {}
 let retryAt = 0;
 function rateLimited() {
@@ -73,10 +92,11 @@ export async function subscribe(
   online: (yes: boolean) => void,
   removed: () => void,
 ) {
-  const [{ db, user }, { ref, push, onValue, onDisconnect, set, serverTimestamp }] = await Promise.all([
+  const [{ app, user }, { getDatabase, ref, push, onValue, onDisconnect, set, serverTimestamp }] = await Promise.all([
     account(),
     import("firebase/database"),
   ]);
+  const db = getDatabase(app);
   const path = root + "/" + v.code + "/";
   let ended = false;
   let disconnect: (() => void) | undefined;
