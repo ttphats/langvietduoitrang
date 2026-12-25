@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import assert from "node:assert/strict";
 
-const tokens = Array.from({ length: 16 }, () => randomBytes(32).toString("hex"));
+const tokens = Array.from({ length: 30 }, () => randomBytes(32).toString("hex"));
 let code;
 async function request(i, op, payload = {}, expected = 200) {
   const res = await fetch("http://localhost:3107/api/room", {
@@ -20,19 +20,19 @@ async function request(i, op, payload = {}, expected = 200) {
 code = (await request(0, "create", { name: "An" })).code;
 assert.equal(await request(1, "restore"), null);
 assert.equal((await request(0, "restore")).players.length, 1);
-const guests = Array.from({ length: 14 }, (_, i) => i + 1);
+const guests = Array.from({ length: 28 }, (_, i) => i + 1);
 await Promise.all(guests.map((i) => request(i, "join", { name: "Bạn " + i })));
-await request(15, "join", { name: "Bạn thứ 16" }, 400);
-await request(15, "sync", {}, 400);
+await request(29, "join", { name: "Bạn thứ 30" }, 400);
+await request(29, "sync", {}, 400);
 const lobby = await request(0, "sync");
-assert.equal(lobby.players.length, 15);
-assert.equal(lobby.deck.length, 18);
+assert.equal(lobby.players.length, 29);
+assert.equal(lobby.deck.length, 32);
 const state = ({ round, revision, phase, turn }) => ({ round, revision, phase, turn });
 await request(1, "start", state(lobby), 400);
 const deal = await request(0, "start", state(lobby));
 const seats = [0, ...guests];
 const views = await Promise.all(seats.map((i) => request(i, "sync")));
-assert.equal(new Set(views.map((v) => v.me)).size, 15);
+assert.equal(new Set(views.map((v) => v.me)).size, 29);
 for (const v of views) {
   assert.ok(v.mine);
   assert.ok(v.players.every((p) => Object.keys(p).length === 2));
@@ -43,7 +43,7 @@ await Promise.all(seats.map((i) => request(i, "ready", state(deal))));
 const night = await Promise.all(seats.map((i) => request(i, "sync")));
 assert.ok(night.every((v) => v.phase === "night" && !("until" in v)));
 const awake = night.filter((v) => v.turn);
-assert.ok(awake.length > 0 && awake.length < 15);
+assert.ok(awake.length > 0 && awake.length < 29);
 assert.equal(new Set(awake.map((v) => v.turn)).size, 1);
 for (const v of night.filter((v) => !v.turn)) assert.ok(!v.note && !v.action && !v.effects);
 const paused = await request(0, "pause", state(night[0]));
@@ -95,12 +95,12 @@ assert.ok(players.every((v) => v.phase === "day"));
 await request(0, "skipDay", state(players[0]), 400);
 const vote = await request(1, "skipDay", state(players[1]));
 await Promise.all(
-  seats.map((i) => request(i, "vote", { ...state(vote), target: players[(i + 1) % 15].me })),
+  seats.map((i) => request(i, "vote", { ...state(vote), target: players[(i + 1) % 29].me })),
 );
 const results = await all();
 assert.ok(results.every((v) => v.phase === "result"));
 for (const v of results) assert.deepEqual(v.result, results[0].result);
 assert.deepEqual(results[0].result.killed, []);
 console.log(
-  "15 phiên riêng biệt, chặn người thứ 16, kiểm tra quyền chủ phòng và đồng bộ cả ván thành công.",
+  "29 phiên riêng biệt, chặn người thứ 30, kiểm tra quyền chủ phòng và đồng bộ cả ván thành công.",
 );

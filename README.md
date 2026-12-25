@@ -29,7 +29,7 @@ Mở [http://localhost:3000](http://localhost:3000) để chơi game.
 
 ## 🎯 Cách chơi
 
-1. Nhóm 3–15 người vào phòng. Chủ phòng chọn số lá bằng số người cộng ba. Mỗi người lật bài riêng và bấm **Tôi đã hiểu nhiệm vụ**.
+1. Nhóm 3–29 người vào phòng. Chủ phòng chọn số lá bằng số người cộng ba. Mỗi người lật bài riêng và bấm **Tôi đã hiểu nhiệm vụ**.
 2. Hệ thống gọi lần lượt những vai có người giữ. Lang Nhân đơn độc và Thầy Bói chạm để lật bài. Đạo Chích chọn một người để ăn trộm lá bài, để lại lá của mình rồi xem lá vừa lấy. Tráo Chủ chọn hai người để tráo bài. Hai vai này có thể bỏ qua lượt. Mỗi người tự kết thúc lượt sau khi xem xong.
 3. Thảo luận trực tiếp hoặc qua ứng dụng gọi riêng. Chủ phòng bấm **Bắt đầu bỏ phiếu** khi cả làng đã sẵn sàng.
 4. Mỗi người chọn một người khác. Khi đủ phiếu, cả làng cùng xem kết quả theo lá cuối đêm. Luật chi tiết ở trang `/rules`.

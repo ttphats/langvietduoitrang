@@ -101,7 +101,7 @@ export default function Entrance() {
         </div>
         <div className="dock">
           <div className="meta">
-            <UsersRound /> 3–15 người <span /> <Clock3 /> 10–15 phút
+            <UsersRound /> 3–29 người <span /> <Clock3 /> 10–15 phút
           </div>
           <div className="actions">
             {resume && (

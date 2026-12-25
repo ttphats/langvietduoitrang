@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Copy, Share2, QrCode, Plus, Minus, Check } from "lucide-react";
-import { allRoles, deckIssue, maxCards, roles } from "@/lib/roles";
+import { allRoles, deckIssue, maxCards, maxDeckCards, maxPlayers, roles } from "@/lib/roles";
 import type { Role, Command, View } from "@/types/game";
 import RoomWords from "../ui/RoomWords";
 import { roomWords } from "@/lib/roomCode";
@@ -76,7 +76,7 @@ export default function Lobby({
         </div>
         <RoomWords code={v.code} />
         {copied && <small role="status">Đã sao chép</small>}
-        <h2>Người chơi · {v.players.length}/15</h2>
+        <h2>Người chơi · {v.players.length}/{maxPlayers}</h2>
         <Players
           v={v}
           offline={offline}
@@ -125,7 +125,10 @@ export default function Lobby({
 
                     <button
                       className="icon"
-                      disabled={n >= maxCards(r) || v.deck.length + (r === "mason" ? 2 : 1) > 18}
+                      disabled={
+                        n >= maxCards(r) ||
+                        v.deck.length + (r === "mason" ? 2 : 1) > maxDeckCards
+                      }
                       aria-label={"Thêm " + roles[r].name}
                       onClick={() => adjust(r, true)}
                     >

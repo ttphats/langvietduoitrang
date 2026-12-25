@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { change, view, outcome, type State } from "../lib/gameLogic";
 import { guestVote, practiceClues, practiceStep, startPractice } from "../lib/nightPractice";
-import { preset, deckIssue, allRoles, order } from "../lib/roles";
+import { preset, deckIssue, allRoles, maxPlayers, order } from "../lib/roles";
 import type { Command, Role } from "../types/game";
 
 test("Bốn từ gợi nhớ khớp chữ đầu kể cả khi mã phòng lặp chữ", () => {
@@ -57,8 +57,8 @@ function next(s: State) {
   } else assert.fail("Không có lượt tiếp theo");
   return s;
 }
-test("Bộ gợi ý và một ván đủ lượt từ 3 đến 15 người", () => {
-  for (let n = 3; n <= 15; n++) {
+test("Bộ gợi ý và một ván đủ lượt từ 3 đến 29 người", () => {
+  for (let n = 3; n <= maxPlayers; n++) {
     let s = room(n);
     assert.deepEqual(s.deck, preset(n));
     assert.equal(deckIssue(preset(n), n), "");
@@ -86,7 +86,7 @@ test("Bộ gợi ý và một ván đủ lượt từ 3 đến 15 người", () 
     assert.deepEqual(replay.votes, {});
     assert.equal(replay.players.length, n);
   }
-  assert.throws(() => change(room(15), "x", { op: "join", name: "Tràn" }));
+  assert.throws(() => change(room(maxPlayers), "x", { op: "join", name: "Tràn" }));
 });
 test("Cân bằng lại bộ bài dùng đúng số người hiện tại trong phòng", () => {
   let s = room(5);

@@ -32,7 +32,7 @@
 
 2. **Lobby** (/lobby)
    - ✅ Tạo phòng với tên người chơi
-   - ✅ Thêm/xóa người chơi (3–15 người)
+   - ✅ Thêm/xóa người chơi (3–29 người)
    - ✅ Chọn vai trò cho game
    - ✅ Modal chọn role với grid layout
    - ✅ Recommended role sets

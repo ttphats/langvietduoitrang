@@ -139,6 +139,8 @@ export const advanced: Record<Role, string> = {
   copy: "Thầy Bói, Đạo Chích, Tráo Chủ, Bợm Rượu và Tay Sai dùng khả năng ngay. Lang Nhân, Huynh Đệ và Mất Ngủ chờ đúng lượt. Vai sao chép đi theo lá Song Trùng.",
 };
 export const allRoles = Object.keys(roles) as Role[];
+export const maxPlayers = 29;
+export const maxDeckCards = maxPlayers + 3;
 export const order: Role[] = [
   "copy",
   "wolf",
@@ -170,10 +172,18 @@ export function preset(n: number): Role[] {
     "copy",
     "villager",
   ];
-  return [...base, "minion", "mason", "mason", "drunk", ...more.slice(0, n - 6)];
+  return [
+    ...base,
+    "minion",
+    "mason",
+    "mason",
+    "drunk",
+    ...more.slice(0, n - 6),
+    ...Array.from({ length: Math.max(0, n - 15) }, () => "villager" as const),
+  ];
 }
 export function maxCards(role: Role) {
-  return role === "villager" ? 18 : role === "wolf" ? 4 : role === "mason" ? 2 : 1;
+  return role === "villager" ? maxDeckCards : role === "wolf" ? 4 : role === "mason" ? 2 : 1;
 }
 export function deckIssue(deck: Role[], n: number) {
   if (n < 3) return "Cần ít nhất 3 người";

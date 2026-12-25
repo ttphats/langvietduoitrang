@@ -23,7 +23,7 @@ export default function Rules() {
         <a href="#vai" className="text"><Layers size={18} aria-hidden /> 12 vai</a>
       </header>
       <section className="ruleCover">
-        <small>Ma Sói 1 Đêm · 3–15 người</small>
+        <small>Ma Sói 1 Đêm · 3–29 người</small>
         <h2>Làng Việt Dưới Trăng</h2>
         <p>Ai đang giữ lá Lang Nhân khi trời sáng? Hãy lần theo những lá bài đã đổi chủ.</p>
         <Link className="btn gold" href="/practice">
