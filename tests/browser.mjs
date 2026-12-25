@@ -49,6 +49,19 @@ try {
   const practice = a.locator("dialog:has(.practice)");
   await click(practice, "Có đồng bầy");
   await practice.locator(".recognize.wolf").waitFor();
+  assert.equal(await practice.locator(".cardOwner").innerText(), "Bình");
+  assert.equal(await practice.locator(".secret").count(), 0);
+  await click(practice, "Ẩn thông tin");
+  assert.equal(await practice.locator(".cardOwner").isVisible(), false);
+  await click(practice, "Xem lại");
+  await a.setViewportSize({ width: 320, height: 568 });
+  await a.waitForTimeout(600);
+  const finishNight = practice.getByRole("button", { name: "Tôi đã xem xong" });
+  assert.ok(await finishNight.evaluate((button) => {
+    const rect = button.getBoundingClientRect();
+    return rect.bottom <= innerHeight && button.contains(document.elementFromPoint(rect.x + 12, rect.y + 20));
+  }));
+  await a.setViewportSize({ width: 390, height: 812 });
   await click(practice, "Đơn độc");
   await click(practice, "Bên trái");
   await practice.locator(".focused .seen").waitFor();
@@ -86,6 +99,10 @@ try {
   await wait(a, "Bạn đã chọn Bình");
   await a.locator(".strawMan").waitFor();
   assert.equal(await a.locator(".roleRow.result").count(), 4);
+  assert.equal(await a.locator(".effigyLabel strong").innerText(), "Bình");
+  assert.equal(await a.locator(".effigyLabel span").innerText(), "Lang Nhân");
+  assert.equal(await a.locator(".outcome h2").innerText(), "Phe Dân thắng");
+  assert.equal(await a.locator(".outcome aside").count(), 0);
   await fit(a);
   await click(a, "Chơi lại ván mẫu");
   await a.locator(".discovery").waitFor();
@@ -304,6 +321,14 @@ try {
   await c.waitForTimeout(750);
   await fit(c);
   await c.screenshot({ path: ".next/rules.png" });
+  await c.getByRole("link", { name: "12 vai" }).click();
+  await c.waitForURL(base + "/rules#vai");
+  assert.equal(await c.locator("#vai .gallery button").count(), 12);
+  await c.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const home = c.getByRole("link", { name: "Về trang chủ" });
+  assert.ok(await home.evaluate((link) => link.getBoundingClientRect().top >= 0));
+  await home.click();
+  await c.waitForURL(base + "/");
   assert.deepEqual(errors, []);
   console.log("Đã kiểm tra đủ bốn giai đoạn và chơi lại");
 } finally {

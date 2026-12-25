@@ -103,7 +103,7 @@
   background:
     radial-gradient(ellipse at 0 0, #50836d42, transparent 56%),
     linear-gradient(145deg, #103831e8, #071f1de8);
-  backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(2px) saturate(1.3);
   box-shadow:
     inset 0 1px 1px #ffedc51f,
     0 10px 28px #0003;
@@ -116,6 +116,30 @@
   gap: 12px;
   padding: 17px 0;
   position: relative;
+}
+.lessonItem:first-child {
+  margin: 0 -8px;
+  padding: 14px 12px;
+  border: 1px solid #edcd8778;
+  border-radius: 15px;
+  background:
+    radial-gradient(ellipse at 0 0, #b1803a25, transparent 70%),
+    linear-gradient(130deg, #123b31, #0b2923);
+  box-shadow: inset 0 1px #fff3d42c, 0 4px 14px #020e0c3d;
+}
+.lessonItem:first-child > svg {
+  width: 23px;
+  height: 23px;
+  color: #ffe09a;
+}
+.lessonItem:first-child h3 {
+  color: #ffe3aa;
+}
+.lessonItem:first-child p,
+.playing .phase .lessonItem:first-child p {
+  color: #fff8e9;
+  font-size: 16px;
+  line-height: 1.55;
 }
 .lessonItem > svg {
   width: 21px;
@@ -274,7 +298,7 @@
   border-radius: 22px 22px 32px 32px;
   background: #041f1df2;
   box-shadow: 0 6px 23px #010c0bcc;
-  backdrop-filter: blur(18px);
+  backdrop-filter: blur(2px);
 }
 .readyAction small {
   display: block;
@@ -441,8 +465,250 @@ dialog .roomWords {
   outline: 2px solid #ffe68c;
   box-shadow: 0 6px 20px #ffce605e;
 }
+.vote .ballot {
+  gap: 16px;
+  padding: clamp(16px, 4vw, 23px);
+  border-color: #e7c37d91;
+  background:
+    radial-gradient(ellipse at 12% 0, #83b08a35, transparent 55%),
+    linear-gradient(145deg, #103b31bd, #08251fbd),
+    url(/chieu-san-dinh.webp) center / cover;
+  -webkit-backdrop-filter: blur(2px) saturate(1.3);
+  backdrop-filter: blur(2px) saturate(1.3);
+  box-shadow:
+    inset 0 1px #fff0c51a,
+    0 12px 32px #020f0b75;
+}
+.ballotHeading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.ballotSeal {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #f3cf86;
+  border-radius: 50%;
+  color: #ffe2a5;
+  background: radial-gradient(circle, #315c46, #16382f);
+  box-shadow: inset 0 0 0 3px #f0cb7830, 0 3px 12px #020f0b66;
+}
+.ballotSeal svg { width: 23px; height: 23px; }
+.ballotHeading small {
+  color: #d7c697;
+  font-size: 13px;
+}
+.ballotHeading h2 {
+  margin-top: 3px;
+  color: #ffe0aa;
+  font-size: clamp(22px, 5.7vw, 29px);
+  text-wrap: balance;
+}
+.ballotProgress {
+  padding: 11px 13px;
+  border: 1px solid #e3cb8b38;
+  border-radius: 14px;
+  background: #031c17a8;
+}
+.ballotProgress .row {
+  justify-content: space-between;
+  color: #dce8d9;
+  font-size: 14px;
+}
+.ballotProgress strong {
+  color: #ffdc97;
+  font-variant-numeric: tabular-nums;
+}
+.ballotTrack {
+  height: 6px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #e8e2c328;
+}
+.ballotTrack i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #e0a84e, #ffe09a);
+  box-shadow: 0 0 10px #ffc86b80;
+  transition: width 0.35s ease;
+}
+.ballotHint {
+  color: #f0ead8;
+  line-height: 1.45;
+}
+.ballotChoices {
+  display: grid;
+  gap: 10px;
+}
+.ballotChoices h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffdfaa;
+  font: bold 18px/1.3 var(--serif);
+}
+.ballotChoices h3 svg { color: #e9c27b; }
+.ballot .people { gap: 9px; }
+.ballot .target {
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 6px 9px;
+  min-height: 54px;
+  border-color: #d8c17b57;
+  border-radius: 13px;
+  color: #f7eedc;
+  background: linear-gradient(145deg, #164437, #0d3027);
+  box-shadow: inset 0 1px #f4e3bd14, 0 3px 9px #00140f40;
+}
+.ballot .targetPortrait {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 36px;
+  border: 1px solid #e8c77d;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px #00130e80;
+}
+.ballot .targetName {
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.ballot .target > svg {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+.ballot .target[aria-pressed="true"] {
+  border-color: #ffe09a;
+  color: #38200c;
+  background: linear-gradient(#ffe5a7, #e5ae58);
+  box-shadow: inset 0 0 0 2px #87532630, 0 0 17px #ffd06a55;
+}
+.ballot .target[aria-pressed="true"] svg { color: #593717; }
+.vote .ballotAction {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin: 0 -4px -6px;
+  padding: 16px 4px max(8px, env(safe-area-inset-bottom));
+  border-radius: 0 0 16px 16px;
+  background: linear-gradient(transparent, #082820 20%, #082820);
+}
+.vote .ballotAction .btn {
+  width: 100%;
+  min-height: 56px;
+  border-radius: 999px;
+  gap: 9px;
+  font-size: clamp(15px, 4vw, 17px);
+  box-shadow: inset 0 -3px #a2561d40, 0 5px 22px #d6791850;
+}
+.vote .ballotAction .btn svg { width: 20px; height: 20px; }
+.ballotWaiting,
+.ballotWarning {
+  border: 1px solid #e5c78367;
+  border-radius: 14px;
+  background: #041d18bd;
+  color: #f4ebd6;
+}
+.ballotWarning {
+  border-color: #e5a56b8c;
+  background: #5a2c20a8;
+}
 .night .target {
   justify-content: center;
+}
+.night .awake:has(.finishNight) > .inline .face {
+  width: clamp(42px, 8svh, 60px);
+}
+.night .awake:has(.finishNight) {
+  gap: 12px;
+  padding-bottom: 8px;
+}
+.night .finishNight {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(transparent, #092920 24%, #092920);
+  padding: 12px 0 max(6px, env(safe-area-inset-bottom));
+  border-radius: 0 0 16px 16px;
+}
+.finishNight .btn {
+  flex: 1;
+  min-height: 50px;
+  padding: 10px 6px;
+  font-size: clamp(15px, 4vw, 17px);
+}
+.finishNight .icon {
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 50%;
+  color: var(--gold);
+}
+.night .awake:has(.finishNight) .seat:only-child {
+  width: min(78%, clamp(122px, calc(63svh - 228px), 226px));
+}
+.night .recognize {
+  gap: 14px;
+}
+.night .recognize .seat:not(:only-child) {
+  width: min(calc(50% - 7px), 155px);
+}
+.night .face .caption:has(.cardOwner) {
+  padding: 5cqw 4cqw 6cqw;
+  gap: 1cqw;
+}
+.cardOwner {
+  color: #fff5d6;
+  font: bold clamp(15px, 13cqw, 28px)/1.1 var(--serif);
+  overflow-wrap: anywhere;
+}
+.night .cardOwner + .cardName {
+  font: 600 clamp(12px, 8cqw, 17px)/1.2 "Segoe UI", Arial, sans-serif;
+  color: #ffe0a3;
+}
+/* On a short screen keep a revealed card beside the controls, above the fold. */
+@media (min-width: 520px) and (max-height: 500px) {
+  .playing.night {
+    gap: 8px;
+    padding-top: max(6px, env(safe-area-inset-top));
+  }
+  .playing.night::before { display: none; }
+  .night .awake:has(.finishNight):has(.recognize, .receipt.reveal, .focused) {
+    display: grid;
+    grid-template-columns: minmax(210px, 1fr) minmax(0, 1fr);
+    align-items: center;
+    padding: 10px;
+    gap: 6px;
+  }
+  .night .awake:has(.finishNight) > .inline { gap: 10px; }
+  .night .awake:has(.finishNight) > .inline h2 { font-size: 21px; }
+  .awake:has(.finishNight) :is(.actionResult, .focused) {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .night .awake:has(.finishNight) :is(.recognize, .receipt.reveal) .seat {
+    width: min(26svh, calc(50% - 7px));
+  }
+  .night .awake:has(.finishNight) :is(.recognize, .receipt.reveal) .seat:only-child {
+    width: min(26svh, 100%);
+  }
+  .night .lookTable.focused .sight {
+    margin-top: 0;
+    grid-template-columns: repeat(2, minmax(0, 26svh));
+  }
+  .night .lookTable.focused .sight:has(> button:only-child) {
+    grid-template-columns: min(100%, 26svh);
+  }
+  .night .finishNight { padding-block: 4px; }
+  .finishNight .btn { font-size: 15px; }
 }
 .night .awake .sticky {
   position: sticky;
@@ -505,12 +771,6 @@ dialog .roomWords {
   outline-color: #ff9572;
   box-shadow: 0 0 25px #fa532e88;
 }
-.recognize.wolf b {
-  color: #ffb69b;
-}
-.recognize.mason b {
-  color: #ffe199;
-}
 .swap {
   margin: 24px 0 0;
 }
@@ -526,6 +786,16 @@ dialog .roomWords {
   --arc: 18%;
   --incline: -12deg;
 }
+.steal .seat:first-child .journey {
+  --offset: calc(100% + 20px);
+  --arc: -8%;
+  --incline: 3deg;
+}
+.steal .seat:last-child .journey {
+  --offset: calc(-100% - 20px);
+  --arc: -28%;
+  --incline: -7deg;
+}
 .swap .journey {
   transform: translateX(var(--offset));
 }
@@ -537,8 +807,36 @@ dialog .roomWords {
   font-size: 17px;
 }
 .secret {
-  width: 100%;
-  text-wrap: pretty;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 8px 14px;
+  border: 1px solid #e8ca886e;
+  border-radius: 14px;
+  background: linear-gradient(120deg, #f8d9901c, #102d26d9 38%, #0c2823e8);
+  box-shadow: inset 0 1px #fff3d52c, 0 4px 14px #00140f40;
+  color: #f7e5bb;
+  font-size: clamp(13px, 3.8vw, 15px);
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+.secret::before {
+  content: "✦";
+  display: grid;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1px solid #f1d18a61;
+  border-radius: 50%;
+  background: #e8c47818;
+  color: #ffdf9a;
+  font-size: 13px;
 }
 .hostTools p {
   color: var(--muted);
@@ -611,15 +909,6 @@ dialog:has(.hostTools) {
   .actionResult:has(.swap .turns) .secret {
     animation-delay: 1.04s;
   }
-  .actionResult:has(.receipt) + .gold {
-    animation: rise 0.26s 0.55s backwards;
-  }
-  .actionResult:has(.swap) + .gold {
-    animation-delay: 0.72s;
-  }
-  .actionResult:has(.swap .turns) + .gold {
-    animation-delay: 1.15s;
-  }
   .turns {
     animation: inspectCard 0.48s var(--turn-ease) backwards;
   }
@@ -629,8 +918,23 @@ dialog:has(.hostTools) {
   .swap .journey {
     animation: exchange 0.68s ease-in-out backwards;
   }
+  .steal .journey {
+    animation: none;
+  }
+  .steal .seat:first-child .journey {
+    animation: offerCard 0.68s cubic-bezier(0.35, 0.05, 0.55, 1) backwards;
+  }
+  .steal .seat:last-child .journey {
+    animation: stealCard 0.88s cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
+  }
   .swap .turns {
     animation-delay: 0.68s;
+  }
+  .steal .turns {
+    animation-delay: 0.9s;
+  }
+  .steal .seat:last-child .face {
+    box-shadow: 0 0 0 1px #ffe09a, 0 0 24px #ffd26b8c;
   }
   .resultFlip {
     animation: showResult 0.55s backwards;
@@ -656,6 +960,29 @@ dialog:has(.hostTools) {
   }
   100% {
     transform: translate3d(var(--offset), 0, 0) rotate(0deg);
+  }
+}
+@keyframes offerCard {
+  0% { transform: translate3d(0, 0, 0) rotate(0) scale(1); }
+  45% { transform: translate3d(calc(var(--offset) * 0.46), -5%, 0) rotate(2deg) scale(0.96); }
+  100% { transform: translate3d(var(--offset), 0, 0) rotate(0) scale(1); }
+}
+@keyframes stealCard {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0) scale(1);
+    filter: drop-shadow(0 0 0 #ffd26b00);
+  }
+  24% {
+    transform: translate3d(0, -16%, 0) rotate(-8deg) scale(1.08);
+    filter: drop-shadow(0 0 13px #ffd26bba);
+  }
+  68% {
+    transform: translate3d(calc(var(--offset) * 0.72), calc(var(--arc) * 1.4), 0) rotate(-4deg) scale(1.06);
+    filter: drop-shadow(0 0 10px #ffd26b99);
+  }
+  100% {
+    transform: translate3d(var(--offset), 0, 0) rotate(0) scale(1);
+    filter: drop-shadow(0 0 0 #ffd26b00);
   }
 }
 @keyframes showResult {
@@ -757,10 +1084,14 @@ dialog:has(.practice) {
 }
 @media (pointer: coarse) {
   /* Avoid repeatedly blurring overlapping layers while the table moves. */
-  dialog, .playing .awake, .lesson, .readiness, .readyAction {
+  dialog, .lesson, .readiness, .readyAction {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background-color: #092621f5;
+  }
+  .playing .phase .awake {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
   dialog::backdrop {
     backdrop-filter: none;

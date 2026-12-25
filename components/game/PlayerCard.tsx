@@ -41,21 +41,32 @@ export function Targets({
   items,
   chosen,
   choose,
+  illustrated = false,
 }: {
   items: Member[];
   chosen: string[];
   choose: (id: string) => void;
+  illustrated?: boolean;
 }) {
   return (
-    <div className="people">
-      {items.map((p) => (
+    <div className={"people" + (illustrated ? " illustratedTargets" : "")}>
+      {items.map((p, i) => (
         <button
           className="target"
           aria-pressed={chosen.includes(p.id)}
           key={p.id}
           onClick={() => choose(p.id)}
         >
-          {p.name}
+          {illustrated && (
+            <span
+              className="villager targetPortrait"
+              aria-hidden
+              style={{
+                backgroundPosition: ((i % 4) * 100) / 3 + "% " + (Math.floor(i / 4) % 3) * 50 + "%",
+              }}
+            />
+          )}
+          <span className="targetName">{p.name}</span>
           {chosen.includes(p.id) && <Check size={17} />}
         </button>
       ))}

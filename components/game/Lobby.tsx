@@ -6,6 +6,7 @@ import { allRoles, deckIssue, maxCards, roles } from "@/lib/roles";
 import type { Role, Command, View } from "@/types/game";
 import RoomWords from "../ui/RoomWords";
 import { roomWords } from "@/lib/roomCode";
+import HomeLink from "../ui/HomeLink";
 import Modal from "../ui/Modal";
 import { Face } from "./Face";
 import { Guide } from "./RoleCard";
@@ -133,7 +134,8 @@ export default function Lobby({
           );
         })}
       </div>
-      <div className="sticky">
+      <div className="sticky roomActions">
+        <HomeLink />
         {host ? (
           <button className="btn gold" disabled={!!issue} onClick={() => run({ op: "start" })}>
             {issue || "Bắt đầu ván"}

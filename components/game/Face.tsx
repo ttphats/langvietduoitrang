@@ -1,7 +1,9 @@
 import { mission, roles, teams } from "@/lib/roles";
 import type { Role } from "@/types/game";
 
-export function Face({ role, count, large = false }: { role: Role; count?: number; large?: boolean }) {
+type Props = { role: Role; count?: number; large?: boolean; owner?: string };
+
+export function Face({ role, count, large = false, owner }: Props) {
   const r = roles[role];
   return (
     <span className={"face " + r.team + (large ? " full" : "")}>
@@ -14,6 +16,7 @@ export function Face({ role, count, large = false }: { role: Role; count?: numbe
       />
       <span className="caption">
         {large && <small>{teams[r.team]}</small>}
+        {owner && <strong className="cardOwner">{owner}</strong>}
         <span className="cardName">{r.name}</span>
         {large && (
           <span className="skill">

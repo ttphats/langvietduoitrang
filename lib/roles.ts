@@ -54,8 +54,8 @@ export const roles = {
     "Đạo Chích",
     4,
     "village",
-    "Bạn có thể đổi bài với một người khác rồi xem lá vừa lấy. Không thực hiện kỹ năng của lá mới.",
-    "Nếu lấy lá Lang Nhân của Lan và giữ đến sáng, bạn phải giúp cả bầy sống sót.",
+    "Bạn có thể ăn trộm lá bài của một người khác, để lại lá của mình rồi xem lá vừa lấy. Không thực hiện kỹ năng của lá mới.",
+    "Nếu ăn trộm lá Lang Nhân của Lan và giữ đến sáng, bạn phải giúp cả bầy sống sót.",
   ),
   trouble: make(
     "Tráo Chủ",
@@ -111,7 +111,7 @@ export const mission: Record<Role, string> = {
   minion: "Bảo vệ Lang Nhân bằng cách đánh lạc hướng dân làng.",
   mason: "Nhận mặt huynh đệ, cùng nhau đối chiếu lời kể của dân làng.",
   seer: "Soi bài để giúp làng lần ra dấu vết của Lang Nhân.",
-  robber: "Nếu ra tay, hãy nhớ lá vừa lấy để biết mình theo phe nào.",
+  robber: "Nếu ăn trộm, hãy nhớ lá vừa lấy để biết mình theo phe nào.",
   trouble: "Tráo bài hai người khác rồi nghe xem họ kể gì lúc sáng.",
   drunk: "Hỏi xem ai đã soi bài giữa bàn để đoán mình vừa đổi được lá gì.",
   awake: "Kiểm tra xem có ai tráo bài của bạn trong đêm.",
@@ -126,7 +126,7 @@ export const advanced: Record<Role, string> = {
     "Bạn có thể hy sinh để cứu cả bầy. Nếu không có Lang Nhân trong làng, một mình Tay Sai không thể thắng.",
   mason: "Nếu Người Song Trùng sao chép vai Huynh Đệ, người đó cũng thức cùng hai anh em.",
   seer: "Bạn chỉ biết lá bài lúc soi. Hãy hỏi Đạo Chích và Tráo Chủ xem sau đó bài đi đâu.",
-  robber: "Nếu bỏ qua, bài vẫn ở chỗ cũ. Nếu lấy lá Lang Nhân, hãy bảo vệ cả bầy trừ khi bạn lại bị đổi bài.",
+  robber: "Nếu không ra tay, bài vẫn ở chỗ cũ. Nếu ăn trộm lá Lang Nhân, hãy bảo vệ cả bầy trừ khi bạn lại bị đổi bài.",
   trouble: "Bạn có thể giữ nguyên hai lá. Nếu chỉ còn một người khác trong ván, hãy chọn không tráo.",
   drunk: "Bạn không được bỏ lượt. Sau khi đổi bài, bạn có thể là Lang Nhân duy nhất trong làng.",
   awake:

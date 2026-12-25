@@ -431,11 +431,17 @@
   padding: 5cqw 6cqw 7cqw;
 }
 .guide .caption small {
-  color: #ffe29a;
-  letter-spacing: 0.12em;
+  color: #fff1bd;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-weight: 600;
-  font-size: clamp(11px, 4cqw, 14px);
+  font-weight: 750;
+  font-size: clamp(12px, 4cqw, 14px);
+  padding: 3px 10px;
+  border: 1px solid #ffe3a17d;
+  border-radius: 999px;
+  background: #10291fdb;
+  box-shadow: inset 0 1px #fff2cc33, 0 2px 6px #160b0870;
+  text-shadow: 0 1px 3px #170b07;
 }
 .guide .cardName {
   font-size: clamp(24px, 9.6cqw, 34px);
@@ -598,8 +604,8 @@ dialog,
     inset 1px 1px 2px #f7ffe335,
     inset -2px -3px 8px #b8ffed0d,
     0 10px 35px #020d0e42;
-  -webkit-backdrop-filter: blur(16px) saturate(1.45);
-  backdrop-filter: blur(16px) saturate(1.45);
+  -webkit-backdrop-filter: blur(2px) saturate(1.45);
+  backdrop-filter: blur(2px) saturate(1.45);
 }
 .dock {
   background-color: #071e1a58;
@@ -636,9 +642,16 @@ input {
   border-radius: 28px;
 }
 .playing .phase .awake {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top-color: rgba(255, 255, 255, 0.5);
   box-shadow:
-    inset 1px 1px 2px #ffffe15e,
-    0 5px 22px #ffe19e29;
+    inset 0 0 0 1px rgba(255, 255, 255, 0.15),
+    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.5),
+    inset 0 0 12px rgba(255, 255, 255, 0.2),
+    0 8px 32px rgba(0, 0, 0, 0.2);
+  -webkit-backdrop-filter: blur(2px) saturate(1.8) brightness(1.1) contrast(1.05);
+  backdrop-filter: blur(2px) saturate(1.8) brightness(1.1) contrast(1.05);
 }
 .btn {
   background: linear-gradient(155deg, #f6fff638, #f6fff609 58%, #f6fff61f), #153b32bb;
@@ -882,3 +895,100 @@ dialog::backdrop {
   to { transform: scale(1.55) rotate(-40deg); opacity: 0; }
 }
 @keyframes sunwheel { to { transform: rotate(360deg); } }
+
+/* Keep home navigation separate from leaving a room. */
+.homeLink {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 6px 12px;
+  border: 1px solid #eacc9178;
+  border-radius: 24px;
+  background: #113c32;
+  color: #ffe3ac;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.homeLink:is(:hover, :focus-visible) { background: #205646; }
+.roomActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  z-index: 4;
+}
+.roomActions:has(.homeLink) {
+  padding: 8px 7px max(8px, env(safe-area-inset-bottom));
+  background: #06241ff7;
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -5px 22px #02171259;
+  border: 1px solid #daba7947;
+}
+.roomActions .btn {
+  flex: 1;
+  padding-inline: 6px;
+}
+.roomActions p {
+  text-shadow: 0 1px 4px #021612;
+  font-size: 15px;
+}
+.playing.trial > header,
+.manual > header {
+  position: sticky;
+  top: max(6px, env(safe-area-inset-top));
+  z-index: 60;
+  background:
+    linear-gradient(118deg, #f8ffe536 0%, #b4e9d71e 24%, transparent 52%),
+    linear-gradient(145deg, #173e3570, #07231f7a);
+  border: 1px solid #e8f4d875;
+  border-top-color: #fff6dba8;
+  border-bottom-color: #b6e2cb72;
+  box-shadow:
+    inset 0 1px 2px #fff8df55,
+    inset 0 -10px 24px #a4ffdc0b,
+    0 8px 24px #031a1666;
+  -webkit-backdrop-filter: blur(2px) saturate(1.55);
+  backdrop-filter: blur(2px) saturate(1.55);
+}
+.playing.trial > header .text {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid #e3d19c62;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #fff5d620, #bee9d00d), #12372fa3;
+  box-shadow: inset 0 1px #fff7da35;
+  text-shadow: 0 1px 3px #041812;
+}
+.playing.trial > header .homeLink {
+  border-color: #f0dda685;
+  background: linear-gradient(145deg, #fff3d42c, #c0f1d21b), #174438ad;
+  box-shadow: inset 0 1px 2px #fff8de55, 0 3px 10px #031a1640;
+  text-shadow: 0 1px 3px #041812;
+}
+.trial :is(.gallery button, .readyAction, .lesson, .nightTable button) {
+  scroll-margin-top: 96px;
+}
+@media (max-width: 480px) {
+  .trial > header .homeLink {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 15px;
+  }
+  .roomActions .btn { font-size: 15px; }
+  .roomActions .homeLink { padding-inline: 9px; font-size: 14px; }
+}
+@media (max-width: 360px) {
+  .trial > header .text { font-size: 14px; }
+  .trial > header h1 { font-size: 21px; }
+  .roomActions .btn { font-size: 14px; }
+}
+@media (max-height: 480px) {
+  .playing.trial > header { position: static; }
+}

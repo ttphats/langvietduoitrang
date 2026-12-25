@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { roles } from "@/lib/roles";
 import type { Result } from "@/types/game";
 import { Swallows } from "./VillageSky";
 
@@ -62,14 +63,17 @@ export default function Verdict({ result }: { result: Result }) {
   const groups = Math.max(1, Math.ceil(fallen.length / 3));
   const perRow = Math.ceil(fallen.length / groups);
   return (
-    <section className="verdict" aria-label="Kết quả bỏ phiếu">
+    <>
       {fallen.length ? (
         Array.from({ length: groups }, (_, row) => (
           <div className="riceField" key={row}>
             {fallen.slice(row * perRow, (row + 1) * perRow).map(({ id, name }, i) => (
               <div className="effigy" key={id}>
                 <StrawMan index={row * perRow + i} />
-                <strong>{name}</strong>
+                <div className="effigyLabel">
+                  <strong>{name}</strong>
+                  <span>{roles[result.final[id]].name}</span>
+                </div>
               </div>
             ))}
           </div>
@@ -80,6 +84,6 @@ export default function Verdict({ result }: { result: Result }) {
           <h2>Không ai bị loại</h2>
         </div>
       )}
-    </section>
+    </>
   );
 }

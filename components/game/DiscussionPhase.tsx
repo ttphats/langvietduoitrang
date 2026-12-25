@@ -1,4 +1,4 @@
-import { Crown, UsersRound, WifiOff } from "lucide-react";
+import { Crown, UsersRound, Vote, WifiOff } from "lucide-react";
 import { Players } from "./PlayerCard";
 import { roles } from "@/lib/roles";
 import type { Command, View } from "@/types/game";
@@ -103,14 +103,16 @@ export default function Day({ v, run, offline, clues }: Props) {
       {v.host !== v.me ? (
         <p>Chủ phòng sẽ mở bỏ phiếu khi cả làng đã bàn xong.</p>
       ) : (
-        <button
-          className="btn gold"
-          onClick={() => {
-            if (clues || confirm("Kết thúc thảo luận để mọi người bỏ phiếu ngay?")) run({ op: "skipDay" });
-          }}
-        >
-          Bắt đầu bỏ phiếu
-        </button>
+        <div className="voteAction">
+          <button
+            className="btn gold"
+            onClick={() => {
+              if (clues || confirm("Kết thúc thảo luận để mọi người bỏ phiếu ngay?")) run({ op: "skipDay" });
+            }}
+          >
+            <Vote aria-hidden /> Bắt đầu bỏ phiếu
+          </button>
+        </div>
       )}
       <details className="councilRoster">
         <summary>

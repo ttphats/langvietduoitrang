@@ -1,0 +1,123 @@
+.wrap.manual {
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+.wrap.manual::before { display: none; }
+.manual > header {
+  padding: 7px 14px 7px 7px;
+  border-radius: 28px;
+  border: 1px solid #eacc9178;
+  gap: 6px;
+}
+.manual h1 { font-size: clamp(21px, 5vw, 28px); }
+.manual .text { padding-inline: 6px; }
+.manual :is(#vai, summary, button) { scroll-margin-top: 92px; }
+.ruleCover, .ruleBook {
+  border-radius: 22px;
+  border: 1px solid #dfc48382;
+  background: #072920f5;
+  padding: clamp(16px, 4vw, 25px);
+  box-shadow: 0 8px 15px #01120e47;
+}
+.ruleCover {
+  background:
+    linear-gradient(90deg, #021c18 0%, #071f1be0 39%, #081c1622 95%),
+    url(/dem-ngang.webp) 70% 15% / cover;
+}
+.ruleCover small {
+  color: var(--gold);
+  font-weight: 600;
+}
+.ruleCover h2 {
+  font-size: clamp(25px, 6vw, 36px);
+  margin-top: 6px;
+}
+.ruleCover p {
+  max-width: min(92%, 360px);
+  margin-block: 8px 16px;
+  text-shadow: 0 1px 4px #021913;
+}
+.ruleCover .btn {
+  display: inline-flex;
+  min-height: 48px;
+  padding: 10px 16px;
+  font-size: 16px;
+}
+.ruleBook h2 { color: var(--gold); }
+.roundSteps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.roundSteps > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  padding-top: 18px;
+}
+.roundSteps > li + li {
+  margin-top: 18px;
+  border-top: 1px solid #eedba132;
+}
+.roundSteps > li > :first-child {
+  border-radius: 50%;
+  width: clamp(40px, 9vw, 58px);
+  height: auto;
+  aspect-ratio: 1;
+  outline: 1px solid #e8bc77;
+  outline-offset: 2px;
+}
+.roundSteps > li > svg {
+  padding: 9px;
+  color: #f5cc7a;
+  background: #703021;
+}
+.roundSteps h3, .winRules dt {
+  margin: 0 0 6px;
+  font: bold 20px/1.2 var(--serif);
+}
+.manual .ruleBook details {
+  padding: 0 12px;
+  margin-top: 12px;
+  border-radius: 14px;
+  background: #0219139c;
+  color: var(--gold);
+}
+.ruleBook summary { min-height: 46px; gap: 7px; font-size: 15px; }
+.ruleBook details[open] { padding-bottom: 12px; }
+.ruleBook details[open] summary { margin-bottom: 6px; }
+.wakeOrder {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(146px, 1fr));
+  margin: 0 0 10px;
+  padding: 0;
+  line-height: 1.7;
+  font-size: 15px;
+  list-style-position: inside;
+  color: #f3eddc;
+}
+.wakeOrder li::marker { color: var(--gold); }
+.winRules h2 { margin-bottom: 8px; }
+.winRules dt { margin-top: 14px; color: #a8e6ca; }
+.winRules dt:nth-of-type(2) { color: #ffb49c; }
+.winRules dt:last-of-type { color: var(--gold); }
+.winRules dd { margin: 0; line-height: 1.55; }
+.manual #vai .hint {
+  margin-top: -8px;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: none;
+  backdrop-filter: none;
+}
+@media (max-width: 390px) {
+  .manual > header { padding-right: 8px; }
+  .manual .homeLink { padding: 6px 9px; font-size: 14px; }
+  .manual .text { font-size: 14px; gap: 4px; }
+  .roundSteps > li { gap: 11px; }
+}
+@media (max-width: 350px) {
+  .manual .text svg { display: none; }
+  .manual .ruleBook { padding: 14px; }
+  .ruleCover { background-position: 64% top; }
+}

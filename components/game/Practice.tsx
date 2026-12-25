@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import HomeLink from "../ui/HomeLink";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Check, Play, RotateCcw, Sunrise, X } from "lucide-react";
+import { Check, Play, RotateCcw, Sunrise } from "lucide-react";
 import { view, type State } from "@/lib/gameEngine";
 import { guestVote, practiceClues, practiceScenarios, practiceStep, startPractice } from "@/lib/nightPractice";
 import { allRoles, phases, roles } from "@/lib/roles";
@@ -114,7 +114,7 @@ export default function Practice({ initialRole, close }: { initialRole: Role; cl
         <Day v={v} run={run} offline={[]} clues={practiceClues(state)} />
       )}
       {v?.phase === "vote" && <Vote v={v} run={run} />}
-      {v?.phase === "result" && <Reveal v={v} run={run} replayLabel="Chơi lại ván mẫu" />}
+      {v?.phase === "result" && <Reveal v={v} run={run} practice />}
     </div>
   );
 
@@ -153,7 +153,7 @@ export default function Practice({ initialRole, close }: { initialRole: Role; cl
         </div>
         <div className="inline">
           {v && <button className="text" onClick={() => setState(null)}>Đổi vai</button>}
-          <Link className="icon" href="/" aria-label="Về trang chủ"><X /></Link>
+          <HomeLink />
         </div>
       </header>
       {content}

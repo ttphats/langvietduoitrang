@@ -449,10 +449,10 @@ details {
 .result {
   gap: 12px;
 }
-.result > div {
+.roleRow.result > div {
   flex: 1;
 }
-.result > span:last-child {
+.roleRow.result > span:last-child {
   font-size: 14px;
   color: #bad0dc;
 }

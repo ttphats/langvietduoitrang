@@ -46,9 +46,9 @@ function SightGrid({
         >
           <span className="rotor" aria-hidden={hidden}>
             <span className="cardBack" />
-            {seen[id] && <Face role={seen[id]} />}
+            {seen[id] && <Face role={seen[id]} owner={id.startsWith(":") ? undefined : name} />}
           </span>
-          {!id.startsWith(":") && <span>{name}</span>}
+          {!id.startsWith(":") && !done && <span>{name}</span>}
         </button>
       ))}
     </div>
@@ -159,7 +159,9 @@ function SwapPicker({ v, run, role }: Props & { role: Role }) {
     <>
       <p>
         {items.length < count
-          ? "Không đủ hai người khác để đổi bài. Hãy chọn không tráo."
+          ? role === "robber"
+            ? "Không còn ai trong làng để ăn trộm lá bài."
+            : "Không đủ hai người khác để đổi bài. Hãy chọn không tráo."
           : roles[role].skill}
       </p>
       <div className="nightTable">
@@ -183,11 +185,12 @@ function SwapPicker({ v, run, role }: Props & { role: Role }) {
       </div>
       <div className="sticky stack">
         <button className="btn gold" disabled={chosen.length !== count} onClick={() => commit(chosen)}>
-          Tráo bài · {chosen.length}/{count}
+          {role === "robber" ? "Ăn trộm lá · " : "Tráo bài · "}
+          {chosen.length}/{count}
         </button>
         {role !== "drunk" && (
           <button className="text" onClick={() => commit([])}>
-            Không tráo bài
+            {role === "robber" ? "Không ăn trộm" : "Không tráo bài"}
           </button>
         )}
       </div>
@@ -203,7 +206,7 @@ function ActionCards({ effect, me, turn }: { effect: Effect; me: string; turn: R
   const swap = kind === "swap";
   const group = kind === "recognize" ? (turn === "mason" ? "mason" : "wolf") : undefined;
   return (
-    <div className={"receipt " + kind + " " + (group ?? "")}>
+    <div className={"receipt " + kind + " " + (group ?? "") + (swap && turn === "robber" ? " steal" : "")}>
       {targets.map(({ id, name }, i) => {
         const destination = swap ? targets[1 - i].id : id;
         const face = shown?.[destination] ?? group;
@@ -212,12 +215,12 @@ function ActionCards({ effect, me, turn }: { effect: Effect; me: string; turn: R
             <div className="journey">
               <div className={"rotor" + (face ? " turns" : "")}>
                 <span className="cardBack" aria-hidden>
-                  {swap && <span className="stamp">{i === 0 ? "I" : "II"}</span>}
+                  {swap && turn !== "robber" && <span className="stamp">{i === 0 ? "I" : "II"}</span>}
                 </span>
-                {face && <Face role={face} />}
+                {face && <Face role={face} owner={group ? name : undefined} />}
               </div>
             </div>
-            {!id.startsWith(":") && <b>{id === me ? "Bạn" : name}</b>}
+            {!group && !id.startsWith(":") && <b>{id === me ? "Bạn" : name}</b>}
           </div>
         );
       })}
@@ -247,7 +250,12 @@ export default function Night({ v, run }: Props) {
   const role = v.copied ?? v.turn;
   const revealed = v.effects?.some((e) => e.kind === "reveal");
   const cardsOnly =
-    !!revealed || (role === "drunk" && !v.action && v.effects?.some((e) => e.kind === "swap"));
+    revealed ||
+    v.effects?.some((effect) => effect.kind === "recognize") ||
+    (["drunk", "robber"].includes(role) &&
+      !v.action &&
+      v.effects?.some((e) => e.kind === "swap"));
+  const hasResult = cardsOnly ? !v.action : v.note && !(looking && v.action === "wolf");
   const recognition =
     ["wolf", "mason", "minion", "awake"].includes(v.turn) &&
     !v.effects?.some((e) => e.kind === "pass" || (e.kind === "reveal" && v.turn === "wolf"));
@@ -271,41 +279,37 @@ export default function Night({ v, run }: Props) {
             toggle={() => setHidden(!hidden)}
           />
         )}
-        {(cardsOnly ? !v.action : v.note && !(looking && v.action === "wolf")) && (
+        {hasResult && !(looking && revealed) && (
           <div className="stack center actionResult">
-            {!(looking && revealed) && (
-              <div className={"stack resultCards" + (hidden ? " concealed" : "")} aria-hidden={hidden}>
-                {v.effects?.map((effect, i) => (
-                  <ActionCards key={i} effect={effect} me={v.me} turn={v.turn!} />
-                ))}
-                {!cardsOnly && (
-                  <aside key={count} className="secret" role="status">
-                    {v.note}
-                  </aside>
-                )}
-              </div>
-            )}
-            {!v.action && (
-              <button className="text" onClick={() => setHidden(!hidden)}>
-                {hidden ? (
-                  <>
-                    <Eye size={18} /> Xem lại
-                  </>
-                ) : (
-                  <>
-                    <EyeOff size={18} /> Ẩn thông tin
-                  </>
-                )}
-              </button>
-            )}
+            <div className={"stack resultCards" + (hidden ? " concealed" : "")} aria-hidden={hidden}>
+              {v.effects?.map((effect, i) => (
+                <ActionCards key={i} effect={effect} me={v.me} turn={role} />
+              ))}
+              {!cardsOnly && (
+                <aside key={count} className="secret" role="status">
+                  {v.note}
+                </aside>
+              )}
+            </div>
           </div>
         )}
         {v.action ? (
           !looking && <SwapPicker v={v} run={run} key={v.action} role={v.action} />
         ) : (
-          <button className="btn gold" onClick={() => run({ op: "finishTurn" })}>
-            {recognition ? "Tôi đã xem xong" : "Hoàn thành lượt"}
-          </button>
+          <div className="finishNight">
+            {hasResult && (
+              <button
+                className="icon"
+                aria-label={hidden ? "Xem lại" : "Ẩn thông tin"}
+                onClick={() => setHidden(!hidden)}
+              >
+                {hidden ? <Eye /> : <EyeOff />}
+              </button>
+            )}
+            <button className="btn gold" onClick={() => run({ op: "finishTurn" })}>
+              {recognition ? "Tôi đã xem xong" : "Hoàn thành lượt"}
+            </button>
+          </div>
         )}
       </div>
     </>

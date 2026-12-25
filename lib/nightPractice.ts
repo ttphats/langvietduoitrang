@@ -90,8 +90,8 @@ export function practiceClues(state: State) {
       : "Tôi ngủ cả đêm. Bạn đã soi được gì?",
     "Tôi là Dân Làng. Có ai đổi bài của tôi không?",
     state.original.me === "awake" && state.original.lan === "robber"
-      ? "Tôi đã đổi bài với bạn. Cuối đêm bạn thấy lá gì?"
-      : state.original.lan === "robber" ? "Tôi là Đạo Chích, nhưng đêm qua tôi không đổi bài."
+      ? "Tôi là Đạo Chích. Tôi đã ăn trộm lá của bạn và để lại lá của mình. Cuối đêm bạn thấy lá gì?"
+      : state.original.lan === "robber" ? "Tôi là Đạo Chích, nhưng đêm qua tôi không ăn trộm bài."
       : "Tôi không thức dậy. Ai đã đụng vào bài của tôi?",
   ].map((line, i) => ({ ...guests[i], line }));
 }

@@ -138,9 +138,17 @@ export function act(s: NightState, id: string, role: Role, choices: string[]) {
     const x = role === "trouble" ? b : id;
     [s.cards[x], s.cards[a]] = [s.cards[a], s.cards[x]];
     recordEffect(s, id, "swap", role === "trouble" ? [a, b] : [x, a], role === "robber" ? [id] : []);
-    const msg = "Đã đổi bài của " + title(s, x) + " với " + title(s, a) + ".";
-    s.notes[id] = role === "robber" ? "Bạn vừa nhận lá " + describe(s, id) + "." : msg;
-    s.log.push(who + " đổi bài giữa " + title(s, x) + " và " + title(s, a) + ".");
+    const msg =
+      role === "robber"
+        ? who + " ăn trộm lá của " + title(s, a) + " và để lại lá của mình."
+        : "Đã đổi bài của " + title(s, x) + " với " + title(s, a) + ".";
+    s.notes[id] =
+      role === "robber" ? "Bạn vừa ăn trộm được lá " + describe(s, id) + "." : msg;
+    s.log.push(
+      role === "robber"
+        ? msg
+        : who + " đổi bài giữa " + title(s, x) + " và " + title(s, a) + ".",
+    );
   }
 }
 

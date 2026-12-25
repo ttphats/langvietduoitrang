@@ -47,7 +47,7 @@
      - Tay Sai nhận mặt Lang Nhân
      - Huynh Đệ nhận ra nhau
      - Thầy Bói xem bài của một người khác hoặc hai lá giữa bàn
-     - Đạo Chích có thể đổi bài với một người khác rồi xem lá mới
+     - Đạo Chích có thể ăn trộm lá của một người, để lại lá mình rồi xem lá vừa lấy
      - Tráo Chủ có thể tráo bài của hai người khác mà không xem
      - Bợm Rượu phải đổi bài với một lá giữa bàn mà không xem
      - Mất Ngủ xem lại lá của mình cuối đêm
