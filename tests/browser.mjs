@@ -90,6 +90,7 @@ try {
   await click(a, "Úp bài");
   await click(a, "Lật lá bài");
   await click(a, "Tôi đã sẵn sàng");
+  assert.equal(await a.locator(".dealt").count(), 0, "Ván mẫu chuyển thẳng sang đêm, không úp bài lần nữa");
   await click(a, "Bình");
   await a.locator(".focused .seen").waitFor();
   await click(a, "Hoàn thành lượt");

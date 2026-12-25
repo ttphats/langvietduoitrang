@@ -35,9 +35,6 @@
 .turns {
   transform: rotateY(180deg);
 }
-.closing .rotor {
-  transition-duration: 0.36s;
-}
 .discovery .cardBack {
   box-shadow:
     0 0 0 1px #eeb96e,

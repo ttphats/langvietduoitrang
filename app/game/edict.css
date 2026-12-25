@@ -49,8 +49,8 @@ dialog:has(.cardSpace) {
 @container (height < 420px) {
   .cardSpace .full .skill { display: none; }
   .cardSpace .full .caption { min-height: 26%; padding: 5cqw 3cqw; }
-  .cardSpace .full .cardName { font-size: 11cqw; margin: 2cqw 0 0; }
-  .cardSpace .full .caption small { font-size: 6cqw; padding: 1cqw 3cqw; }
+  .cardSpace .full .cardName { font-size: max(13px, 11cqw); margin: 2cqw 0 0; }
+  .cardSpace .full .caption small { font-size: max(9px, 6cqw); padding: 1cqw 3cqw; }
 }
 .dealPrompt, .readyScene .readiness {
   text-align: center;
@@ -235,7 +235,6 @@ dialog:has(.cardSpace) {
   text-shadow: 0 1px 3px #5c170d;
 }
 .lesson .stampButton:focus-visible { outline-color: white; }
-.stamping { display: grid; place-items: center; }
 .seal {
   display: grid;
   place-content: center;
@@ -273,15 +272,34 @@ dialog:has(.cardSpace) {
   .stampButton, .lesson > .btn { min-height: 44px; margin-top: 2px; }
   .playing.deal:has(.dealt) { padding-top: 4px; gap: 4px; }
 }
+@media (max-width: 509px) and (max-height: 740px), (510px <= width < 800px) and (520px < height <= 740px) {
+  .guide:has(.cardSpace) { gap: 7px; }
+  .chapters button { min-height: 34px; font-size: 14px; }
+  .chapter { height: clamp(61px, calc(40dvh - 119px), 106px); padding-block: 4px; }
+  .guide .lesson .chapter p { font-size: clamp(14px, 2.8dvh, 16px); line-height: 1.25; }
+  .lesson:has(.readyAction) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+  .lesson:has(.readyAction) > div { grid-column: 1 / -1; }
+  .lesson .readiness { grid-area: 1 / 2; align-self: center; padding-top: 7px; }
+  .lesson .readyCount { justify-content: flex-end; font-size: 13px; }
+  .lesson .lanterns, .lesson .readyCount progress { display: none; }
+  .dealt .scrollHandle { letter-spacing: .07em; gap: 0; }
+  .dealt .scrollHandle::before, .dealt .scrollHandle::after { display: none; }
+}
+@media (max-height: 599px) and (max-width: 509px) {
+  .chapters svg { display: none; }
+}
 @media (max-height: 420px) {
-  .chapter { height: clamp(80px, calc(100dvh - 240px), 104px); }
+  .chapter { height: clamp(60px, calc(100dvh - 355px), 65px); }
   .chapters svg { display: none; }
   .lesson { margin-block: 5px; }
   .guide .lesson .chapter p { font-size: 14px; }
   .chapters button { font-size: 14px; }
-  .practice.deal .chapter { height: clamp(42px, calc(100dvh - 310px), 94px); }
 }
-@media (max-height: 420px) and (orientation: landscape) {
+@media (max-height: 420px) and (min-width: 510px) {
+  .chapter { height: clamp(60px, calc(100dvh - 260px), 104px); padding-block: 3px; }
   .sheet:has(.practice.deal) > .row { position: absolute; z-index: 2; }
   .sheet:has(.practice.deal) > .row h2 { display: none; }
   .practice.deal .chapter { height: clamp(62px, calc(100dvh - 240px), 114px); padding-block: 4px; }
@@ -291,7 +309,7 @@ dialog:has(.cardSpace) {
 @media (prefers-reduced-motion: no-preference) {
   .lesson { animation: unfurl .31s .15s var(--lift-ease) backwards; }
   .chapter { animation: rise .19s var(--lift-ease); }
-  .stamping .seal { animation: pressSeal .32s var(--lift-ease) backwards; }
+  .readyScene .seal { animation: pressSeal .32s var(--lift-ease) backwards; }
   .lanterns .lit { animation: lightLantern .4s ease-out; }
 }
 @keyframes unfurl {

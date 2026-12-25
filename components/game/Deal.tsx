@@ -1,4 +1,4 @@
-import { useId, useState, type MouseEvent } from "react";
+import { useId, useState } from "react";
 import type { Command, View } from "@/types/game";
 import { roles } from "@/lib/roles";
 import { Face } from "./Face";
@@ -38,7 +38,6 @@ function Readiness({ v, offline, compact = false }: { v: View; offline: string[]
 export function Deal({ v, run, offline }: Props & { offline: string[] }) {
   const roleId = useId();
   const [open, setOpen] = useState(false);
-  const [closing, setClosing] = useState(false);
   if (v.ready.includes(v.me))
     return (
       <section className="box stack readyScene">
@@ -51,24 +50,11 @@ export function Deal({ v, run, offline }: Props & { offline: string[] }) {
       </section>
     );
   const role = v.mine!;
-  async function ready(event: MouseEvent<HTMLButtonElement>) {
-    setClosing(true);
-    setOpen(false);
-    (event.currentTarget.closest("dialog") ?? window).scrollTo(0, 0);
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-      await new Promise((resolve) => setTimeout(resolve, 420));
-    try {
-      await run({ op: "ready" });
-    } finally {
-      setClosing(false);
-    }
-  }
   return (
-    <div className={"guide dealt" + (open ? " opened" : "") + (closing ? " closing" : "")}>
+    <div className={"guide dealt" + (open ? " opened" : "")}>
       <div className="cardSpace">
         <button
           className="discovery"
-          disabled={closing}
           onClick={() => setOpen(!open)}
           aria-label={open ? "Úp bài" : "Lật lá bài"}
           aria-describedby={open ? roleId : undefined}
@@ -85,14 +71,12 @@ export function Deal({ v, run, offline }: Props & { offline: string[] }) {
           <Instructions role={role}>
             <Readiness v={v} offline={offline} compact />
             <div className="readyAction">
-              <button className="stampButton" onClick={ready}>
+              <button className="stampButton" onClick={() => run({ op: "ready" })}>
                 Tôi đã sẵn sàng
               </button>
             </div>
           </Instructions>
         </>
-      ) : closing ? (
-        <div className="stamping" role="status"><span className="seal">Sẵn sàng</span></div>
       ) : (
         <div className="dealPrompt">
           <p>Chạm vào lá bài để xem vai của bạn</p>
