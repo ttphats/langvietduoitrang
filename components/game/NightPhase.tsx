@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Check, MoonStar } from "lucide-react";
+import { Check } from "lucide-react";
 import type { Command, Effect, Role, View } from "@/types/game";
 import { roles } from "@/lib/roles";
 import { Face } from "./Face";
+import { NightWaiting } from "./NightWaiting";
 
 type Props = {
   v: Pick<View, "me" | "players" | "turn" | "action" | "effects" | "note" | "copied">;
@@ -254,12 +255,7 @@ export default function Night({ v, run }: Props) {
     if (panel.current && (!looking || (v.copied && count === 1))) resetTableScroll(panel.current);
   }, [count, looking, v.copied]);
   if (!v.turn)
-    return (
-      <div className="sleeping center stack" role="status">
-        <MoonStar size={42} />
-        <h2>Làng đang ngủ…</h2>
-      </div>
-    );
+    return <NightWaiting />;
   const role = v.copied ?? v.turn;
   const revealed = v.effects?.some((e) => e.kind === "reveal");
   const cardsOnly =

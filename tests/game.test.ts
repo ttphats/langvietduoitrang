@@ -2,7 +2,7 @@ import { roomWords, roomAlphabet } from "../lib/roomCode";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { change, view, outcome, type State } from "../lib/gameLogic";
-import { guestReady, guestVote, practiceClues, practiceStep, startPractice } from "../lib/nightPractice";
+import { guestReady, guestTurn, guestVote, practiceClues, practiceStep, startPractice } from "../lib/nightPractice";
 import { preset, deckIssue, allRoles, maxPlayers, order } from "../lib/roles";
 import type { Command, Role } from "../types/game";
 
@@ -347,6 +347,23 @@ test("Bàn thử hỗ trợ các tình huống nhận mặt và lượt sau củ
   assert.equal(pack.turn, "wolf");
   assert.equal(pack.effects.me[0].targets[0].id, "binh");
   assert.equal(practiceStep(pack, { op: "finishTurn" }).phase, "day");
+});
+
+test("Ba vai ngủ chờ từng người trong ván mẫu rồi tự đến sáng", () => {
+  for (const role of ["villager", "hunter", "tanner"] as const) {
+    const initial = startPractice(role);
+    let s = initial;
+    for (const name of ["Bình", "Phước", "Phát"]) {
+      assert.equal(s.phase, "night");
+      assert.deepEqual(s.players.filter((p) => s.pending.includes(p.id)).map((p) => p.name), [name]);
+      s = guestTurn(s);
+    }
+    assert.equal(s.phase, "day");
+    assert.deepEqual(s, practiceStep(initial, { op: "finishTurn" }));
+    assert.equal(guestTurn(s), s);
+  }
+  const active = startPractice("seer");
+  assert.equal(guestTurn(active), active);
 });
 
 function practiceVote(role: Role, alternate = false) {

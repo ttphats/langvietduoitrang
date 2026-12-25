@@ -201,6 +201,7 @@ dialog:has(.villageEntry), .vote .ballot, .deal .readyScene, .verdict .outcome {
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
+.night .waitingLine { color: #ffdf9f; font-weight: 600; }
 .waitingLine button {
   display: block;
   width: 100%;

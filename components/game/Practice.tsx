@@ -2,14 +2,15 @@
 
 import HomeLink from "../ui/HomeLink";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Check, Play, RotateCcw, Sunrise } from "lucide-react";
+import { Check, Play, RotateCcw } from "lucide-react";
 import { view, type State } from "@/lib/gameEngine";
-import { guestReady, guestVote, practiceClues, practiceScenarios, practiceStep, startPractice } from "@/lib/nightPractice";
+import { guestReady, guestTurn, guestVote, practiceClues, practiceScenarios, practiceStep, startPractice } from "@/lib/nightPractice";
 import { allRoles, phases, roles } from "@/lib/roles";
 import type { Command, Role } from "@/types/game";
 import Modal from "../ui/Modal";
 import { Face } from "./Face";
 import { VillageSky } from "./VillageSky";
+import { NightWaiting } from "./NightWaiting";
 import { Deal } from "./Deal";
 import Night from "./NightPhase";
 import Day from "./DiscussionPhase";
@@ -39,10 +40,13 @@ export default function Practice({ initialRole, close }: { initialRole: Role; cl
 
   useEffect(() => {
     if (!state) return;
-    const waiting = state.phase === "deal" && state.ready.includes("me");
-    if (!waiting && !(state.phase === "vote" && state.votes.me)) return;
-    const advance = waiting ? guestReady : guestVote;
-    const timer = setTimeout(() => setState((old) => old === state ? advance(state) : old), waiting ? 1400 : 480);
+    const advance = state.phase === "deal" && state.ready.includes("me") ? guestReady
+      : state.phase === "night" && !state.pending.includes("me") ? guestTurn
+      : state.phase === "vote" && state.votes.me ? guestVote
+      : null;
+    if (!advance) return;
+    const delay = state.phase === "vote" ? 480 : state.phase === "night" ? 1800 : 1400;
+    const timer = setTimeout(() => setState((old) => old === state ? advance(state) : old), delay);
     return () => clearTimeout(timer);
   }, [state]);
 
@@ -108,14 +112,10 @@ export default function Practice({ initialRole, close }: { initialRole: Role; cl
       {v?.phase === "night" && (
         <>
           {choices}
-          <Night v={v} run={run} />
-          {!v.turn && (
-            <section className="box center stack">
-              <p>{roles[role].name} ngủ suốt đêm. Bạn không cần chọn hay lật lá nào.</p>
-              <button className="btn gold" onClick={() => run({ op: "finishTurn" })}>
-                <Sunrise aria-hidden /> Đến sáng
-              </button>
-            </section>
+          {!v.turn && state ? (
+            <NightWaiting />
+          ) : (
+            <Night v={v} run={run} />
           )}
         </>
       )}

@@ -44,20 +44,24 @@ export function startPractice(role: Role, alternate = false, from: "deal" | "nig
   return practiceStep(state, { op: "ready" });
 }
 
+// A sleeping learner can watch the sample guests finish one at a time.
+export function guestTurn(state: State): State {
+  if (state.phase !== "night" || state.pending.includes("me")) return state;
+  const id = state.pending[0];
+  const action = state.actions[id];
+  if (action) {
+    const choices = action === "seer" ? ["binh"]
+      : action === "wolf" ? [":1"]
+      : action === "robber" && state.original.me === "awake" ? ["me"]
+      : [];
+    state = play(state, id, { op: "act", action, choices });
+  }
+  return play(state, id, { op: "finishTurn" });
+}
+
 // Stop at each turn belonging to the learner, including a copied role's later wake-up.
 function playGuestTurns(state: State) {
-  while (state.phase === "night" && !state.pending.includes("me")) {
-    const id = state.pending[0];
-    const action = state.actions[id];
-    if (action) {
-      const choices = action === "seer" ? ["binh"]
-        : action === "wolf" ? [":1"]
-        : action === "robber" && state.original.me === "awake" ? ["me"]
-        : [];
-      state = play(state, id, { op: "act", action, choices });
-    }
-    state = play(state, id, { op: "finishTurn" });
-  }
+  while (state.phase === "night" && !state.pending.includes("me")) state = guestTurn(state);
   return state;
 }
 

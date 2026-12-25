@@ -119,6 +119,13 @@ try {
   await a.locator(".discovery").waitFor();
   await click(a, "Đổi vai");
   await a.locator(".pickRole").waitFor();
+  await click(a, "Dân Làng");
+  await click(a, "Bắt đầu ván thử");
+  await confirmPractice(a);
+  assert.equal(await a.getByRole("button", { name: "Đến sáng" }).count(), 0);
+  assert.equal(await a.getByText("Làng đang ngủ…").count(), 1);
+  assert.equal(await a.locator(".waitingLine").count(), 0);
+  await wait(a, "Lời kể trong làng");
   assert.deepEqual(requests, []);
   a.off("request", trackRoom);
   await a.getByRole("link", { name: "Về trang chủ" }).click();
