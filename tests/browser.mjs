@@ -173,9 +173,7 @@ try {
   const list = [a, b, c];
   for (const p of list) {
     await click(p, "Lật lá bài");
-    await wait(p, "Đêm nay bạn làm gì?");
-    await wait(p, "Ví dụ thực tế");
-    await wait(p, "Xem thêm");
+    await wait(p, "Nhiệm vụ");
     const role = await p.locator(".guide h2").textContent();
     if (p === a) {
       await p.reload();
@@ -183,25 +181,25 @@ try {
       assert.equal(await p.locator(".guide h2").textContent(), role);
       await p.waitForTimeout(850);
       await p.screenshot({ path: ".next/deal.png" });
-      const tryTurn = await p.locator(".dealActions").boundingBox();
-      const ready = await p.locator(".readyAction").boundingBox();
-      assert.ok(tryTurn.y + tryTurn.height <= ready.y);
-      await click(p, "Thử lượt đêm");
-      await click(practice, "Về hướng dẫn");
-      assert.equal(await p.locator(".guide h2").textContent(), role);
+      await click(a, "Xem các vai");
+      await a.locator("dialog .gallery button").first().click();
+      await a.locator("dialog .lesson").waitFor();
+      assert.equal(await a.getByText("Thử lượt đêm").count(), 0);
+      await a.keyboard.press("Escape");
+      await a.keyboard.press("Escape");
     }
     await fit(p);
-    await p.locator(".lesson").evaluate((el) => el.scrollIntoView({ block: "start" }));
-    await p.waitForTimeout(820);
-    const lesson = await p.locator(".lesson").boundingBox();
-    const footer = await p.locator(".readyAction").boundingBox();
-    const progress = await p.locator(".readiness").boundingBox();
-    assert.ok(lesson.y + lesson.height <= progress.y);
-    assert.ok(progress.y + progress.height <= footer.y);
-    await p.locator(".lesson summary").click();
-    await p.locator(".lesson details[open]").waitFor();
-    await fit(p);
-    await p.locator(".lesson summary").click();
+    assert.equal(await p.getByText("Thử lượt đêm").count(), 0);
+    const first = await p.locator(".chapter").innerText();
+    await click(p, "Cách thắng");
+    assert.notEqual(await p.locator(".chapter").innerText(), first);
+    await click(p, "Ví dụ");
+    await click(p, "Nhiệm vụ");
+    await click(p, "Thu gọn mật chỉ");
+    await click(p, "Mở mật chỉ");
+    assert.equal(await p.locator(".chapter").innerText(), first);
+    assert.ok(await p.locator(".readyAction button").evaluate(el =>
+      el.getBoundingClientRect().bottom <= innerHeight && window.scrollY === 0));
     await fit(p);
     if (p !== c) await p.screenshot({ path: p === a ? ".next/guide.png" : ".next/guide-small.png" });
     await click(p, "Tôi đã sẵn sàng");

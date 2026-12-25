@@ -1,4 +1,3 @@
-import { Trophy } from "lucide-react";
 import { roles, teams } from "@/lib/roles";
 import type { Command, View } from "@/types/game";
 import { Face } from "./Face";
@@ -27,7 +26,7 @@ export default function Reveal({ v, run, practice }: {
         <Verdict result={r} />
         <div className="outcome">
           <div className="winnerHeading">
-            {sides.length > 0 && <span className="winnerMark"><Trophy aria-hidden /></span>}
+            <span className="villageSeal" aria-hidden />
             <div>
               <small>Kết quả ván đấu</small>
               <h2>{sides.length ? sides.join(" và ") + " thắng" : "Không ai thắng"}</h2>
@@ -55,7 +54,7 @@ export default function Reveal({ v, run, practice }: {
             </span>
             <div>
               <b>
-                {name} {r.winners.includes(id) && <Trophy size={15} aria-label="Thắng" />}
+                {name} {r.winners.includes(id) && <span className="winStamp">Thắng</span>}
               </b>
               <small>
                 {r.original[id] !== r.final[id] ? roles[r.original[id]].name + " → " : ""}
@@ -75,7 +74,7 @@ export default function Reveal({ v, run, practice }: {
           Ghế trống của {p.name} · {roles[r.emptyCards[p.id]].name} · Không tính thắng thua
         </aside>
       ))}
-      <div className="box stack">
+      <div className="box stack centerLeaves">
         <h2>Ba lá giữa bàn</h2>
         {r.center.map((role, i) => (
           <div className="inline" key={i}>
@@ -84,7 +83,7 @@ export default function Reveal({ v, run, practice }: {
           </div>
         ))}
       </div>
-      <section className="box stack">
+      <section className="box stack nightRecord">
         <h2>Chuyện đêm qua</h2>
         {r.log.map((entry, i) => (
           <p key={i}>{entry}</p>

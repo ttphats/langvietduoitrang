@@ -772,11 +772,6 @@ dialog::backdrop {
   background: #010e0bc2;
   backdrop-filter: blur(7px);
 }
-@media (max-height: 740px) {
-  .playing .guide {
-    width: min(100%, 300px);
-  }
-}
 @media (max-width: 620px) {
   .sky:before,
   .sky:after {

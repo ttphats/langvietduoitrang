@@ -131,7 +131,7 @@ export default function Entrance() {
       </div>
       {focus && (
         <Modal title="Lá bài" onClose={() => setFocus(undefined)}>
-          <Guide role={focus} />
+          <Guide role={focus} allowPractice />
         </Modal>
       )}
       {mode && (
@@ -143,7 +143,7 @@ export default function Entrance() {
             setError("");
           }}
         >
-          <form className="stack" onSubmit={submit}>
+          <form className="stack villageEntry" onSubmit={submit}>
             <label>
               Tên của bạn
               <input
@@ -177,7 +177,6 @@ export default function Entrance() {
               </label>
             ) : (
               <p className="inline">
-                <Layers />
                 Bạn có thể chọn bộ bài và mời bạn bè sau khi tạo phòng.
               </p>
             )}
@@ -191,7 +190,7 @@ export default function Entrance() {
               disabled={busy || !name.trim() || (mode === "join" && code.length !== 4)}
               className="btn gold"
             >
-              {busy ? "Đang kết nối…" : mode === "create" ? "Tạo phòng ngay" : "Tham gia"} <ArrowRight />
+              {busy ? "Đang kết nối…" : mode === "create" ? "Tạo phòng ngay" : "Tham gia"}
             </button>
           </form>
         </Modal>

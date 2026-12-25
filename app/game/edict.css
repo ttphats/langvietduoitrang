@@ -1,0 +1,304 @@
+/* Let the illustration use the space left by the parchment and room controls. */
+.playing.deal:has(.dealt) {
+  height: 100dvh;
+  min-height: 0;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+.deal .phase:has(.dealt) {
+  max-width: 460px;
+  flex: 1;
+  min-height: 0;
+}
+.guide:has(.cardSpace) {
+  width: 100%;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(90px, 1fr) auto;
+  gap: 12px;
+  margin: 0;
+}
+.dealt { flex: 1; }
+dialog:has(.cardSpace) {
+  width: min(96vw, 480px);
+  max-height: 96dvh;
+}
+.sheet:has(.cardSpace) {
+  height: min(94dvh, 880px);
+  gap: 6px;
+  padding: 10px;
+}
+.sheet > .guide, .practice.deal {
+  flex: 1;
+  min-height: 0;
+}
+.practice.deal { gap: 4px; }
+.practice.deal > .row { min-height: 28px; }
+.cardSpace {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+.cardSpace > .full, .cardSpace .discovery {
+  display: block;
+  width: min(62cqh, 96cqw, 346px);
+  max-width: 100%;
+  perspective: 1200px;
+}
+.cardSpace .discovery { transition: width .3s var(--lift-ease); }
+@container (height < 420px) {
+  .cardSpace .full .skill { display: none; }
+  .cardSpace .full .caption { min-height: 26%; padding: 5cqw 3cqw; }
+  .cardSpace .full .cardName { font-size: 11cqw; margin: 2cqw 0 0; }
+  .cardSpace .full .caption small { font-size: 6cqw; padding: 1cqw 3cqw; }
+}
+.dealPrompt, .readyScene .readiness {
+  text-align: center;
+  padding: 14px;
+  border: 1px solid #cca8618c;
+  border-radius: 20px;
+  background: #092a24f5;
+  color: #ffe4ac;
+}
+.playing .phase .dealPrompt p, .dealPrompt p {
+  color: #ffdf99;
+  font: bold 18px/1.35 var(--serif);
+  margin-bottom: 8px;
+}
+:root {
+  --do-paper:
+    url(/giay-do.svg) repeat,
+    linear-gradient(90deg, #90440850, transparent 5%, transparent 94%, #90440854),
+    linear-gradient(#9b4e138f, #ffefbe 7%, transparent 16%, #b4742721 48%, #ffedc75c 50%, transparent 54%, #fff1c8 91%, #a9641b9e),
+    radial-gradient(ellipse at center, #fff1cd, #f3d294);
+}
+.lesson {
+  --ink: #442712;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding: 0 clamp(12px, 4vw, 20px) 12px;
+  color: var(--ink);
+  margin: 7px 6px;
+  border-inline: 1px solid #9f6026;
+  background: var(--do-paper);
+  box-shadow: inset 0 0 18px #974a1838, 0 6px 19px #010d0cbd;
+}
+.lesson::before, .lesson::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+.lesson::before {
+  inset: 3px 6px;
+  border-inline: 3px double #94461d73;
+  background: url(/vong-trang.svg) center / 92% auto no-repeat;
+  filter: sepia(1) brightness(.5);
+  opacity: .16;
+}
+.lesson::after {
+  inset: -9px -12px;
+  background: url(/truc-go.svg) center top / 100% 18px no-repeat,
+              url(/truc-go.svg) center bottom / 100% 18px no-repeat;
+  z-index: 1;
+  filter: drop-shadow(0 2px 1px #2a0c0670);
+}
+.scrollHandle {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  color: #802f1c;
+  font: bold 18px/1 var(--serif);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.scrollHandle::before, .scrollHandle::after {
+  content: "";
+  width: 21%;
+  height: 10px;
+  background: url(/van-may.svg) right center / contain no-repeat;
+}
+.scrollHandle::after { transform: scaleX(-1); }
+.scrollHandle span { padding-top: 11px; }
+.scrollHandle span::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 24px;
+  height: 24px;
+  margin: -4px 7px 0 0;
+  background: url(/an-dinh.svg) center/contain no-repeat;
+  transform: rotate(-9deg);
+}
+.lesson.folded .scrollHandle span::after { content: " +"; }
+.chapters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid #8f512f70;
+}
+.chapters button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 0 5px;
+  color: #654421;
+  font: bold clamp(15px, 4.2vw, 17px)/1.15 var(--serif);
+}
+.chapters svg { height: 28px; width: 42px; }
+.chapters button[aria-pressed=true] {
+  color: #932815;
+  background: linear-gradient(transparent, #c66a2521);
+  box-shadow: inset 0 -3px currentColor;
+}
+.chapter {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  height: clamp(120px, 16dvh, 146px);
+  padding: 10px 3px;
+  scrollbar-color: #976438 transparent;
+  scrollbar-width: thin;
+}
+.guide .lesson .chapter p {
+  color: var(--ink);
+  font: 500 clamp(15px, 4vw, 16px)/1.43 "Segoe UI", Arial, sans-serif;
+  text-wrap: pretty;
+}
+.chapter p + p { margin-top: 6px; }
+.lesson .chapter strong { color: #882f19; }
+.lesson :focus-visible { outline: 2px solid #853719; outline-offset: -3px; }
+.readyCount {
+  min-height: 34px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  font: 600 14px/1.3 "Segoe UI", Arial, sans-serif;
+}
+.readyCount span { white-space: nowrap; }
+.readyCount progress {
+  width: min(40%, 138px);
+  height: 10px;
+  accent-color: #a33117;
+}
+.lanterns {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.lanterns i {
+  width: clamp(11px, 3.6vw, 16px);
+  aspect-ratio: .86;
+  border-radius: 48%;
+  position: relative;
+  background: repeating-linear-gradient(90deg, #85532433 0 1px, transparent 1px 4px), #b29a68;
+  border: 1px solid #714525;
+  opacity: .6;
+}
+.lanterns i::before, .lanterns i::after {
+  content: "";
+  position: absolute;
+  left: 24%;
+  width: 52%;
+  height: 3px;
+  top: -3px;
+  background: #673514;
+}
+.lanterns i::after { top: 100%; box-shadow: 0 3px 0 -1px #ab4218; }
+.lanterns .lit {
+  opacity: 1;
+  background: radial-gradient(ellipse, #ffe771, #e34113 62%, #981b0c);
+  box-shadow: 0 0 7px #ffac27;
+}
+.readiness ul { margin: 6px 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+.readiness ul::before { content: "Đang chờ "; color: var(--gold); }
+.readiness li { display: inline; }
+.readiness li + li::before { content: ", "; }
+.villageEntry .btn.gold, .vote .ballotAction .btn, .stampButton, .lesson > .btn {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 5px;
+  border: 1px solid #702012;
+  border-radius: 5px;
+  color: #fff1c5;
+  background: url(/giay-do.svg), linear-gradient(125deg, #8b2110, #bc3f20 48%, #861a0d);
+  box-shadow: inset 0 0 0 3px #9c3116, inset 0 0 0 4px #edad6d, 0 2px 4px #4b1d1136;
+  font: bold 19px/1.15 var(--serif);
+  text-shadow: 0 1px 3px #5c170d;
+}
+.lesson .stampButton:focus-visible { outline-color: white; }
+.stamping { display: grid; place-items: center; }
+.seal {
+  display: grid;
+  place-content: center;
+  width: 82px;
+  aspect-ratio: 1;
+  padding: 6px;
+  text-transform: uppercase;
+  color: #9a2713;
+  font: bold 18px/1.15 var(--serif);
+  border: 5px double;
+  background: #ffde9c;
+  transform: rotate(-9deg);
+  text-align: center;
+}
+@media (min-width: 800px), (min-width: 510px) and (max-height: 520px) {
+  .playing.deal:has(.dealt), dialog:has(.cardSpace) { width: 96vw; max-width: 920px; }
+  .deal .phase:has(.dealt) { max-width: 870px; }
+  .guide:has(.cardSpace) {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 51%);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+  }
+  .cardSpace { height: 100%; }
+  .lesson { align-self: center; }
+  .chapter { height: clamp(102px, 18dvh, 154px); }
+}
+@media (max-height: 650px) {
+  .practice.deal > .row:first-child { display: none; }
+  .lesson { padding-bottom: 11px; }
+  .chapters svg { height: 21px; }
+  .scrollHandle { min-height: 40px; font-size: 15px; }
+  .chapter { height: 106px; padding-block: 6px; }
+  .guide .lesson .chapter p { line-height: 1.25; }
+  .readyCount { min-height: 29px; }
+  .stampButton, .lesson > .btn { min-height: 44px; margin-top: 2px; }
+  .playing.deal:has(.dealt) { padding-top: 4px; gap: 4px; }
+}
+@media (max-height: 420px) {
+  .chapter { height: clamp(80px, calc(100dvh - 240px), 104px); }
+  .chapters svg { display: none; }
+  .lesson { margin-block: 5px; }
+  .guide .lesson .chapter p { font-size: 14px; }
+  .chapters button { font-size: 14px; }
+  .practice.deal .chapter { height: clamp(42px, calc(100dvh - 310px), 94px); }
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  .sheet:has(.practice.deal) > .row { position: absolute; z-index: 2; }
+  .sheet:has(.practice.deal) > .row h2 { display: none; }
+  .practice.deal .chapter { height: clamp(62px, calc(100dvh - 240px), 114px); padding-block: 4px; }
+  .practice.deal > .row:last-child { justify-content: end; }
+  .practice.deal > .row:last-child .text { min-height: 36px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lesson { animation: unfurl .31s .15s var(--lift-ease) backwards; }
+  .chapter { animation: rise .19s var(--lift-ease); }
+  .stamping .seal { animation: pressSeal .32s var(--lift-ease) backwards; }
+  .lanterns .lit { animation: lightLantern .4s ease-out; }
+}
+@keyframes unfurl {
+  from { opacity: 0; transform: translateY(30px) scaleY(.86); }
+}
+@keyframes pressSeal {
+  from { opacity: 0; transform: scale(1.9) rotate(-16deg); }
+  75% { transform: scale(.92) rotate(-9deg); }
+}
+@keyframes lightLantern { from { opacity: .4; transform: scale(.75); } }

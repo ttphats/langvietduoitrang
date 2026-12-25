@@ -71,7 +71,7 @@ export default function Rules() {
       </section>
       <section id="vai" className="ruleBook stack">
         <h2>12 vai trong làng</h2>
-        <Handbook />
+        <Handbook allowPractice />
       </section>
     </main>
   );

@@ -1,0 +1,228 @@
+/* Giấy mời vào làng */
+dialog:has(.villageEntry), .vote .ballot, .verdict .outcome {
+  color: #442811;
+  background: var(--do-paper);
+  text-shadow: none;
+  border: 1px solid #bb8142;
+  box-shadow: inset 0 0 0 5px #e4b776, inset 0 0 0 6px #925429, 0 12px 30px #170b074d;
+  border-radius: 9px;
+}
+.sheet:has(.villageEntry) {
+  gap: 14px;
+  padding: 16px clamp(20px, 6vw, 32px) 24px;
+}
+.sheet:has(.villageEntry) > .row {
+  position: relative;
+  justify-content: center;
+  padding-bottom: 22%;
+  background: url(/cong-lang.svg) center bottom / 100% auto no-repeat;
+}
+.sheet:has(.villageEntry) h2 {
+  color: #862812;
+  font-size: 27px;
+}
+.sheet:has(.villageEntry) .icon {
+  position: absolute;
+  right: -7px;
+  top: -6px;
+  background: transparent;
+  color: #652913;
+}
+.villageEntry { gap: 14px; }
+.villageEntry label {
+  font: bold 18px var(--serif);
+  color: #522c12;
+}
+.villageEntry input {
+  font: 17px/1.3 system-ui, sans-serif;
+  margin-top: 5px;
+  border: 1px solid #ac763e;
+  border-radius: 5px;
+  background: #fff7dcad;
+  color: #281711;
+  box-shadow: inset 0 2px 4px #6d340e24;
+}
+.villageEntry input::placeholder { color: #84603c; letter-spacing: normal; }
+.villageEntry input[maxlength="4"] { letter-spacing: .28em; font-weight: 700; }
+.villageEntry :focus-visible, .ballot :focus-visible { outline: 3px solid #125342; }
+.villageEntry .roomWords, .villageEntry p { color: #563519; }
+.villageEntry .roomWords { margin-top: 0; border-color: #94521869; }
+.villageEntry .roomWords :is(b, .separator) { color: #932910; }
+.villageEntry .error { color: #8a200e; background: #fff0ca; border-color: #a2381c; }
+.villageEntry .btn:disabled, .ballot .btn:disabled {
+  color: #fff3cd;
+  opacity: 1;
+  background: #735438;
+  box-shadow: inset 0 0 0 3px #735438, inset 0 0 0 4px #cea773;
+}
+
+/* Sổ làng */
+.playing .register, .result :is(.scoreboard, .centerLeaves, .nightRecord) {
+  background: linear-gradient(120deg, #164235f7, #07271ff7), url(/giay-do.svg);
+  border: 4px double #c89954;
+  border-radius: 10px;
+}
+.register .roomCode { color: #ffda88; }
+.register .roomWords { border-block: 3px double #ddad6969; }
+.register .person {
+  background: #051c164d;
+  border-radius: 4px;
+  border-color: #be99595c;
+}
+.register .num {
+  font: bold 16px var(--serif);
+  color: #ffdca2;
+}
+.register h2, .result :is(.scoreboard, .centerLeaves, .nightRecord) h2 {
+  color: #ffdf9f;
+  font-size: clamp(19px, 5vw, 24px);
+}
+.register h2::after, .result :is(.scoreboard, .centerLeaves, .nightRecord) h2::after {
+  content: "";
+  display: inline-block;
+  width: 44px;
+  height: 12px;
+  margin-left: 9px;
+  background: url(/van-may.svg) center / contain no-repeat;
+  filter: brightness(2.4) saturate(.7);
+}
+
+/* Phiếu kín */
+.vote .ballot {
+  padding: clamp(16px, 4vw, 24px);
+  gap: 13px;
+}
+.ballotHeading, .winnerHeading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.villageSeal {
+  flex: none;
+  width: 40px;
+  aspect-ratio: 1;
+  background: url(/an-dinh.svg) center / contain no-repeat;
+  transform: rotate(-9deg);
+}
+.ballotHeading > div, .winnerHeading > div { min-width: 0; }
+.ballotHeading small, .winnerHeading small, .myOutcome small {
+  color: #694021;
+  font-size: 13px;
+}
+.ballotHeading h2, .outcome h2 {
+  color: #882812;
+  font-size: clamp(22px, 5.7vw, 29px);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.ballotProgress {
+  padding-block: 9px;
+  border-top: 3px double #94521880;
+  font-size: 14px;
+}
+.ballotProgress strong { color: #922d13; }
+.ballotTrack {
+  margin-top: 7px;
+  height: 6px;
+  border-radius: 4px;
+  background: #65341533;
+  overflow: hidden;
+}
+.ballotTrack i {
+  display: block;
+  height: 100%;
+  background: #a93515;
+  transition: width .3s ease;
+}
+.phase .ballot .ballotHint, .phase .outcome .winnerReason {
+  color: #402611;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.ballot .target {
+  position: relative;
+  gap: 8px;
+  padding: 7px;
+  min-height: 58px;
+  border: 1px solid #a6743d;
+  border-radius: 5px;
+  color: #ffefcc;
+  background: linear-gradient(135deg,#215140,#092e26);
+  box-shadow: inset 0 0 0 3px #14392f, inset 0 0 0 4px #cda56570;
+}
+.ballot .targetPortrait {
+  flex: 0 0 34px;
+  height: 40px;
+  border: 1px solid #dfb16c;
+  border-radius: 4px;
+}
+.ballot .targetName { min-width: 0; text-align: left; overflow-wrap: anywhere; }
+.ballot .target[aria-pressed="true"] {
+  padding-right: 16px;
+  color: #7b200e;
+  background: #fff3ce;
+  border-color: #8a220d;
+  box-shadow: inset 0 0 0 2px #a93319;
+}
+.target .villageSeal {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  width: 23px;
+  background-color: #ffedbd;
+}
+.vote .ballotAction {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  padding: 8px 0 max(4px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #f3d597 30%);
+}
+.vote .ballotAction .btn { min-height: 52px; overflow-wrap: anywhere; }
+.ballot :is(.ballotWaiting, .ballotWarning) {
+  border: 1px solid #884c27;
+  border-radius: 4px;
+  background: #ffecc4;
+  color: #613318;
+}
+.ballot .ballotWarning { color: #90260d; }
+
+/* Bảng công bố ở sân đình */
+.result .verdict { border-radius: 10px; }
+.verdict .outcome {
+  padding: 21px clamp(18px, 5vw, 28px) 18px;
+  border-radius: 0;
+}
+.winnerHeading small { text-transform: uppercase; letter-spacing: .08em; }
+.outcome .winnerReason { margin: 12px 0; text-align: center; }
+.myOutcome {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 3px double #94521880;
+  padding-top: 12px;
+  text-align: center;
+  font: bold clamp(16px, 4.2vw, 19px) var(--serif);
+}
+.myOutcome small { font: 13px/1.6 system-ui, sans-serif; }
+.myOutcome strong { color: #145040; }
+.myOutcome.lost strong { color: #922a17; }
+.finalRole b { color: #4b2510; }
+.finalRole { border-left: 1px solid #94521880; }
+.winStamp {
+  display: inline-block;
+  color: #ffcf95;
+  background: #872912;
+  border: 1px solid #ecaa67;
+  padding: 1px 5px;
+  font: bold 13px/1.25 var(--serif);
+  transform: rotate(-5deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .target .villageSeal, .winnerHeading .villageSeal {
+    animation: pressSeal .32s ease-out backwards;
+  }
+}
+@media (max-height: 540px) {
+  .sheet:has(.villageEntry) > .row { padding-bottom: 0; background: none; }
+}

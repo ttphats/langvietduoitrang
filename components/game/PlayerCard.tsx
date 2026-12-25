@@ -67,7 +67,7 @@ export function Targets({
             />
           )}
           <span className="targetName">{p.name}</span>
-          {chosen.includes(p.id) && <Check size={17} />}
+          {chosen.includes(p.id) && (illustrated ? <span className="villageSeal" aria-hidden /> : <Check size={17} />)}
         </button>
       ))}
     </div>

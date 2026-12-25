@@ -37,7 +37,7 @@ Mở [http://localhost:3000](http://localhost:3000) để chơi game.
 
 ### Chơi thử một ván
 
-Từ trang chủ, chọn **Chơi thử một ván** hoặc mở `/practice`. Chọn một trong 12 vai, nhận bài, thực hiện lượt đêm, đọc lời kể của An, Bình và Lan rồi bỏ phiếu để xem kết quả. Trong cẩm nang hoặc khi nhận bài, **Thử lượt đêm** đưa bạn vào thẳng lượt của mình. Bấm **Chơi từ đầu** để nhận bài trước.
+Từ trang chủ, chọn **Chơi thử một ván** hoặc mở `/practice`. Chọn một trong 12 vai, nhận bài, thực hiện lượt đêm, đọc lời kể của An, Bình và Lan rồi bỏ phiếu để xem kết quả. Trên trang chủ hoặc trang Cách chơi, **Thử lượt đêm** đưa bạn vào thẳng lượt của mình. Bấm **Chơi từ đầu** để nhận bài trước.
 
 Để thử lại cùng tình huống trên bản triển khai, mở `/practice?role=seer` và chọn **Bắt đầu ván thử**. Thử bầu Bình để loại Lang Nhân, An để loại Dân Làng hoặc Lan để mỗi người nhận một phiếu. Thay `seer` bằng mã vai trong [lib/roles.ts](lib/roles.ts). Lang Nhân, Tay Sai, Huynh Đệ và Mất Ngủ có hai tình huống để chọn.
 

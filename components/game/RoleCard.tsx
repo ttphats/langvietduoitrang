@@ -17,21 +17,22 @@ export function Art({ tile }: { tile: number }) {
     />
   );
 }
-export function Guide({ role }: { role: Role }) {
+export function Guide({ role, allowPractice = false }: { role: Role; allowPractice?: boolean }) {
   return (
     <div className="guide">
       <h2 className="sr">{roles[role].name}</h2>
-      <Face role={role} large />
-      <PracticeButton role={role} />
-      <Instructions role={role} />
+      <div className="cardSpace"><Face role={role} large /></div>
+      <Instructions role={role}>
+        {allowPractice && <PracticeButton role={role} />}
+      </Instructions>
     </div>
   );
 }
-export function Handbook({ deck = allRoles }: { deck?: Role[] }) {
+export function Handbook({ deck = allRoles, allowPractice = false }: { deck?: Role[]; allowPractice?: boolean }) {
   const [selected, setSelected] = useState<Role>();
   return (
     <>
-      <p className="hint">Chạm một lá để xem hướng dẫn và chơi thử đến hết ván.</p>
+      <p className="hint">Chạm một lá để xem hướng dẫn{allowPractice && " và chơi thử đến hết ván"}.</p>
       <div className="gallery">
         {allRoles
           .filter((r) => deck.includes(r))
@@ -43,7 +44,7 @@ export function Handbook({ deck = allRoles }: { deck?: Role[] }) {
       </div>
       {selected && (
         <Modal title="Cẩm nang vai" onClose={() => setSelected(undefined)}>
-          <Guide role={selected} />
+          <Guide role={selected} allowPractice={allowPractice} />
         </Modal>
       )}
     </>

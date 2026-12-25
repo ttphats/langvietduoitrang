@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Check, ScrollText, Vote as VoteIcon } from "lucide-react";
 import type { Command, View } from "@/types/game";
 import { Targets } from "./PlayerCard";
 export default function Vote({ v, run }: { v: View; run: (c: Command) => void }) {
@@ -9,10 +8,10 @@ export default function Vote({ v, run }: { v: View; run: (c: Command) => void })
   return (
     <section className="box stack ballot">
       <div className="ballotHeading">
-        <span className="ballotSeal"><ScrollText aria-hidden /></span>
+        <span className="villageSeal" aria-hidden />
         <div>
           <small>Hội đồng dân làng · Bỏ phiếu kín</small>
-          <h2>{v.vote ? "Bạn đã bỏ phiếu loại " + name : "Tìm Lang Nhân, loại khỏi làng!"}</h2>
+          <h2>{v.vote ? "Bạn đã bỏ phiếu loại " + name : "Làng mình nghi ai?"}</h2>
         </div>
       </div>
       <div className="ballotProgress">
@@ -38,9 +37,8 @@ export default function Vote({ v, run }: { v: View; run: (c: Command) => void })
       ) : (
         <>
           {v.revote && <aside className="ballotWarning">Người bạn chọn đã rời ván. Hãy bỏ phiếu lại.</aside>}
-          <p className="ballotHint">Chạm tên người bạn nghi ngờ. Phiếu đã gửi sẽ không thể sửa.</p>
+          <p className="ballotHint">Chọn người bạn nghi là Lang Nhân. Phiếu đã gửi không thể sửa.</p>
           <div className="ballotChoices">
-            <h3><ScrollText size={18} aria-hidden /> Chọn một người trong làng</h3>
             <Targets
               items={v.players.filter((p) => p.id !== v.me)}
               chosen={[target]}
@@ -50,15 +48,7 @@ export default function Vote({ v, run }: { v: View; run: (c: Command) => void })
           </div>
           <div className="sticky ballotAction">
             <button className="btn gold" disabled={!name} onClick={() => run({ op: "vote", target })}>
-              {name ? (
-                <>
-                  <Check aria-hidden /> Loại {name} khỏi làng
-                </>
-              ) : (
-                <>
-                  <VoteIcon aria-hidden /> Chọn người để loại
-                </>
-              )}
+              {name ? "Loại " + name + " khỏi làng" : "Chọn người để loại"}
             </button>
           </div>
         </>

@@ -3,6 +3,8 @@ import "./globals.css";
 import "./folklore.css";
 import "./game/cards.css";
 import "./game/scenes.css";
+import "./game/edict.css";
+import "./game/village.css";
 export const metadata: Metadata = {
   title: "Ma Sói 1 Đêm · Làng Việt Dưới Trăng",
   description:

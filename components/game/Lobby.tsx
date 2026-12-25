@@ -56,7 +56,7 @@ export default function Lobby({
   }
   return (
     <>
-      <section className="box stack">
+      <section className="box stack register">
         <div className="row">
           <div>
             <small>Mã phòng</small>
