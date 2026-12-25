@@ -1,4 +1,4 @@
-# 🌙 Ma Sói 1 Đêm - Phiên bản thuần Việt
+# 🌙 Ma Sói 1 Đêm · Làng Việt Dưới Trăng
 
 Game Ma Sói 1 Đêm (One Night Ultimate Werewolf) được phát triển bằng Next.js và Tailwind CSS, tối ưu cho mobile.
 
@@ -34,7 +34,15 @@ Mở [http://localhost:3000](http://localhost:3000) để chơi game.
 3. Thảo luận trực tiếp hoặc qua ứng dụng gọi riêng. Chủ phòng bấm **Bắt đầu bỏ phiếu** khi cả làng đã sẵn sàng.
 4. Mỗi người chọn một người khác. Khi đủ phiếu, cả làng cùng xem kết quả theo lá cuối đêm. Luật chi tiết ở trang `/rules`.
 
-**Thử lượt đêm** ngay dưới lá bài trong cẩm nang hoặc khi nhận bài. Bạn có thể tập lật, tráo, sao chép và nhận diện đồng đội trên bàn mẫu. Chọn **Làm lại** để thử cách khác hoặc **Về hướng dẫn** để quay lại. Thao tác thử chỉ diễn ra trên thiết bị của bạn.
+### Chơi thử một ván
+
+Từ trang chủ, chọn **Chơi thử một ván** hoặc mở `/practice`. Chọn một trong 12 vai, nhận bài, thực hiện lượt đêm, đọc lời kể của An, Bình và Lan rồi bỏ phiếu để xem kết quả. Trong cẩm nang hoặc khi nhận bài, **Thử lượt đêm** đưa bạn vào thẳng lượt của mình. Bấm **Chơi từ đầu** để nhận bài trước.
+
+Để thử lại cùng tình huống trên bản triển khai, mở `/practice?role=seer` và chọn **Bắt đầu ván thử**. Thử bầu Bình để loại Lang Nhân, An để loại Dân Làng hoặc Lan để mỗi người nhận một phiếu. Thay `seer` bằng mã vai trong [lib/roles.ts](lib/roles.ts). Lang Nhân, Tay Sai, Huynh Đệ và Mất Ngủ có hai tình huống để chọn.
+
+Ván mẫu chạy trong bộ nhớ trình duyệt và dùng chung luật với phòng thật. Ba người chơi mẫu hành động theo kịch bản cố định. Tải lại trang để đặt lại bàn. Chế độ này không tạo phòng, không ghi Firebase và không kiểm tra đồng bộ giữa các thiết bị.
+
+### Trở lại phòng thật
 
 Nếu đóng trình duyệt, hãy mở lại trên cùng thiết bị và trình duyệt, rồi chọn **Tiếp tục**. Xóa dữ liệu trình duyệt hoặc kết thúc phiên ẩn danh có thể làm mất quyền vào ghế cũ.
 

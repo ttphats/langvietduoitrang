@@ -1,6 +1,6 @@
 import type { Command, Role } from "../types/game";
-import { act, beginTurn, type NightState } from "./night";
-import { order } from "./roles";
+import { applyCommand, type State } from "./gameEngine";
+import { order, roles } from "./roles";
 
 export const practiceScenarios: Partial<Record<Role, [string, string]>> = {
   wolf: ["Đơn độc", "Có đồng bầy"],
@@ -9,55 +9,89 @@ export const practiceScenarios: Partial<Record<Role, [string, string]>> = {
   awake: ["Bị đổi bài", "Giữ nguyên bài"],
 };
 
-export function startPractice(role: Role, alternate = false): NightState {
-  const original: Record<string, Role> = {
-    me: role,
-    an: role === "seer" ? "villager" : "seer",
-    binh: "wolf",
-    lan: role === "robber" ? "villager" : "robber",
-  };
-  const middle: Role[] = ["villager", "wolf", role === "hunter" ? "villager" : "hunter"];
-  if ((role === "wolf" && !alternate) || (role === "minion" && alternate)) original.binh = "villager";
-  if (role === "mason") {
-    if (alternate) middle[0] = "mason";
-    else original.an = "mason";
+const guests = [
+  { id: "an", name: "An" },
+  { id: "binh", name: "Bình" },
+  { id: "lan", name: "Lan" },
+];
+
+// The sample deck is dealt in a repeatable order. No room, token or network is involved.
+function play(state: State | null, id: string, command: Command) {
+  return applyCommand(state, id, {
+    round: state?.round,
+    revision: state?.revision,
+    phase: state?.phase,
+    turn: state?.turn,
+    ...command,
+  }, () => {});
+}
+
+export function startPractice(role: Role, alternate = false, from: "deal" | "night" = "night") {
+  const an = role === "mason" && !alternate ? "mason" : role === "seer" ? "villager" : "seer";
+  const alone = (role === "wolf" && !alternate) || (role === "minion" && alternate);
+  const lan = role === "robber" || (role === "awake" && alternate) ? "villager" : "robber";
+  const deck: Role[] = [
+    role, an, alone ? "villager" : "wolf", lan,
+    role === "mason" && alternate ? "mason" : "villager", "wolf", role === "hunter" ? "villager" : "hunter",
+  ];
+  let state = play(null, "me", { op: "create", name: "Bạn" });
+  for (const { id, name } of guests) state = play(state, id, { op: "join", name });
+  state = play(state, "me", { op: "deck", deck });
+  state = play(state, "me", { op: "start" });
+  for (const { id } of guests) state = play(state, id, { op: "ready" });
+  return from === "deal" ? state : practiceStep(state, { op: "ready" });
+}
+
+// Stop at each turn belonging to the learner, including a copied role's later wake-up.
+function playGuestTurns(state: State) {
+  while (state.phase === "night" && !state.pending.includes("me")) {
+    const id = state.pending[0];
+    const action = state.actions[id];
+    if (action) {
+      const choices = action === "seer" ? ["binh"]
+        : action === "wolf" ? [":1"]
+        : action === "robber" && state.original.me === "awake" ? ["me"]
+        : [];
+      state = play(state, id, { op: "act", action, choices });
+    }
+    state = play(state, id, { op: "finishTurn" });
   }
-  const state: NightState = {
-    players: [
-      { id: "me", name: "Bạn" },
-      { id: "an", name: "An" },
-      { id: "binh", name: "Bình" },
-      { id: "lan", name: "Lan" },
-    ],
-    original,
-    cards: { ...original, ":1": middle[0], ":2": middle[1], ":3": middle[2] },
-    phase: "night",
-    pending: [],
-    effects: {},
-    notes: {},
-    actions: {},
-    log: [],
-  };
-  if (role === "awake" && !alternate) {
-    // Lan has already taken the player's card before the last turn.
-    [state.cards.me, state.cards.lan] = [state.cards.lan, state.cards.me];
-  }
-  if (order.includes(role)) beginTurn(state, role);
   return state;
 }
 
-export function practiceStep(previous: NightState, command: Command): NightState {
-  if (previous.phase !== "night") return previous;
-  const state = structuredClone(previous);
-  if (command.op === "act" && command.action && command.action === state.actions.me) {
-    act(state, "me", command.action, command.choices ?? []);
-  } else if (command.op === "finishTurn" && !state.actions.me) {
-    const { copied } = state;
-    if (state.turn === "copy" && copied && ["wolf", "mason", "awake"].includes(copied)) {
-      beginTurn(state, copied);
-    } else {
-      state.phase = "day";
-    }
-  }
-  return state;
+export function practiceStep(state: State, command: Command): State {
+  const sleeping = !order.includes(state.original.me);
+  if (sleeping && state.phase === "night" && command.op === "finishTurn") return playGuestTurns(state);
+  const next = play(state, "me", command);
+  if (next.phase !== "night" || sleeping) return next;
+  return playGuestTurns(next);
+}
+
+export function guestVote(state: State): State {
+  if (state.phase !== "vote" || !state.votes.me) return state;
+  const guest = guests.find(({ id }) => !state.votes[id]);
+  if (!guest) return state;
+  // Split the votes so the learner can change the outcome. Demonstrate passive win conditions too.
+  const targeted = state.original.me === "hunter" || state.original.me === "tanner";
+  const targets: Record<string, string> = targeted
+    ? { an: "me", binh: "me", lan: "binh" }
+    : state.cards.lan === "wolf"
+      ? { an: "binh", binh: "lan", lan: "me" }
+      : { an: "binh", binh: "me", lan: "an" };
+  return play(state, guest.id, { op: "vote", target: targets[guest.id] });
+}
+
+export function practiceClues(state: State) {
+  // A copied Robber acts before An gets to look. Later swaps don't change what An saw.
+  const seen = state.copied === "robber" ? state.cards.binh : state.original.binh;
+  return [
+    state.original.an === "seer" ? "Tôi soi thấy Bình giữ lá " + roles[seen].name + "."
+      : state.original.an === "mason" ? "Đêm qua tôi thấy bạn thức cùng tôi."
+      : "Tôi ngủ cả đêm. Bạn đã soi được gì?",
+    "Tôi là Dân Làng. Có ai đổi bài của tôi không?",
+    state.original.me === "awake" && state.original.lan === "robber"
+      ? "Tôi đã đổi bài với bạn. Cuối đêm bạn thấy lá gì?"
+      : state.original.lan === "robber" ? "Tôi là Đạo Chích, nhưng đêm qua tôi không đổi bài."
+      : "Tôi không thức dậy. Ai đã đụng vào bài của tôi?",
+  ].map((line, i) => ({ ...guests[i], line }));
 }

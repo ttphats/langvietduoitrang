@@ -16,7 +16,7 @@ export function Players({
           <span className="num">{i + 1}</span>
           <span>
             {p.name}
-            {p.id === v.me ? " (bạn)" : ""}
+            {p.id === v.me && p.name !== "Bạn" ? " (bạn)" : ""}
             {offline.includes(p.id) && <small>Mất kết nối</small>}
           </span>
           {p.id === v.host ? (

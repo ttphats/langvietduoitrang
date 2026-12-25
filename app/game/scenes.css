@@ -1,0 +1,461 @@
+/* Scenery stays behind the controls as a round passes from night to morning. */
+.playing:is(.day, .result)::before {
+  display: none;
+}
+.playing.day {
+  max-width: clamp(460px, calc(100svh - 276px), 616px);
+}
+.moonPond, .sunrise {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.moonPond {
+  background: linear-gradient(transparent 52%, #04231d35 72%, #051b1caa);
+}
+.playing.night .sleeping {
+  margin: clamp(90px, 27svh, 370px) auto 0;
+  padding: 18px 26px;
+  background: radial-gradient(ellipse, #051c1cee 10%, #04191ba1 46%, transparent 72%);
+  text-shadow: 0 2px 5px #04110e;
+}
+.playing.night .sleeping h2 {
+  font-size: clamp(28px, 6vw, 38px);
+  color: #ffedc5;
+}
+.water, .shootingStar, .firefly, .water i {
+  position: absolute;
+}
+.water {
+  inset: 70% 0 12%;
+}
+.water i {
+  height: 2px;
+  width: clamp(40px, 8vw, 100px);
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, #ffe6a8, transparent);
+  box-shadow: 9px 5px 2px #ffae5266, -8px 10px 1px #fffbe84a;
+  opacity: 0.45;
+}
+.firefly {
+  width: 4px;
+  height: 4px;
+  background: #fffcd5;
+  border-radius: 50%;
+  box-shadow: 0 0 4px 1px #ffe088, 0 0 12px 3px #ffc84bba;
+  opacity: 0.6;
+}
+.firefly:nth-child(3n) {
+  width: 2px;
+  height: 2px;
+}
+.shootingStar {
+  top: 10%;
+  left: 38%;
+  width: 100px;
+  height: 2px;
+  background: linear-gradient(90deg, #fff7d9, #ffe18978 20%, transparent);
+  opacity: 0;
+}
+.sunrise {
+  opacity: 0;
+  background: radial-gradient(ellipse at 47% 21%, #fff8cd, #ffbc5499 35%, transparent 70%);
+}
+.swallows {
+  position: absolute;
+  z-index: 1;
+  width: 100px;
+  height: 52px;
+  top: 14%;
+  left: 0;
+  color: #382823;
+  pointer-events: none;
+  transform: translateX(-110%);
+}
+.swallows svg {
+  position: absolute;
+  width: 34%;
+  overflow: visible;
+}
+.swallows svg:nth-child(2) {
+  width: 26%;
+  left: 36%;
+  top: 55%;
+}
+.swallows svg:nth-child(3) {
+  left: 65%;
+  top: 18%;
+}
+.wing {
+  transform-origin: 24px 18px;
+}
+@media (max-width: 620px) {
+  .playing.night .sky::before { background-position: 59% top; }
+  .water { inset: 55svh 0 auto; height: 11svh; }
+  .sky .swallows { top: 12svh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .firefly {
+    animation: lanternFlight ease-in-out infinite;
+  }
+  .water i {
+    animation: glimmer 3s ease-in-out infinite;
+  }
+  .shootingStar {
+    animation: shootingStar 11s 0.5s infinite;
+  }
+  .day .sunrise {
+    animation: firstLight 1.9s ease-out;
+  }
+  .playing.day > .phase {
+    animation: rise 0.68s 0.4s var(--lift-ease) backwards;
+  }
+  .swallows { animation: crossSky 16s linear infinite; }
+  .spared .swallows { animation-duration: 26s; }
+  .wing { animation: wingBeat 0.66s ease-in-out alternate infinite; }
+  .swallows svg:nth-child(2) .wing { animation-delay: -0.5s; }
+  .swallows svg:nth-child(3) .wing { animation-delay: -0.9s; }
+}
+@keyframes wingBeat {
+  0%, 25% { transform: scaleY(0.95); }
+  100% { transform: scaleY(-0.78); }
+}
+@keyframes crossSky {
+  0% { transform: translate3d(-110%, 6px, 0); }
+  20% { transform: translate3d(42vw, -12px, 0); }
+  50%, 100% { transform: translate3d(105vw, 8px, 0); }
+}
+@keyframes firstLight {
+  0%, 100% { opacity: 0; }
+  30% { opacity: 0.86; }
+}
+@keyframes shootingStar {
+  0% { opacity: 0; transform: translate3d(22vw, 0, 0) rotate(-24deg); }
+  2% { opacity: 0.95; }
+  7%, 100% { opacity: 0; transform: translate3d(-15vw, 16vw, 0) rotate(-24deg); }
+}
+@keyframes glimmer {
+  0%, 100% { transform: scaleX(0.35); opacity: 0; }
+  55% { transform: translateX(14px) scaleX(1.4); opacity: 0.68; }
+}
+@keyframes lanternFlight {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0; }
+  18% { opacity: 0.9; }
+  34% { transform: translate3d(-20px, -25px, 0); opacity: 0.45; }
+  62% { transform: translate3d(18px, -49px, 0); opacity: 1; }
+  82% { transform: translate3d(29px, -11px, 0); opacity: 0.36; }
+}
+
+/* The mat, seated villagers and tea tray share one square coordinate system. */
+.council, .verdict {
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid #edbe72;
+  box-shadow: 0 9px 26px #02131070;
+  background: #0c3028;
+}
+.courtyard {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1;
+  isolation: isolate;
+  overflow: hidden;
+  background: url(/chieu-san-dinh.webp) center / cover;
+}
+.circleSeats {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.circleSeats li {
+  position: absolute;
+  aspect-ratio: 1;
+}
+.circleSeats li::before {
+  content: "";
+  position: absolute;
+  inset: 65% -10% -12%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #441907ca 12%, #54260863 55%, transparent 71%);
+}
+.villager {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: url(/dan-hop-lang.webp) no-repeat 0 0 / 400% 300%;
+}
+.away .villager {
+  opacity: 0.6;
+  filter: grayscale(1);
+}
+.seatName {
+  position: absolute;
+  z-index: 44;
+  width: max-content;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  border: 1px solid #f8ce83;
+  color: #fff3da;
+  background: #29180fee;
+  box-shadow: 0 2px 4px #411b08a6;
+  font: 600 clamp(12px, 3.6cqw, 17px)/1.24 "Segoe UI", sans-serif;
+}
+.seatName svg {
+  width: 1em;
+  height: 1em;
+  color: #ffca62;
+}
+.seatName span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.circleSeats [aria-current] .seatName {
+  background: #ffdf94;
+  border-color: #603812;
+  color: #351803;
+}
+.circleSeats [aria-current] svg {
+  color: #793811;
+}
+.circleSeats:has(li:nth-child(9)) .seatName {
+  font-size: clamp(11px, 3cqw, 15px);
+  padding: 2px 4px;
+}
+.circleSeats:has(li:nth-child(12)) .seatName {
+  padding-inline: 3px;
+}
+.circleSeats:has(li:nth-child(9)) svg {
+  position: absolute;
+  bottom: 86%;
+  left: 0;
+  background: #301d10;
+  border-radius: 50%;
+  color: #ffdb78;
+  padding: 2px;
+  width: 16px;
+  height: 16px;
+}
+.circleSeats:has(li:nth-child(9)) svg + svg { left: 16px; }
+.conversation {
+  display: none;
+  position: absolute;
+  z-index: 43;
+  top: -19%;
+  left: 62%;
+  padding: 4px 6px;
+  border: 1px solid #4d2d16;
+  border-radius: 12px 12px 12px 2px;
+  background: #ffedc4;
+  box-shadow: 0 2px 3px #48150055;
+  transform-origin: bottom left;
+  pointer-events: none;
+}
+.conversation::after {
+  display: block;
+  content: "";
+  width: 3px;
+  height: 3px;
+  margin: 1px 5px;
+  border-radius: 50%;
+  color: #492007;
+  background: currentColor;
+  box-shadow: 5px 0, -5px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .conversation {
+    display: block;
+    animation: villageTalk 12s ease-in-out infinite backwards;
+  }
+}
+@keyframes villageTalk {
+  0%, 21%, 100% { transform: translateY(3px) scale(0.7); opacity: 0; }
+  4%, 15% { transform: translateY(-2px) scale(1); opacity: 1; }
+  10% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.councilText {
+  text-align: center;
+  padding: 14px 18px 18px;
+  background: linear-gradient(#19463a, #08261f);
+  border-top: 1px solid #c08e44;
+}
+.councilText h2 {
+  margin-bottom: 5px;
+  color: var(--gold);
+}
+.councilText p {
+  text-wrap: pretty;
+  line-height: 1.4;
+}
+.councilRoster {
+  background: #08291fed;
+  color: var(--paper);
+}
+.councilRoster summary { min-height: 30px; gap: 8px; }
+.day .phase > aside { background: #071e19ef; color: #ddecdf; }
+.teaSteam, .fallingLeaves {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.teaSteam i, .fallingLeaves i {
+  position: absolute;
+  opacity: 0;
+}
+.teaSteam i {
+  left: 49%;
+  bottom: 46%;
+  width: 2.5%;
+  height: 9%;
+  border-left: 2px solid #fffbdc;
+  border-radius: 55%;
+}
+.teaSteam i:nth-child(2) { left: 51%; }
+.teaSteam i:nth-child(3) { left: 47%; }
+.fallingLeaves { z-index: 45; }
+.fallingLeaves i {
+  left: 5%;
+  top: 14%;
+  width: 4%;
+  height: 1.9%;
+  border-radius: 90% 5%;
+  background: linear-gradient(165deg, #ffe16d 46%, #bb7023 53%);
+  box-shadow: 0 1px 1px #6c410a91;
+}
+.fallingLeaves i:nth-child(2) { left: 79%; top: 0; }
+.fallingLeaves i:nth-child(3) { left: 19%; top: 7%; }
+@media (prefers-reduced-motion: no-preference) {
+  .teaSteam i { animation: steam 3s linear infinite; }
+  .teaSteam i:nth-child(2) { animation-delay: -1s; }
+  .teaSteam i:nth-child(3) { animation-delay: -2s; }
+  .fallingLeaves i { animation: banyanLeaf 11s linear infinite; }
+  .fallingLeaves i:nth-child(2) { animation-delay: -4s; }
+  .fallingLeaves i:nth-child(3) { animation-delay: -7s; }
+}
+@keyframes steam {
+  0% { transform: translateY(30%) rotate(12deg); opacity: 0; }
+  35% { opacity: 0.86; }
+  65% { transform: translate(60%, -55%) rotate(-20deg); opacity: 0.55; }
+  100% { transform: translate(-20%, -120%) rotate(7deg); opacity: 0; }
+}
+@keyframes banyanLeaf {
+  0% { transform: rotate(0); opacity: 0; }
+  10% { opacity: 1; }
+  20% { transform: translate3d(13cqw, 12cqw, 0) rotate(130deg); }
+  36% { transform: translate3d(5cqw, 21cqw, 0) rotate(230deg); }
+  53% { transform: translate3d(11cqw, 31cqw, 0) rotate(350deg); opacity: 0.8; }
+  65%, 100% { transform: translate3d(9cqw, 36cqw, 0) rotate(365deg); opacity: 0; }
+}
+
+/* A straw effigy for each eliminated seat, including the hunter's target. */
+.riceField {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: url(/dong-lua.webp) center/cover;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  padding: 4% 2% 3%;
+  min-height: 170px;
+}
+.riceField + .riceField {
+  border-top: 2px solid #d09847;
+}
+.riceField::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(transparent 61%, #43230945 80%, #220e04be);
+}
+.riceField.spared {
+  aspect-ratio: 2;
+  padding-bottom: 6%;
+  text-shadow: 0 1px 3px #1c0903, 0 1px 8px #351701;
+}
+.effigy {
+  width: 48%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.effigy strong {
+  position: relative;
+  background: linear-gradient(#75351f, #3f1b0d);
+  border: 1px solid #f7ce81;
+  box-shadow: inset 0 0 0 2px #331903, 0 3px 6px #220d03a6;
+  text-align: center;
+  padding: 4px 10px;
+  min-width: 56%;
+  max-width: 96%;
+  border-radius: 5px;
+  font: bold clamp(15px, 4.5vw, 20px)/1.25 var(--serif);
+}
+.strawMan {
+  display: block;
+  width: 100%;
+  max-width: 230px;
+  margin-bottom: -4px;
+  overflow: visible;
+}
+.strawBody { transform-origin: 100px 126px; }
+.strawHead { transform-origin: 101px 68px; }
+.strawHat { transform-origin: 99px 44px; }
+.arrowShaft { transform-origin: 102px 103px; }
+.chaff { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .arrowFlight {
+    animation: arrowFlight 0.32s calc(var(--impact) - 0.32s) linear backwards;
+  }
+  .effigy:only-child .arrowFlight { animation-duration: 0.48s; animation-delay: calc(var(--impact) - 0.48s); }
+  .arrowShaft { animation: vibrate 0.46s var(--impact) ease-out; }
+  .strawBody { animation: recoil 0.86s var(--impact) ease-in-out; }
+  .strawHead { animation: headSwing 0.76s var(--impact) ease-in-out; }
+  .strawHat { animation: hatLift 0.68s var(--impact) ease-out; }
+  .chaff { animation: scatter 0.68s var(--impact) ease-out; }
+  .chaff path { animation: flyOut 0.68s var(--impact) ease-out; }
+  .chaff g:nth-child(odd) path { animation-duration: 0.9s; }
+}
+@keyframes arrowFlight {
+  from { transform: translate(-550px, 119px); }
+  to { transform: translate(0, 0); }
+}
+@keyframes vibrate {
+  0%, 100% { transform: rotate(0); }
+  14% { transform: rotate(8deg); }
+  31% { transform: rotate(-5deg); }
+  48% { transform: rotate(3deg); }
+  68% { transform: rotate(-1deg); }
+}
+@keyframes recoil {
+  0%, 100% { transform: rotate(0); }
+  16% { transform: rotate(12deg); }
+  45% { transform: rotate(-6deg); }
+  70% { transform: rotate(2deg); }
+}
+@keyframes headSwing {
+  0%, 100% { transform: rotate(0); }
+  18% { transform: rotate(-13deg); }
+  45% { transform: rotate(9deg); }
+  72% { transform: rotate(-3deg); }
+}
+@keyframes hatLift {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  36% { transform: translateY(-13px) rotate(-12deg); }
+  78% { transform: translateY(0) rotate(5deg); }
+}
+@keyframes scatter {
+  0%, 100% { opacity: 0; }
+  10%, 56% { opacity: 1; }
+  to { transform: translate(15px, 32px); }
+}
+@keyframes flyOut {
+  to { transform: translateY(-92px); }
+}

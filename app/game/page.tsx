@@ -8,8 +8,10 @@ import { last, remember, RoomError, send, subscribe } from "@/lib/firebaseServic
 import { phases } from "@/lib/roles";
 import HostControls from "@/components/game/HostControls";
 import Lobby from "@/components/game/Lobby";
+import { PracticeButton } from "@/components/game/NightPractice";
 import { Deal } from "@/components/game/Deal";
 import Night from "@/components/game/NightPhase";
+import { VillageSky } from "@/components/game/VillageSky";
 import Day from "@/components/game/DiscussionPhase";
 import Vote from "@/components/game/VotingPhase";
 import Reveal from "@/components/game/RevealPhase";
@@ -196,7 +198,8 @@ function Room({ code }: { code: string }) {
   const props = { v, run, offline };
   return (
     <main className={"wrap stack playing " + v.phase}>
-      <div aria-hidden className="sky" />
+      <div className="villageGate" aria-hidden />
+      <VillageSky phase={v.phase} />
       <header className="row">
         <div>
           <small>
@@ -250,7 +253,9 @@ function Room({ code }: { code: string }) {
         ) : (
           <>
             {v.phase === "lobby" && <Lobby {...props} />}
-            {v.phase === "deal" && <Deal {...props} />}
+            {v.phase === "deal" && (
+              <Deal {...props}>{v.mine && <PracticeButton role={v.mine} />}</Deal>
+            )}
             {v.phase === "night" && <Night {...props} />}
             {v.phase === "day" && <Day {...props} />}
             {v.phase === "vote" && <Vote {...props} />}

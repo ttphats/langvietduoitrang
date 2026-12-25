@@ -2,8 +2,7 @@ import { roomWords, roomAlphabet } from "../lib/roomCode";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { change, view, outcome, type State } from "../lib/gameLogic";
-import { nightView } from "../lib/night";
-import { practiceStep, startPractice } from "../lib/nightPractice";
+import { guestVote, practiceClues, practiceStep, startPractice } from "../lib/nightPractice";
 import { preset, deckIssue, allRoles, order } from "../lib/roles";
 import type { Command, Role } from "../types/game";
 
@@ -287,13 +286,13 @@ test("Lượt thử của cả 12 vai dùng đúng thao tác và không thay đ�
   for (const role of allRoles) {
     const initial = startPractice(role);
     let s = initial;
-    assert.equal(s.turn, order.includes(role) ? role : undefined);
-    if (!s.turn) assert.equal(s.actions.me, undefined);
+    assert.equal(view(s, "me", "DEMO").turn, order.includes(role) ? role : undefined);
+    if (!order.includes(role)) assert.equal(s.actions.me, undefined);
     for (let i = 0; i < 2 && s.actions.me; i++) {
       const action = s.actions.me;
       s = practiceStep(s, { op: "act", action, choices: i && action === "seer" ? [":2"] : choices[action] });
     }
-    const v = nightView(s, "me");
+    const v = view(s, "me", "DEMO");
     assert.equal(v.action, undefined);
     if (role === "seer") assert.equal(v.effects?.length, 2);
     if (role === "drunk" || role === "trouble") assert.deepEqual(v.effects?.[0].shown, {});
@@ -317,4 +316,75 @@ test("Bàn thử hỗ trợ các tình huống nhận mặt và lượt sau củ
   assert.equal(pack.turn, "wolf");
   assert.equal(pack.effects.me[0].targets[0].id, "binh");
   assert.equal(practiceStep(pack, { op: "finishTurn" }).phase, "day");
+});
+
+function practiceVote(role: Role, alternate = false) {
+  const deal = startPractice(role, alternate, "deal");
+  assert.equal(view(deal, "me", "DEMO").mine, role);
+  assert.equal(deal.ready.length, 3);
+  let s = practiceStep(deal, { op: "ready" });
+  assert.equal(s.phase, "night");
+  const choices: Partial<Record<Role, string[]>> = {
+    seer: ["binh"], wolf: [":1"], robber: ["binh"], trouble: ["an", "binh"], drunk: [":2"], copy: ["binh"],
+  };
+  while (s.phase === "night") {
+    const action = view(s, "me", "DEMO").action;
+    s = practiceStep(s, action ? { op: "act", action, choices: choices[action] } : { op: "finishTurn" });
+  }
+  assert.equal(s.phase, "day");
+  assert.equal(practiceClues(s).length, 3);
+  return practiceStep(s, { op: "skipDay" });
+}
+
+function settle(s: State, target: string) {
+  assert.equal(s.phase, "vote");
+  assert.equal(guestVote(s), s);
+  s = practiceStep(s, { op: "vote", target });
+  assert.throws(() => practiceStep(s, { op: "vote", target }));
+  for (let i = 1; i <= 3; i++) {
+    assert.equal(view(s, "me", "DEMO").voted, i);
+    assert.equal(s.result, undefined);
+    s = guestVote(s);
+  }
+  assert.equal(s.phase, "result");
+  assert.equal(s.result?.votes.me, target);
+  assert.equal(s.result?.center.length, 3);
+  return s.result!;
+}
+
+test("Chơi từ nhận bài đến kết quả với đủ vai và các tình huống mẫu", () => {
+  for (const role of allRoles) {
+    for (const alternate of [false, true]) {
+      const s = practiceVote(role, alternate);
+      assert.throws(() => practiceStep(s, { op: "vote", target: "me" }));
+      const result = settle(s, "binh");
+      assert.equal(result.original.me, role);
+      assert.equal(result.players.length, 4);
+      assert.ok(result.killed.includes("binh"));
+      if (role === "robber" || role === "drunk") assert.equal(result.final.me, "wolf");
+      if (role === "trouble") assert.equal(result.final.an, "wolf");
+      if (role === "awake") assert.equal(result.final.me, alternate ? "awake" : "robber");
+    }
+  }
+});
+
+test("Phiếu của người chơi thay đổi kết quả, kể cả khi hòa hoặc Thợ Săn bị loại", () => {
+  const s = practiceVote("seer");
+  assert.ok(settle(s, "binh").winners.includes("me"));
+  assert.ok(!settle(s, "an").winners.includes("me"));
+  assert.deepEqual(settle(s, "lan").killed, []);
+  assert.deepEqual(settle(practiceVote("hunter"), "lan").killed, ["me", "lan"]);
+  assert.deepEqual(settle(practiceVote("tanner"), "binh").killed, ["me", "binh"]);
+  assert.deepEqual(settle(practiceVote("tanner"), "an").winners, ["me"]);
+});
+
+test("Tráo Chủ có thể suy luận từ lời kể trước khi tráo và loại đúng Lang Nhân", () => {
+  const night = practiceStep(startPractice("trouble"), {
+    op: "act", action: "trouble", choices: ["binh", "lan"],
+  });
+  const day = practiceStep(night, { op: "finishTurn" });
+  assert.match(practiceClues(day)[0].line, /Bình.*Lang Nhân/);
+  const result = settle(practiceStep(day, { op: "skipDay" }), "lan");
+  assert.deepEqual(result.killed, ["lan"]);
+  assert.ok(result.winners.includes("me"));
 });

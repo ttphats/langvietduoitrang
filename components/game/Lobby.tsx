@@ -31,7 +31,7 @@ export default function Lobby({
       if (link && navigator.share) {
         const hint = roomWords(v.code).join(" · ");
         await navigator.share({
-          title: "Ma Sói Một Đêm",
+          title: "Ma Sói 1 Đêm · Làng Việt Dưới Trăng",
           text: "Mã phòng " + v.code + (hint ? " — " + hint : ""),
           url: invite,
         });

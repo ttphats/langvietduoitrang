@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-256 -256 512 512">
+  <defs>
+    <path id="tooth" d="M-9-231 0-244 9-231 0-236Z"/>
+    <g id="arc">
+      <use href="#tooth" transform="rotate(-10)"/>
+      <use href="#tooth" transform="rotate(-5)"/>
+      <use href="#tooth"/>
+      <use href="#tooth" transform="rotate(5)"/>
+      <use href="#tooth" transform="rotate(10)"/>
+      <use href="#tooth" transform="rotate(15)"/>
+      <path d="M-44-204 -15-210 3-221 -2-211 29-214 42-210 26-210 29-207 7-206 -8-196 -4-205 -37-200 -23-205Z"/>
+      <path d="M46-203 50-210 53-201 47-195Z"/>
+    </g>
+    <g id="quarter">
+      <use href="#arc"/>
+      <use href="#arc" transform="rotate(30)"/>
+      <use href="#arc" transform="rotate(60)"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#ffda87">
+    <circle r="253"/>
+    <circle r="248" stroke-width="2"/>
+    <circle r="227" stroke-width="2"/>
+    <circle r="223"/>
+    <circle r="192" stroke-width="2"/>
+    <circle r="186" stroke-width="4" stroke-dasharray="1 7" stroke-linecap="round" pathLength="1168"/>
+    <circle r="180"/>
+  </g>
+  <g fill="#ffda87">
+    <use href="#quarter"/>
+    <use href="#quarter" transform="rotate(90)"/>
+    <use href="#quarter" transform="rotate(180)"/>
+    <use href="#quarter" transform="rotate(270)"/>
+  </g>
+</svg>

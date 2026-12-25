@@ -689,7 +689,7 @@ dialog:has(.practice) {
 .practice {
   gap: 12px;
 }
-.practice > small {
+.practice > .row small {
   margin: -4px 0 2px;
   line-height: 1.4;
   color: #c7e2d9;
@@ -721,7 +721,7 @@ dialog:has(.practice) {
   margin: 0;
   padding: 52px 0 20px;
 }
-.practice .scenarios {
+.scenarios {
   display: flex;
   padding: 3px;
   border-radius: 17px;
@@ -751,7 +751,7 @@ dialog:has(.practice) {
   .practice .box {
     padding: 12px 10px;
   }
-  .practice > small {
+  .practice > .row small {
     font-size: 13px;
   }
 }
@@ -772,4 +772,87 @@ dialog:has(.practice) {
 }
 body:has(dialog[open]) :is(.spark, .moonlight) {
   animation-play-state: paused;
+}
+
+.actions .tryGame {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  font-size: 16px;
+  background: #06251e99;
+  color: var(--gold);
+  border-color: #ddbc7866;
+}
+.playing.trial:is(.lobby, .vote)::before {
+  height: clamp(4px, 3svh, 28px);
+}
+.trial .pickRole {
+  border-radius: 22px;
+  background: #07231fee;
+  border: 1px solid #d9b46c82;
+  padding: clamp(12px, 3vw, 20px);
+  gap: 12px;
+}
+.trial .gallery {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 12px;
+}
+@media (min-width: 600px) {
+  .trial .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.trial .gallery button {
+  position: relative;
+  scroll-margin-bottom: 192px;
+}
+.trial .gallery [aria-pressed="true"] .face {
+  outline: 2px solid #ffda80;
+  outline-offset: 3px;
+}
+.trial .gallery svg {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: #ffda80;
+  color: #432406;
+  padding: 3px;
+  border-radius: 50%;
+}
+.trial .startPractice {
+  gap: 8px;
+  padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+  border: 1px solid #d9b46c82;
+  background: #092c25fa;
+  border-radius: 18px;
+  z-index: 5;
+}
+.startPractice strong, .testimony strong {
+  color: var(--gold);
+}
+.testimony {
+  gap: 10px;
+}
+.practice .phase {
+  gap: 12px;
+}
+.practice .row .text {
+  font-size: 14px;
+}
+.practice .roleRow {
+  background: #092620;
+}
+@media (max-width: 360px) {
+  .practice .row, .trial header.row {
+    gap: 4px;
+  }
+  .practice .row .text {
+    font-size: 13px;
+  }
+}
+
+.practice .readyAction,
+.practice.result .sticky,
+.trial.result .sticky {
+  position: static;
+}
+@media (max-height: 740px) {
+  .trial .readyAction { position: static; }
 }

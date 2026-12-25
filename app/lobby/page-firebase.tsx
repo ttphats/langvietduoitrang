@@ -2,7 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Clock3, DoorOpen, Plus, UsersRound, Layers } from "lucide-react";
+import { ArrowRight, BookOpen, Clock3, DoorOpen, Plus, UsersRound, Layers, Play, MoonStar } from "lucide-react";
 import { Face } from "@/components/game/Face";
 import { Guide } from "@/components/game/RoleCard";
 import RoomWords from "@/components/ui/RoomWords";
@@ -63,6 +63,7 @@ export default function Entrance() {
   }
   return (
     <main className="landing">
+      {!param && <div className="villageGate" aria-hidden />}
       <div className="panorama" aria-hidden>
         <div className="moonlight" />
         {Array.from({ length: 22 }, (_, i) => (
@@ -79,12 +80,18 @@ export default function Entrance() {
         ))}
       </div>
       <div className="welcome">
-        <h1 aria-label="Ma Sói Một Đêm">
-          <span className="brush" aria-hidden />
-          <span className="subtitle">
-            <i /> Một đêm <i />
-          </span>
-        </h1>
+        <hgroup className="gameTitle">
+          <h1 aria-label="Ma Sói 1 Đêm">
+            <span className="brush" aria-hidden />
+            <span className="subtitle">
+              <i /> 1 Đêm <i />
+            </span>
+          </h1>
+          <p className="gameTheme">
+            <MoonStar aria-hidden />
+            <span className="sr">Chủ đề </span>Làng Việt Dưới Trăng
+          </p>
+        </hgroup>
         <div className="fan" aria-label="Xem thử ba vai">
           {(["trouble", "seer", "wolf"] as Role[]).map((role) => (
             <button type="button" key={role} onClick={() => setFocus(role)}>
@@ -108,6 +115,9 @@ export default function Entrance() {
             <button className="btn" onClick={() => setMode("join")}>
               <DoorOpen /> Vào phòng
             </button>
+            <Link href="/practice" className="btn tryGame">
+              <Play /> Chơi thử một ván
+            </Link>
           </div>
           <nav className="bookmarks">
             <Link href="/rules">

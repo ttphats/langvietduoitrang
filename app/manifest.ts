@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Ma Sói Một Đêm",
-    short_name: "Ma Sói",
+    name: "Ma Sói 1 Đêm · Làng Việt Dưới Trăng",
+    short_name: "Ma Sói 1 Đêm",
     lang: "vi",
     start_url: "/",
     display: "standalone",

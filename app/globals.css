@@ -685,7 +685,7 @@ details {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .welcome h1,
+  .gameTitle,
   .meta,
   .actions,
   .bookmarks,

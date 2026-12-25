@@ -2,10 +2,11 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./folklore.css";
 import "./game/cards.css";
+import "./game/scenes.css";
 export const metadata: Metadata = {
-  title: "Ma Sói Một Đêm",
+  title: "Ma Sói 1 Đêm · Làng Việt Dưới Trăng",
   description:
-    "Về làng khi trăng lên. Chơi Ma Sói Một Đêm cùng 3–15 người bạn, có quản trò tự động và hướng dẫn bằng tiếng Việt.",
+    "Về làng khi trăng lên. Chơi Ma Sói 1 Đêm cùng 3–15 người bạn, có quản trò tự động và hướng dẫn bằng tiếng Việt.",
   icons: { icon: "/trang.svg" },
 };
 export const viewport: Viewport = {

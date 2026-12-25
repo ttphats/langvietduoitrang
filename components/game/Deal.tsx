@@ -1,10 +1,9 @@
-import { useState } from "react";
+import { useId, useState, type MouseEvent, type ReactNode } from "react";
 import { Eye, EyeOff, MoonStar } from "lucide-react";
 import type { Command, View } from "@/types/game";
 import { roles } from "@/lib/roles";
 import { Face } from "./Face";
-import { PracticeButton } from "./NightPractice";
-import { Instructions } from "./RoleCard";
+import { Instructions } from "./Instructions";
 
 type Props = { v: View; run: (c: Command) => void };
 function Readiness({ v, offline }: { v: View; offline: string[] }) {
@@ -26,14 +25,15 @@ function Readiness({ v, offline }: { v: View; offline: string[] }) {
         {waiting.map(({ id, name }) => (
           <li key={id} className={id === v.me ? "mySeat" : ""}>
             {name}
-            {id === v.me ? " (bạn)" : offline.includes(id) ? " · mất kết nối" : ""}
+            {id === v.me && name !== "Bạn" ? " (bạn)" : offline.includes(id) ? " · mất kết nối" : ""}
           </li>
         ))}
       </ul>
     </section>
   );
 }
-export function Deal({ v, run, offline }: Props & { offline: string[] }) {
+export function Deal({ v, run, offline, children }: Props & { offline: string[]; children?: ReactNode }) {
+  const roleId = useId();
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
   if (v.ready.includes(v.me))
@@ -48,10 +48,10 @@ export function Deal({ v, run, offline }: Props & { offline: string[] }) {
       </section>
     );
   const role = v.mine!;
-  async function ready() {
+  async function ready(event: MouseEvent<HTMLButtonElement>) {
     setClosing(true);
     setOpen(false);
-    window.scrollTo(0, 0);
+    (event.currentTarget.closest("dialog") ?? window).scrollTo(0, 0);
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
       await new Promise((resolve) => setTimeout(resolve, 420));
     await run({ op: "ready" });
@@ -64,9 +64,9 @@ export function Deal({ v, run, offline }: Props & { offline: string[] }) {
         disabled={closing}
         onClick={() => setOpen(!open)}
         aria-label={open ? "Úp bài" : "Lật lá bài"}
-        aria-describedby={open ? "my-role" : undefined}
+        aria-describedby={open ? roleId : undefined}
       >
-        <span className="rotor" id="my-role" aria-hidden={!open}>
+        <span className="rotor" id={roleId} aria-hidden={!open}>
           <span className="cardBack" />
           <Face role={role} large />
         </span>
@@ -78,7 +78,7 @@ export function Deal({ v, run, offline }: Props & { offline: string[] }) {
             <button className="text" onClick={() => setOpen(false)} aria-label="Úp bài tạm thời">
               <EyeOff size={17} /> Úp bài
             </button>
-            <PracticeButton role={role} />
+            {children}
           </div>
           <Instructions role={role} />
           <Readiness v={v} offline={offline} />

@@ -41,9 +41,24 @@
   gap: clamp(32px, 6vh, 78px) 4vw;
   padding: 42px 0;
 }
-.welcome h1 {
+.gameTitle {
   width: 94%;
   align-self: end;
+}
+.gameTheme {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #fff0cc;
+  margin-top: clamp(5px, 1svh, 12px);
+  font: italic 600 clamp(17px, 1.5vw, 22px)/1.3 var(--serif);
+  text-shadow: 0 2px 4px #001a16, 0 0 12px #001a16;
+}
+.gameTheme svg {
+  color: var(--gold);
+  width: 1em;
+  height: 1em;
 }
 .brush {
   display: block;
@@ -59,13 +74,14 @@
   gap: 14px;
   justify-content: center;
   align-items: center;
-  letter-spacing: 0.34em;
-  font: 600 clamp(19px, 2vw, 29px) var(--serif);
+  letter-spacing: 0.32em;
+  white-space: nowrap;
+  font: 600 clamp(19px, 1.85vw, 28px) var(--serif);
   margin-top: 12px;
   text-shadow: 0 2px 9px #001a16;
 }
 .subtitle i {
-  width: 14%;
+  width: 21%;
   height: 1px;
   background: linear-gradient(90deg, transparent, #e6c37d);
   position: relative;
@@ -145,7 +161,7 @@
 }
 .fan button {
   grid-area: 1/1;
-  width: min(41%, 39svh);
+  width: min(39%, 37svh);
   transform: translate3d(var(--x, 0), var(--y, 0), 0) rotate(var(--angle, 0deg)) scale(var(--scale, 1));
   transition: none;
 }
@@ -174,11 +190,11 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .fan button {
-    animation: unfold 0.55s cubic-bezier(0.2, 0.76, 0.22, 1) backwards;
+    animation: unfold 0.55s .4s cubic-bezier(0.2, 0.76, 0.22, 1) backwards;
   }
   .fan button:first-child,
   .fan button:nth-child(2) {
-    animation-delay: 0.12s;
+    animation-delay: .49s;
   }
 }
 @keyframes unfold {
@@ -201,11 +217,11 @@
     gap: 12px;
     padding: max(env(safe-area-inset-top), 3svh) 0 max(env(safe-area-inset-bottom), 2svh);
   }
-  .welcome h1 {
-    width: min(73%, 35svh);
+  .gameTitle {
+    width: min(82%, 36svh);
   }
   .subtitle {
-    font-size: clamp(16px, 2.4svh, 24px);
+    font-size: clamp(14px, min(5vw, 2.4svh), 24px);
     margin-top: 6px;
   }
   .fan {
@@ -250,8 +266,8 @@
   .fan {
     grid-area: 1/2/3/3;
   }
-  .welcome h1 {
-    width: 65%;
+  .gameTitle {
+    width: 78%;
   }
   .meta {
     font-size: 13px;
@@ -781,3 +797,88 @@ dialog::backdrop {
 .playing.lobby .phase{gap:12px}
 .playing.lobby .phase>.row{margin-bottom:-12px;border-radius:18px 18px 0 0;border-bottom:none}
 .playing.lobby .phase>p{border-top:none;border-radius:0 0 18px 18px;font-size:.93rem;color:#f8e8cc}
+
+.fan {
+  position: relative;
+}
+.fan::before {
+  content: "";
+  position: absolute;
+  width: min(94%, 75svh);
+  aspect-ratio: 1;
+  background: url(/vong-trang.svg) center/contain no-repeat;
+  opacity: .5;
+  pointer-events: none;
+}
+@media (max-width: 840px), (max-aspect-ratio: 1/1) {
+  .fan::before { width: min(94%, 45svh); }
+}
+@media (max-height: 690px) and (orientation: portrait) {
+  .gameTitle { width: min(78%, 32svh); }
+  .fan button { width: min(36%, 22svh); }
+  .fan::before { width: min(85%, 38svh); }
+  .welcome { gap: 6px; }
+  .dock { gap: 9px; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .actions .btn svg { display: none; }
+  .gameTheme { font-size: 14px; margin-top: 3px; }
+  .subtitle { font-size: 12px; gap: 5px; }
+  .fan::before { width: min(94%, 65svh); }
+}
+.villageGate { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Only the circular frame moves. Links and controls stay interactive. */
+  .villageGate {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    background: radial-gradient(closest-side, transparent 10%, #06251e 76%);
+    animation: revealVillage .85s ease-in both;
+  }
+  .villageGate::before, .villageGate::after {
+    content: "";
+    grid-area: 1/1;
+    width: min(86vmin, 570px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: url(/vong-trang.svg) center/contain no-repeat;
+    animation: openVillage .85s cubic-bezier(.34,.05,.61,.93) both;
+  }
+  .villageGate::before {
+    background-image: url(/vong-trang.svg), radial-gradient(closest-side, transparent 50%, #06251e 74%);
+  }
+  .villageGate::after {
+    width: min(55vmin, 360px);
+    background-image: url(/vong-trang.svg), radial-gradient(closest-side, #fff6cc 0%, #ffce69 32%, #945b1f 55%, #06251e 72%);
+    animation-name: openMoon;
+  }
+  .fan::before {
+    animation: sunwheel 110s linear infinite;
+  }
+  .landing:has(dialog[open]) .fan::before {
+    animation-play-state: paused;
+  }
+}
+@keyframes revealVillage {
+  0%, 20% { visibility: visible; opacity: 1; }
+  90%, 100% { opacity: 0; }
+  100% { visibility: hidden; }
+}
+@keyframes openVillage {
+  from { transform: scale(.56) rotate(-76deg); }
+  to { transform: scale(2) rotate(37deg); }
+}
+@keyframes openMoon {
+  from { transform: scale(.56) rotate(110deg); }
+  20% { opacity: 1; }
+  68% { opacity: 0; }
+  to { transform: scale(1.55) rotate(-40deg); opacity: 0; }
+}
+@keyframes sunwheel { to { transform: rotate(360deg); } }
