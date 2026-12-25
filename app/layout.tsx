@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Ma Sói 1 Đêm · Làng Việt Dưới Trăng",
   description:
     "Về làng khi trăng lên. Chơi Ma Sói 1 Đêm cùng 3–15 người bạn, có quản trò tự động và hướng dẫn bằng tiếng Việt.",
-  icons: { icon: "/trang.svg" },
+  icons: { icon: "/trang.svg", apple: "/trang-180.png" },
 };
 export const viewport: Viewport = {
   width: "device-width",
