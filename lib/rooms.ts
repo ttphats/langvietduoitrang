@@ -1,6 +1,5 @@
 import { createHash, randomInt, randomUUID } from "node:crypto";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
 import { after } from "next/server";
 import { sqlRooms, Full, AdmissionUnavailable, type Room, type SqlRooms, type Update } from "./sqlRooms";
 import { roomAlphabet, isSqlRoom } from "./roomCode";
@@ -366,6 +365,7 @@ async function createRoom(id: string, c: Command, sql?: SqlRooms, limit = maxAct
 }
 
 async function enableRealtime(id: string) {
+  const { getAuth } = await import("firebase-admin/auth");
   const auth = getAuth(admin());
   const { customClaims } = await auth.getUser(id);
   if (!customClaims?.role)
