@@ -5,6 +5,7 @@
   --muted: #bed6c8;
   --gold: #ffdb9a;
   --paper: #fff4da;
+  --credit-height: calc(2.25rem + env(safe-area-inset-bottom));
 }
 .sr {
   position: absolute;
@@ -17,6 +18,7 @@
   isolation: isolate;
   position: relative;
   min-height: 100svh;
+  padding-bottom: var(--credit-height);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -211,11 +213,11 @@
   }
   .welcome {
     width: min(92vw, 530px);
-    min-height: 100svh;
+    min-height: calc(100svh - var(--credit-height));
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr auto;
     gap: 12px;
-    padding: max(env(safe-area-inset-top), 3svh) 0 max(env(safe-area-inset-bottom), 2svh);
+    padding: max(env(safe-area-inset-top), 3svh) 0 4px;
   }
   .gameTitle {
     width: min(82%, 36svh);
@@ -284,6 +286,56 @@
   .meta {
     font-size: 14px;
   }
+}
+
+/* Chữ ký và dấu son dưới tranh */
+.siteFooter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--credit-height);
+  padding: 0 12px env(safe-area-inset-bottom);
+  background: linear-gradient(transparent, #021917ab);
+  text-shadow: 0 1px 4px #001615;
+}
+.landing ~ .siteFooter {
+  margin-top: calc(-1 * var(--credit-height));
+}
+.siteFooter::before,
+.siteFooter::after {
+  content: "";
+  width: min(12vw, 48px);
+  height: 8px;
+  background: linear-gradient(90deg, #efbf6a10, #efbf6a9c);
+  mask: url(/van-may.svg) center / contain no-repeat;
+}
+.siteFooter::after { transform: scaleX(-1); }
+.siteFooter small {
+  flex-shrink: 0;
+  max-width: calc(100% - 2rem);
+  color: #e2d8c4;
+  font: italic .8125rem/1.4 var(--serif);
+  text-align: center;
+  text-wrap: balance;
+}
+.siteFooter strong {
+  color: var(--gold);
+  font: bold italic 1.08em/1.2 var(--serif);
+  letter-spacing: .025em;
+  margin-right: .1em;
+}
+.siteFooter small::before {
+  content: "";
+  display: inline-block;
+  vertical-align: -.2em;
+  margin-right: .38em;
+  width: 1em;
+  aspect-ratio: 1;
+  transform: rotate(-7deg);
+  background: #e78764;
+  mask: url(/an-dinh.svg) center / contain no-repeat;
 }
 
 /* Mặt lá bài in mộc bản */
@@ -834,6 +886,13 @@ dialog::backdrop {
   .fan::before { width: min(85%, 38svh); }
   .welcome { gap: 6px; }
   .dock { gap: 9px; }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  .welcome { padding-top: max(env(safe-area-inset-top), 10px); }
+  .fan button { width: min(33%, 20svh); }
+  .dock { padding-block: 12px 4px; gap: 6px; }
+  .actions .btn { min-height: 46px; }
+  .meta { font-size: 13px; gap: 4px; }
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .actions .btn svg { display: none; }

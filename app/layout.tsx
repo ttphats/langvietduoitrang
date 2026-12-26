@@ -26,7 +26,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <html lang="vi">
       <body>
         {children}
-        <footer className="siteFooter"><small>made by ttphats</small></footer>
+        <footer className="siteFooter">
+          <small>
+            <strong>ttphats</strong> đã dựng làng, sói tự mò vào.
+          </small>
+        </footer>
       </body>
     </html>
   );
