@@ -17,12 +17,13 @@ type Props = {
 // Seating depends only on public player order, never on the dealt cards.
 function Council({ v, offline }: Pick<Props, "v" | "offline">) {
   const count = v.players.length;
+  const dense = count >= 18;
   const size = Math.min(27, 175 / count);
   const rows = [0, 0, 0];
   return (
     <div className="courtyard">
       <div className="teaSteam" aria-hidden><i /><i /><i /></div>
-      <ol className="circleSeats" aria-label="Chỗ ngồi ở sân đình">
+      <ol className={"circleSeats" + (dense ? " denseSeats" : "")} aria-label="Chỗ ngồi ở sân đình">
         {v.players.map(({ id, name }, i) => {
           const angle = (2 * i + (count % 2)) * Math.PI / count;
           const x = Math.sin(angle);
@@ -31,13 +32,14 @@ function Council({ v, offline }: Pick<Props, "v" | "offline">) {
           const column = (rows[row]++ + 1) % 4;
           const width = size * (1 + depth * 0.04);
           const edge = count >= 6 && Math.abs(depth) < 0.59;
-          const inset = count === 6 ? 30 : 65;
+          const inset = count === 6 ? 30 : dense ? 0 : 65;
           const absent = offline.includes(id);
           return (
             <li
               key={id}
               className={absent ? "away" : undefined}
               aria-current={id === v.me ? "true" : undefined}
+              aria-label={dense ? `Ghế ${i + 1}: ${name}` : undefined}
               style={{
                 left: 50 + x * (46 - size / 2) - width / 2 + "%",
                 top: 54 + depth * (38 - size / 2) - width / 2 + "%",
@@ -62,7 +64,7 @@ function Council({ v, offline }: Pick<Props, "v" | "offline">) {
               )}
               <span
                 className="seatName"
-                title={name}
+                title={dense ? `Ghế ${i + 1}: ${name}` : name}
                 style={{
                   left: 50 - (edge ? Math.sign(x) * inset : 0) + "%",
                   top: edge ? "80%" : "94%",
@@ -71,7 +73,7 @@ function Council({ v, offline }: Pick<Props, "v" | "offline">) {
               >
                 {id === v.host && <Crown aria-label="Chủ phòng" />}
                 {absent && <WifiOff aria-label="Mất kết nối" />}
-                <span>{name}</span>
+                <span>{dense ? i + 1 : name}</span>
               </span>
             </li>
           );

@@ -24,7 +24,10 @@ export const viewport: Viewport = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi">
-      <body>{children}</body>
+      <body>
+        {children}
+        <footer className="siteFooter"><small>made by ttphats</small></footer>
+      </body>
     </html>
   );
 }
