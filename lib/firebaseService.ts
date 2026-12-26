@@ -1,6 +1,8 @@
 import type { Command, View } from "@/types/game";
 import { cloud, config, root, type Presence } from "./firebase";
 
+import { isSqlRoom } from "./roomCode";
+
 async function connect() {
   const [
     { initializeApp, getApps },
@@ -52,7 +54,9 @@ export function takeEntry(code: string) {
   if (pending && pending.expires > Date.now() && pending.answer.view?.code === code)
     return pending.answer;
 }
-export class RoomError extends Error {}
+export class RoomError extends Error {
+  constructor(message: string, readonly code?: string) { super(message); }
+}
 let retryAt = 0;
 function rateLimited() {
   const seconds = Math.ceil((retryAt - Date.now()) / 1000);
@@ -76,8 +80,10 @@ export async function send(command: Command): Promise<Answer> {
     retryAt = Math.max(retryAt, now + 1000, Number.isFinite(until) ? until : now + 5000);
     throw rateLimited();
   }
+  if (res.status === 402)
+    throw new RoomError("Làng tạm hết chỗ. Bạn vui lòng quay lại sau nhé.", "CAPACITY_FULL");
   const data = await res.json();
-  if (!res.ok) throw new RoomError(data.error);
+  if (!res.ok) throw new RoomError(data.error, data.code);
   return data;
 }
 export const last = "lang-viet.room";
@@ -92,6 +98,35 @@ export async function subscribe(
   online: (yes: boolean) => void,
   removed: () => void,
 ) {
+  if (isSqlRoom(v.code)) {
+    const [{ user }, { createClient }] = await Promise.all([account(), import("@supabase/supabase-js")]);
+    const jwt = await user.getIdTokenResult();
+    if (jwt.claims.role !== "authenticated") await user.getIdToken(true);
+    const client = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+      { accessToken: () => user.getIdToken() },
+    );
+    let stopped = false;
+    const channel = client.channel("views-" + v.code)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "village_views" },
+        ({ new: row }) => {
+          if (stopped || row.player !== user.uid || row.code !== v.code) return;
+          if (row.payload === null) removed();
+          else receive(JSON.parse(row.payload));
+        })
+      .subscribe((state) => {
+        if (!stopped) online(state === "SUBSCRIBED");
+      });
+    const refresh = setInterval(() => {
+      void client.realtime.setAuth().catch(() => online(false));
+    }, 300000);
+    return () => {
+      stopped = true;
+      clearInterval(refresh);
+      void client.removeChannel(channel).finally(() => client.realtime.disconnect());
+    };
+  }
   const [{ app, user }, { getDatabase, ref, push, onValue, onDisconnect, set, serverTimestamp }] = await Promise.all([
     account(),
     import("firebase/database"),

@@ -5,6 +5,7 @@ import { BookOpen, LogOut, MoonStar } from "lucide-react";
 import type { Command, Role, View } from "@/types/game";
 import { cloud, lastOnline, type Presence } from "@/lib/firebase";
 import { last, remember, RoomError, send, subscribe, takeEntry } from "@/lib/firebaseService";
+import { isSqlRoom } from "@/lib/roomCode";
 import { phases } from "@/lib/roles";
 import HostControls from "@/components/game/HostControls";
 import Lobby from "@/components/game/Lobby";
@@ -14,15 +15,22 @@ import { useSceneImages, VillageSky } from "@/components/game/VillageSky";
 import Day from "@/components/game/DiscussionPhase";
 import Vote from "@/components/game/VotingPhase";
 import Reveal from "@/components/game/RevealPhase";
+import Notice, { type NoticeText } from "@/components/ui/Notice";
+import { roomNotice } from "@/components/game/roomNotice";
 import Modal from "@/components/ui/Modal";
 import { Handbook } from "@/components/game/RoleCard";
 
 function Room({ code }: { code: string }) {
   const router = useRouter();
+  const sql = isSqlRoom(code);
+  const presenceWindow = sql ? 40000 : cloud ? 5000 : 6500;
   const [v, setView] = useState<View | null>(null);
   useSceneImages(v?.phase);
   const [presence, setPresence] = useState<Presence>({});
   const [error, setError] = useState("");
+  const [confirmation, setConfirmation] = useState<{
+    command: Command; text: NoticeText; host: string; phase: View["phase"]; round: number;
+  }>();
   const [guide, setGuide] = useState(false);
   const [online, setOnline] = useState(true);
   const [now, setNow] = useState(0);
@@ -58,6 +66,8 @@ function Room({ code }: { code: string }) {
       pending = false,
       stop: (() => void) | undefined;
     let stream = false;
+    let realtime = false;
+    let nextHeartbeat = 0;
     let nextSync = 0;
     let failures = 0;
     async function sync() {
@@ -82,8 +92,9 @@ function Room({ code }: { code: string }) {
         offset.current = res.now - Date.now();
         setSince(res.since);
         setNow(res.now);
-        // Once subscribed, only the live stream owns connection and presence status.
-        if (!cloud || !stream) {
+        // SQL heartbeats also reconcile missed events after a reconnect.
+        nextHeartbeat = Date.now() + 15000;
+        if (!cloud || sql || !stream) {
           setPresence(res.presence);
           setOnline(true);
         }
@@ -92,7 +103,12 @@ function Room({ code }: { code: string }) {
           setError("");
           remember(val);
           if (cloud) {
-            stop = await subscribe(val, accept, setPresence, setOnline, exit);
+            stop = await subscribe(val, accept, setPresence, (connected) => {
+              if (!live) return;
+              if (!sql) return setOnline(connected);
+              realtime = connected;
+              nextHeartbeat = 0;
+            }, exit);
             if (!live) stop();
           }
           stream = true;
@@ -104,7 +120,7 @@ function Room({ code }: { code: string }) {
           exit();
           return;
         }
-        if (!cloud || !stream) setOnline(false);
+        if (!cloud || sql || !stream) setOnline(false);
         if (!stream) setError(e instanceof Error ? e.message : "Chưa kết nối được.");
       } finally {
         pending = false;
@@ -114,9 +130,10 @@ function Room({ code }: { code: string }) {
     const timer = setInterval(() => setNow(Date.now() + offset.current), 1500);
     const poll = setInterval(
       () => {
-        if (!document.hidden && (!cloud || !stream)) void sync();
+        if (!document.hidden && (!cloud || !stream || (sql && (!realtime || Date.now() >= nextHeartbeat))))
+          void sync();
       },
-      cloud ? 5000 : 1600,
+      sql ? 2500 : cloud ? 5000 : 1600,
     );
     const wake = () => {
       if (!document.hidden) void sync();
@@ -131,7 +148,7 @@ function Room({ code }: { code: string }) {
       document.removeEventListener("visibilitychange", wake);
       window.removeEventListener("online", wake);
     };
-  }, [accept, exit, code, router]);
+  }, [accept, exit, code, router, sql]);
 
   const run = useCallback(
     async (c: Command) => {
@@ -176,7 +193,7 @@ function Room({ code }: { code: string }) {
           authoritative = res.view;
           offset.current = res.now - Date.now();
           setSince(res.since);
-          if (!cloud) {
+          if (!cloud || sql) {
             setPresence(res.presence);
             setOnline(true);
           }
@@ -219,13 +236,13 @@ function Room({ code }: { code: string }) {
         setSavingDeck(false);
       }
     },
-    [v, code, accept, exit],
+    [v, code, accept, exit, sql],
   );
   const lastHost = v ? lastOnline(presence[v.host]) : 0;
   const missing = online && !!v && v.host !== v.me && now - (lastHost || since) >= 60000;
   // Stagger by seat so a successful claim can reach other clients before they try.
   const claimSeat = missing ? v.players.filter((p) =>
-    p.id !== v.host && (p.id === v.me || now - lastOnline(presence[p.id]) < 6500)
+    p.id !== v.host && (p.id === v.me || now - lastOnline(presence[p.id]) < presenceWindow)
   ).findIndex((p) => p.id === v.me) : -1;
   const revision = v?.revision;
   const latest = useRef(run);
@@ -266,10 +283,19 @@ function Room({ code }: { code: string }) {
       </main>
     );
   const offline = v.players
-    .filter((p) => p.id !== v.me && now - (lastOnline(presence[p.id]) || since) > (cloud ? 5000 : 6500))
+    .filter((p) => p.id !== v.me && now - (lastOnline(presence[p.id]) || since) > presenceWindow)
     .map((p) => p.id);
   const canLeave = v.phase === "lobby" || v.phase === "result";
-  const props = { v, run, offline };
+  async function request(command: Command) {
+    if (!v) return;
+    const text = roomNotice(v, command);
+    if (!text) return run(command);
+    setConfirmation({ command, text, host: v.host, phase: v.phase, round: v.round });
+  }
+  const props = { v, run: request, offline };
+  const obsolete = confirmation && (confirmation.host !== v.host || confirmation.phase !== v.phase ||
+    confirmation.round !== v.round || (confirmation.command.target &&
+      !v.players.some((p) => p.id === confirmation.command.target)));
   return (
     <main className={"wrap stack playing " + v.phase}>
       <div className="villageGate" aria-hidden />
@@ -292,9 +318,8 @@ function Room({ code }: { code: string }) {
             <button
               className="icon"
               aria-label="Rời phòng"
-              onClick={() => {
-                if (confirm("Bạn muốn rời phòng?")) void run({ op: "leave" });
-              }}
+              disabled={busy || !online}
+              onClick={() => request({ op: "leave" })}
             >
               <LogOut />
             </button>
@@ -335,6 +360,17 @@ function Room({ code }: { code: string }) {
           </>
         )}
       </fieldset>
+      {confirmation && (obsolete ? (
+        <Notice title="Phòng đã thay đổi" detail="Hãy kiểm tra lại tình hình trong phòng trước khi tiếp tục."
+          onClose={() => setConfirmation(undefined)} />
+      ) : (
+        <Notice {...confirmation.text} disabled={busy || !online}
+          onClose={() => setConfirmation(undefined)}
+          onAccept={() => {
+            setConfirmation(undefined);
+            void run(confirmation.command);
+          }} />
+      ))}
       {guide && (
         <Modal title="Các vai trong ván" onClose={() => setGuide(false)}>
           <Handbook deck={v.deck} />

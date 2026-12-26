@@ -5,7 +5,7 @@ Game Ma Sói 1 Đêm (One Night Ultimate Werewolf) được phát triển bằng
 ## ✨ Tính năng
 
 - Mỗi người một điện thoại. Mời bạn bằng mã phòng, liên kết hoặc mã QR.
-- Toàn hệ thống nhận tối đa 90 ghế chơi; khi đầy, người chơi mới được báo quay lại sau.
+- Firebase nhận tối đa 90 ghế. Supabase nhận thêm người khi dung lượng PostgreSQL của project dưới 450 MB. Mỗi phòng tối đa 29 người.
 - 12 vai, có tranh minh họa, hướng dẫn, ví dụ và luật nâng cao.
 - Xác nhận lượt riêng, điều phối tự động, bỏ phiếu kín.
 - Chủ phòng có thể tạm dừng, tiếp tục, chuyển quyền, mời người chơi ra và hủy ván.
@@ -28,6 +28,27 @@ npm start
 
 Mở [http://localhost:3000](http://localhost:3000) để chơi game.
 
+## Chia tải phòng qua Supabase
+
+Dùng Firebase Authentication cho cả hai kho. Trong Supabase, vào Authentication → Third-Party Auth → Firebase và điền đúng `NEXT_PUBLIC_FIREBASE_PROJECT_ID`. Tài khoản dịch vụ Firebase cần quyền đọc người dùng và cập nhật custom claims. Khi khôi phục phòng Supabase, máy chủ thêm claim `role=authenticated` nếu chưa có role. Kiểm tra các chính sách hiện có của project Supabase trước khi tin cậy người dùng Firebase.
+
+Thêm vào `.env.local` và cấu hình cùng giá trị trong môi trường Vercel tương ứng. Chỉ hai biến NEXT_PUBLIC được phép xuất hiện trên trình duyệt.
+
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=https://PROJECT_REF.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+SUPABASE_DB_URL=postgresql://postgres.PROJECT_REF:ENCODED_PASSWORD@POOLER_HOST:6543/postgres
+SUPABASE_ROOMS=0
+```
+
+1. Sao chép URI từ Connect → Transaction pooler. Thay toàn bộ phần giữ chỗ bằng mật khẩu đã mã hóa URL. Giữ bí mật URI này.
+2. Chạy `npm run setup:supabase` từ thư mục gốc với Node 22. Lệnh áp dụng migration khi chưa có hai bảng, kiểm tra publication, quyền truy cập và thử RLS trong giao dịch được hoàn tác. Lệnh không cấu hình Third-Party Auth.
+3. Sau khi kiểm tra, đặt `SUPABASE_ROOMS=1`, khởi động lại hoặc build và triển khai lại. Khi Firebase có từ 70 ghế, phòng mới ưu tiên Supabase. Mã bắt đầu bằng I dùng PostgreSQL. Phòng luôn ở kho ban đầu, kể cả khi kho kia còn chỗ. Nếu lỗi trước khi bắt đầu ghi, máy chủ có thể chuyển yêu cầu tạo phòng sang kho còn lại. Firebase Auth vẫn cần hoạt động.
+4. Kiểm tra trên hai thiết bị trong môi trường thử. Xác nhận từng người nhận đúng lá, thao tác đêm và phiếu riêng, thử kết nối lại và rời phòng. Đồng bộ dùng Realtime và kiểm tra lại mỗi 15 giây. Cron `/api/cleanup` dọn cả hai kho.
+5. Đặt `SUPABASE_ROOMS=drain` để ngừng tạo phòng Supabase nhưng vẫn phục vụ các phòng đang mở và dọn dữ liệu. Chỉ chuyển về `0` sau khi các phòng này kết thúc và được dọn.
+
+`npm run test:rooms` kiểm tra logic hai kho bằng bộ nhớ và PostgreSQL nhúng. Bài kiểm tra không gửi dữ liệu đến đám mây hay đo tải WebSocket thực tế.
+
 ## 🎯 Cách chơi
 
 1. Nhóm 3–29 người vào phòng. Chủ phòng chọn số lá bằng số người cộng ba. Mỗi người lật bài riêng và bấm **Tôi đã sẵn sàng**.
@@ -47,7 +68,7 @@ Ván mẫu chạy trong bộ nhớ trình duyệt và dùng chung luật với p
 
 Nếu đóng trình duyệt, hãy mở lại trên cùng thiết bị và trình duyệt, rồi chọn **Tiếp tục**. Xóa dữ liệu trình duyệt hoặc kết thúc phiên ẩn danh có thể làm mất quyền vào ghế cũ.
 
-Ghế vẫn được tính khi người chơi mất kết nối; ghế được giải phóng khi họ rời phòng, chủ phòng mời họ ra hoặc phòng hết hạn. Giới hạn 90 là số ghế của ứng dụng, không phải bộ đếm kết nối Firebase: mở nhiều tab hoặc các ứng dụng khác dùng chung Firebase vẫn có thể làm tăng số kết nối thực tế.
+Ghế vẫn được tính khi người chơi mất kết nối; ghế được giải phóng khi họ rời phòng, chủ phòng mời họ ra hoặc phòng hết hạn. Firebase giới hạn 90 ghế cộng dồn. Supabase đo tổng dung lượng các database trong cụm trước khi tạo phòng hoặc thêm thành viên. Từ 450 MB, người đã có chỗ vẫn được chơi và kết nối lại. Phòng mới chuyển sang Firebase nếu còn chỗ. Phép đo không bao gồm các project khác trong tổ chức và không bảo đảm tổng dung lượng luôn dưới 500 MB. Mở nhiều tab hoặc dùng chung dịch vụ với các ứng dụng khác có thể làm tăng số kết nối thực tế.
 
 ## 🛠️ Tech Stack
 

@@ -1,9 +1,17 @@
+import { pathToFileURL } from "node:url";
 import { randomBytes } from "node:crypto";
 import assert from "node:assert/strict";
 
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await exercise();
+export async function exercise(local, GameError, seatLimit = true) {
 const tokens = Array.from({ length: 30 }, () => randomBytes(32).toString("hex"));
 let code;
 async function request(i, op, payload = {}, expected = 200) {
+  if (local) {
+    const result = local(tokens[i], { code, op, ...payload });
+    if (expected === 400) return assert.rejects(result, GameError);
+    return (await result).view;
+  }
   const res = await fetch("http://localhost:3107/api/room", {
     method: "POST",
     headers: { Authorization: "Bearer " + tokens[i], "Content-Type": "application/json" },
@@ -116,7 +124,7 @@ const capacityLobby = await request(0, "create", { name: "Làng giới hạn" })
 code = capacityLobby.code;
 await request(1, "join", { name: "Khách 1" });
 await request(2, "join", { name: "Khách 2" });
-await request(3, "join", { name: "Khách 3" }, 400);
+if (seatLimit) await request(3, "join", { name: "Khách 3" }, 400);
 const beforeHostLeaves = await request(0, "sync");
 assert.equal(beforeHostLeaves.players.length, 3);
 assert.equal(await request(0, "leave", state(beforeHostLeaves)), null);
@@ -126,5 +134,6 @@ const replacement = await request(0, "create", { name: "Làng thay thế" });
 code = replacement.code;
 await request(1, "join", { name: "Khách 1" });
 await request(2, "join", { name: "Khách 2" });
-await request(3, "join", { name: "Khách 3" }, 400);
-console.log("Giới hạn 90 người, giải tán sảnh khi chủ rời và giải phóng chỗ thành công.");
+if (seatLimit) await request(3, "join", { name: "Khách 3" }, 400);
+return code;
+}

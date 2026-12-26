@@ -86,9 +86,7 @@ export default function Lobby({
           offline={offline}
           remove={
             host
-              ? (id) => {
-                  if (confirm("Mời người này ra khỏi phòng?")) run({ op: "kick", target: id });
-                }
+              ? (id) => run({ op: "kick", target: id })
               : undefined
           }
         />

@@ -325,8 +325,8 @@ try {
   assert.equal(await a.locator(".circleSeats li").count(), 3);
   assert.equal(await a.locator(".circleSeats [aria-current] .seatName").innerText(), "An");
   await a.screenshot({ path: ".next/day.png" });
-  a.on("dialog", (d) => d.accept());
   await click(a, "Bắt đầu bỏ phiếu");
+  await click(a.getByRole("alertdialog"), "Mở bỏ phiếu");
   await wait(a, "Bỏ phiếu");
   await click(a, "Bình");
   await click(a, "Loại Bình khỏi làng");
@@ -354,12 +354,14 @@ try {
   await wait(c, "Nhận bài");
   await click(a, "Quản lý phòng");
   await click(a, "Chuyển quyền cho Châu");
-  c.on("dialog", (d) => d.accept());
+  await click(a.getByRole("alertdialog"), "Chuyển quyền");
   await click(c, "Quản lý phòng");
   await click(c, "Mời Bình ra khỏi phòng");
+  await click(c.getByRole("alertdialog"), "Mời ra");
   await other.waitForURL(base + "/", { timeout: 10000 });
   await click(c, "Quản lý phòng");
   await click(c, "Hủy ván");
+  await click(c.getByRole("alertdialog"), "Hủy ván");
   await wait(a, "Phòng chờ");
   await c.emulateMedia({ reducedMotion: "reduce" });
   await c.goto(base + "/rules");

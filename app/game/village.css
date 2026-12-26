@@ -254,3 +254,64 @@ dialog:has(.villageEntry), .vote .ballot, .deal .readyScene, .verdict .outcome {
 @media (max-height: 540px) {
   .sheet:has(.villageEntry) > .row { padding-bottom: 0; background: none; }
 }
+
+/* Cáo thị của làng */
+dialog.villageNotice {
+  width: min(92vw, 380px);
+  color: #492912;
+  background: var(--do-paper);
+  text-shadow: none;
+  border-radius: 9px;
+  border: 1px solid #945322;
+  box-shadow: inset 0 0 0 5px #e4b776, inset 0 0 0 6px #925429, 0 16px 48px #140d09a8;
+}
+.villageNotice .sheet {
+  text-align: center;
+  padding: 22px clamp(20px, 6vw, 30px) 25px;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.villageNotice .sheet::before {
+  content: "";
+  height: 42px;
+  background: url(/an-dinh.svg) center / 40px 40px no-repeat,
+    url(/van-may.svg) 12% center / 25% auto no-repeat,
+    url(/van-may.svg) 88% center / 25% auto no-repeat;
+}
+.villageNotice .row { justify-content: center; }
+.villageNotice .row h2 { color: #812411; font: bold clamp(22px, 6vw, 26px)/1.15 var(--serif); }
+.villageNotice .row .icon {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  border: none;
+  background: transparent;
+  color: #712d17;
+}
+.villageNotice .sheet p { color: #482912; line-height: 1.5; font-size: 16px; }
+.noticeActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 3px;
+  border-top: 3px double #9f612885;
+  padding-top: 16px;
+}
+.noticeActions button {
+  flex: 1 1 108px;
+  padding: 8px 5px;
+  font: bold 17px/1.2 var(--serif);
+  background: #fff0c371;
+  border-radius: 5px;
+  border: 1px solid #a66230;
+}
+.noticeActions button:last-child {
+  color: #fff4cf;
+  background: linear-gradient(#af3c1cde, #82220bf0), url(/giay-do.svg);
+  box-shadow: inset 0 0 0 2px #872b12, inset 0 0 0 3px #f4b669;
+}
+.villageNotice button:focus-visible { outline: 3px solid #16513d; outline-offset: 2px; }
+@media (max-height: 400px) {
+  .villageNotice .sheet::before { display: none; }
+  .villageNotice .row { padding-inline: 26px; }
+}

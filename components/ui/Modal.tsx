@@ -5,7 +5,9 @@ export default function Modal({
   title,
   children,
   onClose,
+  notice = false,
 }: {
+  notice?: boolean;
   title: string;
   children: ReactNode;
   onClose: () => void;
@@ -20,6 +22,9 @@ export default function Modal({
     <dialog
       ref={ref}
       aria-label={title}
+      className={notice ? "villageNotice" : undefined}
+      role={notice ? "alertdialog" : undefined}
+      aria-describedby={notice ? "notice-detail" : undefined}
       onCancel={onClose}
       onClick={(e) => {
         if (e.target === ref.current) onClose();

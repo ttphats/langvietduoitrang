@@ -7,7 +7,8 @@ import { ArrowRight, BookOpen, Clock3, DoorOpen, Plus, UsersRound, Layers, Play,
 import { Face } from "@/components/game/Face";
 import RoomWords from "@/components/ui/RoomWords";
 import Modal from "@/components/ui/Modal";
-import { last, prepareEntry, prepareRoom, send } from "@/lib/firebaseService";
+import Notice, { type NoticeText } from "@/components/ui/Notice";
+import { last, prepareEntry, prepareRoom, RoomError, send } from "@/lib/firebaseService";
 import { phases } from "@/lib/roles";
 import type { Role, View } from "@/types/game";
 
@@ -26,6 +27,7 @@ export function Landing({ param = "" }: { param?: string }) {
   const [name, setName] = useState("");
   const [resume, setResume] = useState<View | null>(null);
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<NoticeText>();
   const [error, setError] = useState("");
   useEffect(() => {
     if (!mode) return;
@@ -73,7 +75,13 @@ export function Landing({ param = "" }: { param?: string }) {
         router.push("/game?room=" + view.code);
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Chưa thể vào phòng.");
+      if (e instanceof RoomError && (e.code === "ROOM_FULL" || e.code === "CAPACITY_FULL")) {
+        setNotice({
+          title: e.code === "ROOM_FULL" ? "Phòng đã đủ người" :
+            mode === "create" ? "Tạm hết phòng trống" : "Tạm hết chỗ trong làng",
+          detail: e.message,
+        });
+      } else setError(e instanceof Error ? e.message : "Chưa thể vào phòng.");
       setBusy(false);
     }
   }
@@ -211,6 +219,7 @@ export function Landing({ param = "" }: { param?: string }) {
           </form>
         </Modal>
       )}
+      {notice && <Notice {...notice} onClose={() => setNotice(undefined)} />}
     </main>
   );
 }

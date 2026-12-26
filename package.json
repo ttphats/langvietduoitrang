@@ -10,18 +10,23 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "setup:supabase": "node scripts/setup-supabase.mjs",
+    "test:rooms": "tsc lib/rooms.ts --module commonjs --target ES2022 --esModuleInterop --skipLibCheck --outDir .next/room-checks && node --test tests/dual.mjs",
     "test": "tsc tests/game.test.ts --types node --module commonjs --target ES2022 --esModuleInterop --skipLibCheck --outDir .next/checks && node --test .next/checks/tests/game.test.js"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "firebase": "^12.12.1",
     "firebase-admin": "^14.7.0",
     "lucide-react": "^1.96.0",
     "next": "16.2.4",
+    "postgres": "^4.3.0",
     "qrcode.react": "^4.2.0",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

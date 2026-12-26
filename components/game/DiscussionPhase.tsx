@@ -106,9 +106,7 @@ export default function Day({ v, run, offline, clues }: Props) {
         <div className="voteAction">
           <button
             className="btn gold"
-            onClick={() => {
-              if (clues || confirm("Kết thúc thảo luận để mọi người bỏ phiếu ngay?")) run({ op: "skipDay" });
-            }}
+            onClick={() => run({ op: "skipDay" })}
           >
             <Vote aria-hidden /> Bắt đầu bỏ phiếu
           </button>

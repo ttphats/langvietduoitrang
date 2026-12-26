@@ -1,18 +1,13 @@
 import { createHash, randomInt, randomUUID } from "node:crypto";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
 import { after } from "next/server";
-import { roomAlphabet } from "./roomCode";
+import { sqlRooms, Full, AdmissionUnavailable, type Room, type SqlRooms, type Update } from "./sqlRooms";
+import { roomAlphabet, isSqlRoom } from "./roomCode";
 import { change, GameError, view, type State } from "./gameLogic";
 import { cloud, config, localOnly, lastOnline, root, ttl, type Presence } from "./firebase";
 import type { Command } from "../types/game";
 
-type Room = {
-  data: string;
-  views: Record<string, string>;
-  expires: number;
-  presence?: Presence;
-  since: number;
-};
 type CapacitySeat = { room: string; uid: string; expires: number; reservation?: boolean };
 type CapacityState = {
   initialized: true;
@@ -117,6 +112,10 @@ async function database(path: string, init: RequestInit = {}) {
       ...init.headers,
     },
   });
+  if (res.status === 402) {
+    await res.body?.cancel();
+    throw new Full("Làng tạm hết chỗ. Bạn vui lòng quay lại sau nhé.");
+  }
   if (res.status === 429) {
     await res.body?.cancel();
     throw new DatabaseBusy(res.headers.get("Retry-After") ?? "5");
@@ -226,19 +225,19 @@ async function capacityTransaction<T>(
   throw new GameError("Hệ thống đang bận. Hãy thử lại.");
 }
 
-async function reserveSeat(code: string, uid: string) {
+async function reserveSeat(code: string, uid: string, limit = maxActivePlayers) {
   const memberKey = capacityKey(code, uid);
   const reservation = await capacityTransaction((seats, now) => {
     if (seats[memberKey]) return { changed: false, value: undefined };
-    if (Object.keys(seats).length >= maxActivePlayers)
+    if (Object.keys(seats).length >= limit)
       return { changed: false, value: null };
     const key = memberKey + ":r:" + randomUUID();
     seats[key] = { room: code, uid, expires: now + ttl, reservation: true };
     return { changed: true, value: key };
   });
   if (reservation === null)
-    throw new GameError(
-      `Làng đang đủ ${maxActivePlayers} người tham gia. Vui lòng quay lại sau.`,
+    throw new Full(
+      "Máy chủ của phòng đã đầy. Vui lòng quay lại sau.",
     );
   return reservation;
 }
@@ -296,7 +295,7 @@ async function releaseRoomSeats(code: string) {
 // JSON strings preserve empty lists and prevent RTDB from converting numeric maps to arrays.
 async function transact<T>(
   code: string,
-  fn: (room: Room | undefined) => [Room | null | undefined, T],
+  fn: Update<T>,
 ): Promise<T> {
   const path = "/" + code + ".json";
   for (let i = 0; i < 20; i++) {
@@ -322,7 +321,10 @@ async function transact<T>(
   }
   throw new GameError("Phòng đang bận. Hãy thử lại.");
 }
-export async function cleanup() {
+export async function cleanup(sql = sqlRooms()) {
+  await Promise.all([cleanupFirebase(), sql?.cleanup()]);
+}
+async function cleanupFirebase() {
   const now = Date.now();
   if (!cloud) {
     for (const [code, r] of memory) {
@@ -348,34 +350,64 @@ export async function cleanup() {
         }),
     );
 }
-export async function processCommand(token: string, c: Command) {
-  // On cold starts, obtain the server credential while verifying the player.
-  // No database access takes place until identity() succeeds.
-  const [id] = await Promise.all([
-    identity(token),
-    cloud && token ? admin().options.credential!.getAccessToken() : undefined,
-  ]);
-  if (c.op === "join") {
-    const code = typeof c.code === "string" ? c.code : "";
-    if (!/^[A-Z2-9]{4}$/.test(code)) throw new GameError("Mã phòng gồm 4 ký tự.");
-    return executeCommand(id, c, code, true);
-  }
-  if (c.op !== "create") {
-    const code = typeof c.code === "string" ? c.code : "";
-    return executeCommand(id, c, code, false);
-  }
-  if (!cloud) await cleanup();
+// Only choose a different store before a write starts. A timeout during commit
+// is ambiguous and retrying elsewhere could create a second room.
+async function createRoom(id: string, c: Command, sql?: SqlRooms, limit = maxActivePlayers) {
   for (let attempt = 0; attempt < 5; attempt++) {
+    const code = sql ? "I" + codeOf().slice(1) : codeOf();
     try {
-      return await executeCommand(id, c, codeOf(), true);
+      if (sql) return (await applyCommand(id, c, code, sql)).response;
+      return await executeCommand(id, c, code, true, limit);
     } catch (error) {
       if (!(error instanceof CodeInUse)) throw error;
     }
   }
   throw new GameError("Chưa tạo được mã phòng. Hãy thử lại.");
 }
-async function executeCommand(id: string, c: Command, code: string, reserve: boolean) {
-  const reservation = reserve ? await reserveSeat(code, id) : undefined;
+
+async function enableRealtime(id: string) {
+  const auth = getAuth(admin());
+  const { customClaims } = await auth.getUser(id);
+  if (!customClaims?.role)
+    await auth.setCustomUserClaims(id, { ...customClaims, role: "authenticated" });
+}
+
+export async function processCommand(token: string, c: Command, sql = sqlRooms()) {
+  // On cold starts, obtain the server credential while verifying the player.
+  // No database access takes place until identity() succeeds.
+  const [id] = await Promise.all([
+    identity(token),
+    cloud && token ? admin().options.credential!.getAccessToken() : undefined,
+  ]);
+  if (c.op !== "create") {
+    const code = typeof c.code === "string" ? c.code : "";
+    if (!/^[A-Z2-9]{4}$/.test(code)) throw new GameError("Mã phòng gồm 4 ký tự.");
+    if (!isSqlRoom(code)) return executeCommand(id, c, code, c.op === "join");
+    if (!sql) throw new GameError("Phòng không tồn tại hoặc đã hết hạn.");
+    const { response } = await applyCommand(id, c, code, sql);
+    if (cloud && response.view && c.op === "restore")
+      await enableRealtime(id).catch(() => console.warn("Realtime claim unavailable"));
+    return response;
+  }
+  if (!cloud) await cleanupFirebase();
+  if (!sql || process.env.SUPABASE_ROOMS !== "1") return createRoom(id, c);
+  try {
+    return await createRoom(id, c, undefined, 70);
+  } catch (error) {
+    if (!(error instanceof Full || error instanceof AdmissionUnavailable)) throw error;
+  }
+  try {
+    return await createRoom(id, c, sql);
+  } catch (error) {
+    if (!(error instanceof Full || error instanceof AdmissionUnavailable)) throw error;
+    return createRoom(id, c);
+  }
+}
+async function executeCommand(id: string, c: Command, code: string, reserve: boolean, limit = maxActivePlayers) {
+  const reservation = reserve ? await reserveSeat(code, id, limit).catch((error) => {
+    if (limit < maxActivePlayers && !(error instanceof Full)) throw new AdmissionUnavailable();
+    throw error;
+  }) : undefined;
   let result: Awaited<ReturnType<typeof applyCommand>>;
   try {
     result = await applyCommand(id, c, code);
@@ -395,10 +427,9 @@ async function executeCommand(id: string, c: Command, code: string, reserve: boo
   }
   return result.response;
 }
-function applyCommand(id: string, c: Command, code?: string) {
-  if (typeof code !== "string" || !/^[A-Z2-9]{4}$/.test(code))
-    throw new GameError("Mã phòng gồm 4 ký tự.");
-  return transact(code, (entry) => {
+function applyCommand(id: string, c: Command, code: string, sql?: SqlRooms) {
+  const store: typeof transact = sql ? sql.transact.bind(sql) : transact;
+  return store(code, (entry) => {
     const now = Date.now();
     const room = entry && entry.expires > now ? entry : undefined;
     if (room && c.op === "create") throw new CodeInUse();
@@ -413,13 +444,23 @@ function applyCommand(id: string, c: Command, code?: string) {
     }
     if (!room && c.op !== "create") throw new GameError("Phòng không tồn tại hoặc đã hết hạn.");
     const presence: Presence = { ...room?.presence };
-    if (!cloud) presence[id] = { local: now };
+    if (!cloud || sql) presence[id] = { local: now };
+    if (sql && (c.op === "sync" || c.op === "restore") && room && Object.hasOwn(room.views, id)) {
+      return [
+        { ...room, presence },
+        {
+          response: { now, view: JSON.parse(room.views[id]), presence, since: room.since },
+          removed: [],
+          deleted: false,
+        },
+      ];
+    }
     if (c.op === "claim" && current && room) {
       const seen = lastOnline(presence[current.host]) || room.since;
       if (now - seen < 60000) throw new GameError("Chủ phòng vẫn đang kết nối.");
     }
     const s = change(current, id, c.op === "restore" ? { op: "sync" } : c);
-    if (c.op === "transferHost" && now - lastOnline(presence[s.host]) > (cloud ? 0 : 6500))
+    if (c.op === "transferHost" && now - lastOnline(presence[s.host]) > (sql ? 40000 : cloud ? 0 : 6500))
       throw new GameError("Chỉ có thể chuyển quyền cho người đang kết nối.");
     const views: Record<string, string> = {};
     for (const p of s.players) views[p.id] = JSON.stringify(view(s, p.id, code));
@@ -432,12 +473,14 @@ function applyCommand(id: string, c: Command, code?: string) {
       expires: now + ttl,
       since: room && current?.host === s.host ? room.since : now,
     };
-    const unchanged = cloud && room?.data === updated.data;
+    const unchanged = (cloud || !!sql) && room?.data === updated.data;
+    // Heartbeats must not extend the lifetime of an idle game.
+    if (unchanged && room) updated.expires = room.expires;
     const removed = (current?.players ?? [])
       .filter((player) => !s.players.some((next) => next.id === player.id))
       .map((player) => player.id);
     return [
-      unchanged ? undefined : s.players.length ? updated : null,
+      unchanged && !sql ? undefined : s.players.length ? updated : null,
       {
         response: {
           now,

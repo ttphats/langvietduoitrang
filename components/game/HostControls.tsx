@@ -7,8 +7,7 @@ type Props = { v: View; run: (c: Command) => void; offline: string[]; disabled: 
 export default function HostControls({ v, run, offline, disabled }: Props) {
   const [open, setOpen] = useState(false);
   const playing = v.phase !== "lobby";
-  function execute(command: Command, message?: string) {
-    if (message && !window.confirm(message)) return;
+  function execute(command: Command) {
     setOpen(false);
     run(command);
   }
@@ -51,10 +50,7 @@ export default function HostControls({ v, run, offline, disabled }: Props) {
                       disabled={offline.includes(id)}
                       aria-label={"Chuyển quyền cho " + name}
                       onClick={() =>
-                        execute(
-                          { op: "transferHost", target: id },
-                          "Chuyển quyền chủ phòng cho " + name + "?",
-                        )
+                        execute({ op: "transferHost", target: id })
                       }
                     >
                       <Crown size={18} />
@@ -63,17 +59,7 @@ export default function HostControls({ v, run, offline, disabled }: Props) {
                       className="icon"
                       aria-label={"Mời " + name + " ra khỏi phòng"}
                       onClick={() =>
-                        execute(
-                          { op: "kick", target: id },
-                          "Mời " +
-                            name +
-                            " ra khỏi phòng? " +
-                            (!playing
-                              ? ""
-                              : v.players.length === 2
-                                ? "Chỉ còn bạn nên ván sẽ bị hủy."
-                                : "Lá bài sẽ nằm ở ghế trống và không tính thắng thua."),
-                        )
+                        execute({ op: "kick", target: id })
                       }
                     >
                       <UserMinus size={18} />
@@ -88,10 +74,7 @@ export default function HostControls({ v, run, offline, disabled }: Props) {
               <button
                 className="btn"
                 onClick={() =>
-                  execute(
-                    { op: "cancelGame" },
-                    "Hủy ván và đưa mọi người về phòng chờ? Kết quả sẽ không được tính.",
-                  )
+                  execute({ op: "cancelGame" })
                 }
               >
                 Hủy ván

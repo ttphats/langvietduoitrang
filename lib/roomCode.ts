@@ -22,11 +22,14 @@ const vocabulary: Record<string, string[]> = {
   Y: ["Yến", "Yên", "Yêu", "Ý"],
 };
 export const roomAlphabet = Object.keys(vocabulary).join("");
+// I was never emitted by the Firebase generator.
+vocabulary.I = ["Ít", "Im", "In", "Ích"];
+export const isSqlRoom = (code: string) => code.startsWith("I");
 
 // The code is already random. Use the next letter to vary each cue without
 // storing extra room data or changing it on refresh or between devices.
 export function roomWords(code: string): string[] {
-  if (code.length !== 4 || [...code].some((letter) => !roomAlphabet.includes(letter))) return [];
+  if (code.length !== 4 || [...code].some((letter) => !Object.hasOwn(vocabulary, letter))) return [];
   const words: string[] = [];
   for (let i = 0; i < code.length; i++) {
     const options = vocabulary[code[i]].filter((word) => !words.includes(word));

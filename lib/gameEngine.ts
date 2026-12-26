@@ -1,6 +1,6 @@
 import { allRoles, deckIssue, maxCards, maxDeckCards, maxPlayers, order, preset, roles } from "./roles";
 import type { Command, Member, Result, Role, View } from "../types/game";
-import { check, GameError } from "./gameError";
+import { check, GameError, RoomFull } from "./gameError";
 import { act, beginTurn, center, effective, nightGroup, nightView, title, type NightState } from "./night";
 
 export { GameError };
@@ -173,7 +173,7 @@ export function applyCommand(
     );
     if (member) return s;
     check(s.phase === "lobby", "Ván đã bắt đầu. Vui lòng chờ ván sau.");
-    check(s.players.length < maxPlayers, `Phòng đã đủ ${maxPlayers} người.`);
+    if (s.players.length >= maxPlayers) throw new RoomFull(`Phòng đã đủ ${maxPlayers} người. Hãy chọn phòng khác hoặc quay lại sau.`);
     const name = typeof c.name === "string" ? c.name.trim().replace(/\s+/g, " ").normalize("NFC") : "";
     check(
       name && name.length <= 20 && !/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/.test(name),

@@ -1,5 +1,6 @@
 import { DatabaseBusy, processCommand } from "@/lib/rooms";
-import { GameError } from "@/lib/gameLogic";
+import { GameError, RoomFull } from "@/lib/gameError";
+import { Full } from "@/lib/sqlRooms";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,6 +15,13 @@ export async function POST(req: Request) {
     const result = await processCommand(token, command);
     return Response.json(result, { headers: { "Cache-Control": "private, no-store" } });
   } catch (e) {
+    if (e instanceof RoomFull)
+      return Response.json({ code: "ROOM_FULL", error: e.message }, { status: 400 });
+    if (e instanceof Full)
+      return Response.json({
+        code: "CAPACITY_FULL",
+        error: "Làng đã hết chỗ trống. Bạn vui lòng quay lại sau nhé.",
+      }, { status: 400 });
     if (e instanceof DatabaseBusy)
       return Response.json({ error: "Máy chủ đang bận." }, { status: 429, headers: { "Retry-After": e.retryAfter } });
     if (e instanceof GameError) return Response.json({ error: e.message }, { status: 400 });
