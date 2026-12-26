@@ -275,7 +275,7 @@ export function applyCommand(
         check(c.action && c.action === s.actions[uid]);
         act(s, uid, c.action, c.choices ?? []);
       } else {
-        check(!s.actions[uid], "Hãy thực hiện hoặc bỏ qua thao tác trước.");
+        check(!s.actions[uid], "Hãy chọn cách dùng kỹ năng trước khi kết thúc lượt.");
         s.pending = s.pending.filter((id) => id !== uid);
         progress(s);
       }

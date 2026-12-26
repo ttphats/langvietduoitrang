@@ -88,7 +88,7 @@ export default function Reveal({ v, run, practice }: {
         {r.log.map((entry, i) => (
           <p key={i}>{entry}</p>
         ))}
-        {!r.log.length && <p>Không có ai thực hiện thao tác chọn bài.</p>}
+        {!r.log.length && <p>Đêm qua không ai chọn lá để xem hay đổi bài.</p>}
       </section>
       <div className="sticky roomActions">
         {!practice && <HomeLink />}

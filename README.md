@@ -28,6 +28,10 @@ npm start
 
 Mở [http://localhost:3000](http://localhost:3000) để chơi game.
 
+## Dùng gói miễn phí
+
+Giữ Firebase ở Spark, Supabase ở Free và Vercel ở Hobby nếu dự án đủ điều kiện. Cần xác nhận gói trên từng tài khoản. Ứng dụng không quản lý thanh toán, không tự nâng gói và không đo được mọi hạn mức theo tháng. Khi đã hết chỗ, giao diện đề nghị người chơi quay lại sau. Nếu dịch vụ lưu trữ chặn toàn bộ website thì giao diện game có thể không tải được.
+
 ## Chia tải phòng qua Supabase
 
 Dùng Firebase Authentication cho cả hai kho. Trong Supabase, vào Authentication → Third-Party Auth → Firebase và điền đúng `NEXT_PUBLIC_FIREBASE_PROJECT_ID`. Tài khoản dịch vụ Firebase cần quyền đọc người dùng và cập nhật custom claims. Khi khôi phục phòng Supabase, máy chủ thêm claim `role=authenticated` nếu chưa có role. Kiểm tra các chính sách hiện có của project Supabase trước khi tin cậy người dùng Firebase.

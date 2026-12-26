@@ -109,6 +109,15 @@ try {
   await click(a, "Hoàn thành lượt");
   await wait(a, "Lời kể trong làng");
   assert.equal(await a.locator(".circleSeats li").count(), 4);
+  await click(a, "Thứ tự thức dậy");
+  const wake = a.getByRole("dialog", { name: "Thứ tự thức dậy" });
+  assert.equal(await wake.locator(".wakeOrder li").count(), 9);
+  await click(wake, "Ví dụ đổi bài");
+  await click(wake, "Không tráo bài");
+  assert.match(await wake.locator(".wakeOutcome").innerText(), /Phe Lang Nhân thắng/);
+  await click(wake, "Tráo bài của Lan và Mai");
+  assert.match(await wake.locator(".wakeOutcome").innerText(), /Phe Dân thắng/);
+  await click(wake, "Đóng");
   await fit(a);
   await click(a, "Bắt đầu bỏ phiếu");
   await click(a, "Bình");
@@ -368,6 +377,7 @@ try {
   await c.waitForTimeout(750);
   await fit(c);
   await c.screenshot({ path: ".next/rules.png" });
+  assert.equal(await c.locator("#thu-tu .wakeOrder li").count(), 9);
   await c.getByRole("link", { name: "12 vai" }).click();
   await c.waitForURL(base + "/rules#vai");
   assert.equal(await c.locator("#vai .gallery button").count(), 12);

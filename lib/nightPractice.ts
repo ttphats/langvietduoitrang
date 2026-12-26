@@ -95,8 +95,36 @@ export function guestVote(state: State): State {
   return play(state, guest.id, { op: "vote", target: targets[guest.id] });
 }
 
+// A fixed deal lets readers compare two outcomes with identical votes.
+export function wakeExample(swap: boolean) {
+  const seats = ["Bình", "Phước", "Lan", "An", "Mai"];
+  let s = play(null, "Bình", { op: "create", name: "Bình" });
+  for (const id of seats.slice(1)) s = play(s, id, { op: "join", name: id });
+  s = play(s, "Bình", {
+    op: "deck",
+    deck: ["wolf", "seer", "robber", "trouble", "awake", "villager", "hunter", "tanner"],
+  });
+  s = play(s, "Bình", { op: "start" });
+  for (const id of seats) s = play(s, id, { op: "ready" });
+  const choices: Record<string, string[]> = {
+    Bình: [], Phước: ["Bình"], Lan: ["Bình"], An: swap ? ["Lan", "Mai"] : [],
+  };
+  const turns = [];
+  while (s.phase === "night" && s.turn) {
+    const id = s.pending[0];
+    const role = s.turn;
+    if (s.actions[id]) s = play(s, id, { op: "act", action: s.actions[id], choices: choices[id] });
+    turns.push({ id, role, cards: s.cards });
+    s = play(s, id, { op: "finishTurn" });
+  }
+  s = play(s, "Bình", { op: "skipDay" });
+  for (const id of seats)
+    s = play(s, id, { op: "vote", target: id === "Mai" ? "Lan" : "Mai" });
+  return { turns, result: s.result! };
+}
+
+// A copied Robber acts before the Seer gets to look. Later swaps do not change that observation.
 export function practiceClues(state: State) {
-  // A copied Robber acts before the Seer gets to look. Later swaps do not change that observation.
   const seen = state.copied === "robber" ? state.cards.binh : state.original.binh;
   return [
     state.original.an === "seer" ? "Tôi soi thấy Bình giữ lá " + roles[seen].name + "."

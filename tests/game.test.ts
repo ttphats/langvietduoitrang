@@ -3,7 +3,7 @@ import { roomInviteUrl } from "../lib/site";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { change, view, outcome, type State } from "../lib/gameLogic";
-import { guestReady, guestTurn, guestVote, practiceClues, practiceStep, startPractice } from "../lib/nightPractice";
+import { wakeExample, guestReady, guestTurn, guestVote, practiceClues, practiceStep, startPractice } from "../lib/nightPractice";
 import { preset, deckIssue, allRoles, maxPlayers, order } from "../lib/roles";
 import type { Command, Role } from "../types/game";
 
@@ -279,6 +279,45 @@ test("Mời ra trong lúc chia, tạm dừng và khi chỉ còn hai người", (
   assert.equal(s.phase, "lobby");
   assert.equal(s.paused, false);
 });
+test("Không dùng kỹ năng có lời nhắn riêng và được ghi đúng một lần khi công bố kết quả", () => {
+  for (const [role, decision] of [
+    ["trouble", "không tráo bài"],
+    ["robber", "không ăn trộm bài"],
+    ["seer", "không xem bài"],
+    ["wolf", "không xem lá nào giữa bàn"],
+  ] as const) {
+    let s = act(game(role, "villager", "hunter"), "0");
+    assert.equal(view(s, "0", "TEST").note, `Bạn đã chọn ${decision}.`);
+    assert.equal(view(s, "1", "TEST").note, undefined);
+    assert.equal(view(s, "1", "TEST").result, undefined);
+    s = send(s, "0", { op: "sync" });
+    assert.throws(() => act(s, "0"));
+    while (s.phase !== "result") s = next(s);
+    const log = view(s, "1", "TEST").result!.log;
+    assert.equal(log.length, 1);
+    assert.ok(log[0].includes(decision));
+  }
+  const copy = act(act(game("copy", "trouble", "villager"), "0", "1"), "0");
+  assert.equal(view(copy, "0", "TEST").note, "Bạn đã chọn không tráo bài.");
+  assert.equal(copy.log[1], "An (Tráo Chủ) đã chọn không tráo bài.");
+});
+
+test("Ví dụ sân đình cho cùng phiếu bầu nhưng đổi phe thắng khi An tráo bài", () => {
+  const swap = wakeExample(true);
+  const pass = wakeExample(false);
+  assert.deepEqual(swap.turns.map((t) => t.role), ["wolf", "seer", "robber", "trouble", "awake"]);
+  assert.equal(swap.turns[1].cards.Bình, "wolf");
+  assert.equal(swap.turns[2].cards.Lan, "wolf");
+  assert.equal(swap.turns[3].cards.Mai, "wolf");
+  assert.equal(pass.turns[3].cards.Mai, "awake");
+  assert.equal(pass.result.final.Lan, "wolf");
+  assert.deepEqual(pass.result.votes, swap.result.votes);
+  assert.deepEqual(swap.result.killed, ["Mai"]);
+  assert.ok(swap.result.winners.includes("Phước"));
+  assert.deepEqual(pass.result.winners, ["Lan"]);
+  assert.ok(pass.result.log.includes("An (Tráo Chủ) đã chọn không tráo bài."));
+});
+
 test("Lá giữa tự bỏ qua, có thể không tráo, Bợm Rượu bắt buộc đổi", () => {
   assert.equal(game("villager", "hunter", "tanner").phase, "day");
   let s = game("trouble", "drunk", "villager");

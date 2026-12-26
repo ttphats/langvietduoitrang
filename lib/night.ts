@@ -98,9 +98,17 @@ export function act(s: NightState, id: string, role: Role, choices: string[]) {
   if (first) check(middle && choices.length === 1 && a !== first);
   delete s.actions[id];
   if (!choices.length) {
-    check(["wolf", "seer", "robber", "trouble"].includes(role));
+    const declined: Partial<Record<Role, string>> = {
+      trouble: "không tráo bài",
+      robber: "không ăn trộm bài",
+      wolf: "không xem lá nào giữa bàn",
+      seer: "không xem bài",
+    };
+    const decision = declined[role];
+    check(decision);
     recordEffect(s, id, "pass", []);
-    s.notes[id] = "Bạn đã bỏ qua lượt.";
+    s.notes[id] = `Bạn đã chọn ${decision}.`;
+    s.log.push(`${who} (${roles[role].name}) đã chọn ${decision}.`);
     return;
   }
   if (role === "copy") {
@@ -128,7 +136,10 @@ export function act(s: NightState, id: string, role: Role, choices: string[]) {
     const seen = first ? [first, a] : choices;
     s.notes[id] = seen.map((k) => title(s, k) + " — " + describe(s, k)).join(" · ");
     if (role === "seer" && middle && seen.length === 1) s.actions[id] = "seer";
-    else s.log.push(who + " xem " + seen.map((k) => title(s, k)).join(" và ") + ".");
+    else {
+      const target = middle ? seen.map((k) => title(s, k)).join(" và ") : "bài của " + title(s, a);
+      s.log.push(`${who} (${roles[role].name}) đã xem ${target}.`);
+    }
   } else {
     check(
       (role === "robber" && one) ||
@@ -138,17 +149,13 @@ export function act(s: NightState, id: string, role: Role, choices: string[]) {
     const x = role === "trouble" ? b : id;
     [s.cards[x], s.cards[a]] = [s.cards[a], s.cards[x]];
     recordEffect(s, id, "swap", role === "trouble" ? [a, b] : [x, a], role === "robber" ? [id] : []);
-    const msg =
-      role === "robber"
-        ? who + " ăn trộm lá của " + title(s, a) + " và để lại lá của mình."
-        : "Đã đổi bài của " + title(s, x) + " với " + title(s, a) + ".";
-    s.notes[id] =
-      role === "robber" ? "Bạn vừa ăn trộm được lá " + describe(s, id) + "." : msg;
-    s.log.push(
-      role === "robber"
-        ? msg
-        : who + " đổi bài giữa " + title(s, x) + " và " + title(s, a) + ".",
-    );
+    const action = role === "trouble"
+      ? `tráo bài của ${title(s, a)} và ${title(s, b)}`
+      : role === "robber"
+        ? `lấy bài của ${title(s, a)} và để lại lá của mình`
+        : `đổi bài của mình với ${title(s, a)}`;
+    s.notes[id] = role === "robber" ? "Bạn vừa lấy được lá " + describe(s, id) + "." : `Bạn đã ${action}.`;
+    s.log.push(`${who} (${roles[role].name}) đã ${action}.`);
   }
 }
 

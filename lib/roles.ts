@@ -54,21 +54,21 @@ export const roles = {
     "Đạo Chích",
     4,
     "village",
-    "Bạn có thể ăn trộm lá bài của một người khác, để lại lá của mình rồi xem lá vừa lấy. Không thực hiện kỹ năng của lá mới.",
+    "Bạn có thể đổi bài với một người khác rồi xem lá vừa lấy. Bạn không được dùng kỹ năng của lá mới.",
     "Nếu ăn trộm lá Lang Nhân của Lan và giữ đến sáng, bạn phải giúp cả bầy sống sót.",
   ),
   trouble: make(
     "Tráo Chủ",
     5,
     "village",
-    "Bạn có thể tráo bài của hai người khác. Bạn không được xem hai lá này.",
-    "Nếu vừa đổi bài An và Hà, hãy hỏi cả hai đã thấy gì trước khi tiết lộ.",
+    "Chọn hai người khác để tráo bài cho nhau, hoặc chọn “Không tráo bài”. Bạn không được xem hai lá ấy.",
+    "Bạn tráo bài của An và Hà. Nếu An giữ lá Lang Nhân ngay trước đó, giờ Hà giữ lá ấy.",
   ),
   drunk: make(
     "Bợm Rượu",
     6,
     "village",
-    "Bắt buộc đổi bài của mình với một lá giữa bàn. Bạn không được xem bài mới.",
+    "Bạn phải đổi lá của mình với một lá giữa bàn. Bạn không được xem lá vừa lấy.",
     "Bạn có thể đổi trúng lá Lang Nhân mà chẳng hay biết.",
   ),
   awake: make(
@@ -82,7 +82,7 @@ export const roles = {
     "Dân Làng",
     8,
     "village",
-    "Bạn ngủ suốt đêm. Ban ngày hãy đối chiếu lời khai của mọi người.",
+    "Bạn ngủ suốt đêm. Khi trời sáng, hãy nghe xem lời kể của mọi người có khớp nhau không.",
     "Hỏi ai đã đổi bài, rồi xếp các hành động theo thứ tự để tìm Lang Nhân.",
   ),
   hunter: make(
@@ -101,9 +101,9 @@ export const roles = {
   ),
 };
 export const goals = {
-  village: "Khi cả làng loại được ít nhất một Lang Nhân.",
-  wolves: `Khi có Lang Nhân trong làng, cả bầy sống sót và ${roles.tanner.name} không thắng.`,
-  solo: "Khi chính bạn bị loại, kể cả khi bị Thợ Săn kéo theo.",
+  village: "Phe Dân thắng nếu loại được ít nhất một Lang Nhân.",
+  wolves: `Phải có ít nhất một Lang Nhân trong làng. Bạn thắng nếu cả bầy sống sót và ${roles.tanner.name} không bị loại.`,
+  solo: "Bạn thắng nếu bị loại, kể cả khi bị Thợ Săn kéo theo.",
   copy: "Thắng theo vai đã sao chép. Khi bị đổi bài, thắng theo lá cuối cùng.",
 };
 export const mission: Record<Role, string> = {
@@ -112,7 +112,7 @@ export const mission: Record<Role, string> = {
   mason: "Nhận mặt huynh đệ, cùng nhau đối chiếu lời kể của dân làng.",
   seer: "Soi bài để giúp làng lần ra dấu vết của Lang Nhân.",
   robber: "Nếu ăn trộm, hãy nhớ lá vừa lấy để biết mình theo phe nào.",
-  trouble: "Tráo bài hai người khác rồi nghe xem họ kể gì lúc sáng.",
+  trouble: "Nếu tráo bài, hãy nhớ tên hai người để đối chiếu lời kể khi trời sáng.",
   drunk: "Hỏi xem ai đã soi bài giữa bàn để đoán mình vừa đổi được lá gì.",
   awake: "Kiểm tra xem có ai tráo bài của bạn trong đêm.",
   villager: "Lắng nghe, tìm điểm mâu thuẫn và cùng làng tìm Lang Nhân.",
@@ -127,7 +127,7 @@ export const advanced: Record<Role, string> = {
   mason: "Nếu Người Song Trùng sao chép vai Huynh Đệ, người đó cũng thức cùng hai anh em.",
   seer: "Bạn chỉ biết lá bài lúc soi. Hãy hỏi Đạo Chích và Tráo Chủ xem sau đó bài đi đâu.",
   robber: "Nếu không ra tay, bài vẫn ở chỗ cũ. Nếu ăn trộm lá Lang Nhân, hãy bảo vệ cả bầy trừ khi bạn lại bị đổi bài.",
-  trouble: "Bạn có thể giữ nguyên hai lá. Nếu chỉ còn một người khác trong ván, hãy chọn không tráo.",
+  trouble: "Bạn không thể tráo lá của mình. Nếu chỉ còn một người khác, hãy chọn “Không tráo bài”.",
   drunk: "Bạn không được bỏ lượt. Sau khi đổi bài, bạn có thể là Lang Nhân duy nhất trong làng.",
   awake:
     "Nếu nhìn thấy lá Song Trùng, bạn theo phe mà lá đó đã sao chép. Bạn không được xem lại lượt sao chép.",

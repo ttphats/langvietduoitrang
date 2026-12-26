@@ -1,16 +1,16 @@
 import Link from "next/link";
-import { Layers, MoonStar, Play, Trophy } from "lucide-react";
+import { Layers, Play, Trophy } from "lucide-react";
 import { Handbook, Art } from "@/components/game/RoleCard";
 import HomeLink from "@/components/ui/HomeLink";
-import { order, roles } from "@/lib/roles";
+import WakeGuide from "@/components/game/WakeGuide";
 import "./rules.css";
 
 const steps = [
   ["Nhận bài", "Mỗi người dùng một máy. Một người tạo phòng và mời bạn bằng mã phòng hoặc mã QR. Mỗi người nhận một lá, ba lá còn lại úp giữa bàn. Xem riêng vai của mình rồi bấm sẵn sàng."],
-  ["Thức dậy trong đêm", "Chỉ thức khi được gọi theo vai ban đầu. Làm theo hướng dẫn trên lá bài rồi xác nhận đã xem xong. Nếu làng đang ngủ, hãy chờ đến lượt mình hoặc chờ trời sáng."],
+  ["Thức dậy trong đêm", "Điện thoại sẽ báo khi đến lượt bạn. Làm theo hướng dẫn rồi xác nhận để người tiếp theo được thức. Dù bị đổi bài, bạn vẫn làm nhiệm vụ của vai đã nhận lúc đầu."],
   ["Thảo luận ở sân đình", "Giữ bài úp và kể lại những gì bạn biết. Trao đổi trực tiếp hoặc qua cuộc gọi. Bạn có thể nói dối. Hãy hỏi ai đã tráo bài sau khi Thầy Bói soi. Chủ phòng mở bỏ phiếu khi cả làng đã bàn xong."],
   ["Bỏ phiếu kín", "Chọn một người khác rồi xác nhận. Phiếu đã gửi không sửa được. Người có nhiều phiếu nhất bị loại nếu nhận từ 2 phiếu. Nếu hòa ở mức này, tất cả những người dẫn đầu cùng bị loại. Nếu mỗi người nhận tối đa 1 phiếu, không ai bị loại."],
-  ["Xem kết quả", "Nếu Thợ Săn bị loại, người Thợ Săn chọn cũng bị loại. Khi đủ phiếu, cả làng thấy bài của nhau, phe thắng và những lần đổi bài trong đêm."],
+  ["Xem kết quả", "Khi đủ phiếu, cả làng cùng xem ai bị loại, ai thắng và những gì đã xảy ra trong đêm. Nếu Thợ Săn bị loại, người mà Thợ Săn bỏ phiếu cũng bị loại."],
 ];
 
 export default function Rules() {
@@ -40,22 +40,20 @@ export default function Rules() {
                 <h3>{i + 1}. {head}</h3>
                 <p>{desc}</p>
                 {i === 1 && (
-                  <details>
-                    <summary><MoonStar size={18} aria-hidden /> Thứ tự gọi đêm</summary>
-                    <ol className="wakeOrder">
-                      {order.map((role) => <li key={role}>{roles[role].name}</li>)}
-                    </ol>
-                    <p>Bỏ qua vai không có ai thức. Dân Làng, Thợ Săn và Kẻ Chán Đời ngủ suốt đêm.</p>
-                  </details>
+                  <a className="wakeLink" href="#thu-tu">Xem thứ tự thức dậy và ví dụ ↓</a>
                 )}
               </div>
             </li>
           ))}
         </ol>
       </section>
+      <section className="ruleBook" id="thu-tu">
+        <h2>Thứ tự thức dậy</h2>
+        <WakeGuide />
+      </section>
       <section className="ruleBook winRules">
         <h2>Điều kiện thắng</h2>
-        <p>Tính theo <strong>lá cuối đêm</strong> của người chơi. Bỏ qua ba lá giữa bàn và các ghế trống.</p>
+        <p><strong>Lá bạn giữ lúc trời sáng</strong> quyết định bạn theo phe nào. Chỉ tính những lá còn trong tay người chơi.</p>
         <dl>
           <dt>Phe Dân</dt>
           <dd>Loại ít nhất một Lang Nhân. Nếu không có Lang Nhân trong làng, phe Dân thắng khi không ai bị loại.</dd>

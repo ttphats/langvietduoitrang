@@ -75,7 +75,9 @@ export function Landing({ param = "" }: { param?: string }) {
         router.push("/game?room=" + view.code);
       }
     } catch (e) {
-      if (e instanceof RoomError && (e.code === "ROOM_FULL" || e.code === "CAPACITY_FULL")) {
+      if (e instanceof RoomError && e.code === "RATE_LIMITED") {
+        setNotice({ title: "Làng đang bận", detail: e.message });
+      } else if (e instanceof RoomError && (e.code === "ROOM_FULL" || e.code === "CAPACITY_FULL")) {
         setNotice({
           title: e.code === "ROOM_FULL" ? "Phòng đã đủ người" :
             mode === "create" ? "Tạm hết phòng trống" : "Tạm hết chỗ trong làng",

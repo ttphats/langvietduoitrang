@@ -67,6 +67,7 @@ function Room({ code }: { code: string }) {
       stop: (() => void) | undefined;
     let stream = false;
     let realtime = false;
+    let limited = false;
     let nextHeartbeat = 0;
     let nextSync = 0;
     let failures = 0;
@@ -103,11 +104,15 @@ function Room({ code }: { code: string }) {
           setError("");
           remember(val);
           if (cloud) {
-            stop = await subscribe(val, accept, setPresence, (connected) => {
+            stop = await subscribe(val, accept, setPresence, (connected, atLimit) => {
               if (!live) return;
               if (!sql) return setOnline(connected);
               realtime = connected;
-              nextHeartbeat = 0;
+              if (atLimit && !limited)
+                setError("Làng đang đông. Bài và lượt chơi có thể cập nhật chậm hơn.");
+              if (connected) limited = false;
+              else if (atLimit) limited = true;
+              if (!limited) nextHeartbeat = 0;
             }, exit);
             if (!live) stop();
           }
@@ -130,7 +135,7 @@ function Room({ code }: { code: string }) {
     const timer = setInterval(() => setNow(Date.now() + offset.current), 1500);
     const poll = setInterval(
       () => {
-        if (!document.hidden && (!cloud || !stream || (sql && (!realtime || Date.now() >= nextHeartbeat))))
+        if (!document.hidden && (!cloud || !stream || (sql && ((!realtime && !limited) || Date.now() >= nextHeartbeat))))
           void sync();
       },
       sql ? 2500 : cloud ? 5000 : 1600,

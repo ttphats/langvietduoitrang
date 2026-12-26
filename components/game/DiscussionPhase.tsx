@@ -1,3 +1,6 @@
+import { useState } from "react";
+import Modal from "../ui/Modal";
+import WakeGuide from "./WakeGuide";
 import { Crown, UsersRound, Vote, WifiOff } from "lucide-react";
 import { Players } from "./PlayerCard";
 import { roles } from "@/lib/roles";
@@ -80,6 +83,7 @@ function Council({ v, offline }: Pick<Props, "v" | "offline">) {
 }
 
 export default function Day({ v, run, offline, clues }: Props) {
+  const [showOrder, setShowOrder] = useState(false);
   return (
     <>
       <section className="council">
@@ -89,8 +93,16 @@ export default function Day({ v, run, offline, clues }: Props) {
           <p>
             Đêm qua ai đã soi bài, ai đã tráo bài? Cùng tìm người đang giữ lá {roles.wolf.name}.
           </p>
+          <button type="button" className="wakeButton" onClick={() => setShowOrder(true)}>
+            Thứ tự thức dậy
+          </button>
         </div>
       </section>
+      {showOrder && (
+        <Modal title="Thứ tự thức dậy" onClose={() => setShowOrder(false)}>
+          <WakeGuide />
+        </Modal>
+      )}
       {clues && (
         <section className="box stack testimony">
           <h2>Lời kể trong làng</h2>

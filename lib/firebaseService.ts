@@ -51,6 +51,8 @@ export function prepareEntry(answer: Answer) {
 export function takeEntry(code: string) {
   const pending = entry;
   entry = undefined;
+  // Supabase needs the server restore step to grant the Firebase Realtime claim.
+  if (isSqlRoom(code)) return;
   if (pending && pending.expires > Date.now() && pending.answer.view?.code === code)
     return pending.answer;
 }
@@ -60,7 +62,7 @@ export class RoomError extends Error {
 let retryAt = 0;
 function rateLimited() {
   const seconds = Math.ceil((retryAt - Date.now()) / 1000);
-  return new RoomError(`Quá nhiều yêu cầu. Vui lòng thử lại sau ${seconds} giây.`);
+  return new RoomError(`Bạn vui lòng thử lại sau ${seconds} giây.`, "RATE_LIMITED");
 }
 export async function send(command: Command): Promise<Answer> {
   if (Date.now() < retryAt) throw rateLimited();
@@ -95,7 +97,7 @@ export async function subscribe(
   v: View,
   receive: (v: View) => void,
   status: (p: Presence) => void,
-  online: (yes: boolean) => void,
+  online: (yes: boolean, limited?: boolean) => void,
   removed: () => void,
 ) {
   if (isSqlRoom(v.code)) {
@@ -115,8 +117,9 @@ export async function subscribe(
           if (row.payload === null) removed();
           else receive(JSON.parse(row.payload));
         })
-      .subscribe((state) => {
-        if (!stopped) online(state === "SUBSCRIBED");
+      .subscribe((state, error) => {
+        const limited = /too_many_connections|too_many_joins|tenant_events/.test(error?.message ?? "");
+        if (!stopped) online(state === "SUBSCRIBED", limited);
       });
     const refresh = setInterval(() => {
       void client.realtime.setAuth().catch(() => online(false));

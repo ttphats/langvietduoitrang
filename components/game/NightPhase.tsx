@@ -162,7 +162,7 @@ function SwapPicker({ v, run, role }: Props & { role: Role }) {
         {items.length < count
           ? role === "robber"
             ? "Không còn ai trong làng để ăn trộm lá bài."
-            : "Không đủ hai người khác để đổi bài. Hãy chọn không tráo."
+            : "Cần hai người khác để tráo bài. Hãy chọn “Không tráo bài”."
           : roles[role].skill}
       </p>
       <div className="nightTable">
@@ -186,7 +186,7 @@ function SwapPicker({ v, run, role }: Props & { role: Role }) {
       </div>
       <div className="sticky stack">
         <button className="btn gold" disabled={chosen.length !== count} onClick={() => commit(chosen)}>
-          {role === "robber" ? "Ăn trộm lá · " : "Tráo bài · "}
+          {role === "robber" ? "Ăn trộm bài · " : role === "drunk" ? "Đổi bài · " : "Tráo bài · "}
           {chosen.length}/{count}
         </button>
         {role !== "drunk" && (
