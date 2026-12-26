@@ -56,7 +56,7 @@ function recognize(s: NightState, id: string, role: Role) {
       ? `Không có ${roles.mason.name} nào khác thức cùng bạn.`
       : role === "minion"
         ? `Không có ${roles.wolf.name} trong làng.`
-        : `Bạn là ${roles.wolf.name} đơn độc. Có thể xem một lá giữa bàn.`;
+        : `Bạn là ${roles.wolf.name} đơn độc. Bạn phải xem đúng một lá giữa bàn.`;
 }
 export function nightGroup(s: NightState, r: Role) {
   return s.players.filter(
@@ -96,12 +96,12 @@ export function act(s: NightState, id: string, role: Role, choices: string[]) {
   const first =
     role === "seer" ? s.effects[id]?.find((e) => e.kind === "reveal")?.targets[0].id : undefined;
   if (first) check(middle && choices.length === 1 && a !== first);
+  if (role === "wolf") check(middle && choices.length === 1, "Lang Nhân đơn độc phải xem đúng một lá giữa bàn.");
   delete s.actions[id];
   if (!choices.length) {
     const declined: Partial<Record<Role, string>> = {
       trouble: "không tráo bài",
       robber: "không ăn trộm bài",
-      wolf: "không xem lá nào giữa bàn",
       seer: "không xem bài",
     };
     const decision = declined[role];
@@ -131,7 +131,7 @@ export function act(s: NightState, id: string, role: Role, choices: string[]) {
             ? "Chờ lượt của vai này."
             : "Bạn có thể ngủ tiếp.");
   } else if (role === "seer" || role === "wolf") {
-    check(role === "wolf" ? middle && choices.length === 1 : one || middle);
+    check(one || middle);
     recordEffect(s, id, "reveal", choices, choices);
     const seen = first ? [first, a] : choices;
     s.notes[id] = seen.map((k) => title(s, k) + " — " + describe(s, k)).join(" · ");

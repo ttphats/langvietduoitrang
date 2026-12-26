@@ -26,7 +26,7 @@ export const roles = {
     "Lang Nhân",
     0,
     "wolves",
-    "Nhìn xem ai cùng bầy. Nếu chỉ mình bạn thức, bạn được xem một lá giữa bàn.",
+    "Các Lang Nhân chỉ nhận mặt nhau. Nếu là Lang Nhân duy nhất, bạn phải xem đúng một lá giữa bàn.",
     "Khi thấy lá Dân Làng ở giữa, bạn có thể giả làm Dân Làng lúc tranh luận.",
   ),
   minion: make(

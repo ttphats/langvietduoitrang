@@ -107,7 +107,7 @@ export function wakeExample(swap: boolean) {
   s = play(s, "Bình", { op: "start" });
   for (const id of seats) s = play(s, id, { op: "ready" });
   const choices: Record<string, string[]> = {
-    Bình: [], Phước: ["Bình"], Lan: ["Bình"], An: swap ? ["Lan", "Mai"] : [],
+    Bình: [":1"], Phước: ["Bình"], Lan: ["Bình"], An: swap ? ["Lan", "Mai"] : [],
   };
   const turns = [];
   while (s.phase === "night" && s.turn) {

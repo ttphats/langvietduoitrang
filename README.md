@@ -56,7 +56,7 @@ SUPABASE_ROOMS=0
 ## 🎯 Cách chơi
 
 1. Nhóm 3–29 người vào phòng. Chủ phòng chọn số lá bằng số người cộng ba. Mỗi người lật bài riêng và bấm **Tôi đã sẵn sàng**.
-2. Hệ thống gọi lần lượt những vai có người giữ. Lang Nhân đơn độc và Thầy Bói chạm để lật bài. Đạo Chích chọn một người để ăn trộm lá bài, để lại lá của mình rồi xem lá vừa lấy. Tráo Chủ chọn hai người để tráo bài. Hai vai này có thể bỏ qua lượt. Mỗi người tự kết thúc lượt sau khi xem xong.
+2. Hệ thống gọi lần lượt những vai có người giữ. Các Lang Nhân nhận mặt nhau. Lang Nhân đơn độc phải xem đúng một lá giữa bàn. Thầy Bói có thể xem bài một người khác hoặc hai lá giữa bàn. Đạo Chích chọn một người để ăn trộm lá bài, để lại lá của mình rồi xem lá vừa lấy. Tráo Chủ chọn hai người để tráo bài. Hai vai này có thể bỏ qua lượt. Mỗi người tự kết thúc lượt sau khi xem xong.
 3. Thảo luận trực tiếp hoặc qua ứng dụng gọi riêng. Chủ phòng bấm **Bắt đầu bỏ phiếu** khi cả làng đã sẵn sàng.
 4. Mỗi người chọn một người khác. Khi đủ phiếu, cả làng cùng xem kết quả theo lá cuối đêm. Luật chi tiết ở trang `/rules`.
 

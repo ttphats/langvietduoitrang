@@ -77,6 +77,8 @@ try {
   }));
   await a.setViewportSize({ width: 390, height: 812 });
   await click(practice, "Đơn độc");
+  assert.equal(await practice.getByText("Không xem bài").count(), 0);
+  assert.equal(await practice.getByText("Hoàn thành lượt").count(), 0);
   await click(practice, "Bên trái");
   await practice.locator(".focused .seen").waitFor();
   const fieldImage = a.waitForRequest("**/dong-lua.webp");

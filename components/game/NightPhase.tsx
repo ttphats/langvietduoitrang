@@ -127,7 +127,7 @@ function Look({
       {v.action && (
         <p>
           {role === "wolf"
-            ? `Bạn là ${roles.wolf.name} đơn độc. Chạm một lá giữa bàn để lật xem.`
+            ? `Bạn là ${roles.wolf.name} đơn độc. Hãy lật đúng một lá giữa bàn để xem.`
             : role === "copy"
               ? "Chạm lá của một người để xem và sao chép vai của họ."
               : middleStarted
@@ -137,7 +137,7 @@ function Look({
       )}
       {role !== "copy" && <SightGrid {...gridProps} items={center} />}
       {role !== "wolf" && !middleStarted && <SightGrid {...gridProps} items={players} />}
-      {v.action && role !== "copy" && !middleStarted && (
+      {v.action === "seer" && !middleStarted && (
         <button className="text" onClick={() => run({ op: "act", action: v.action, choices: [] })}>
           Không xem bài
         </button>

@@ -49,7 +49,7 @@ function next(s: State) {
         const targets =
           action === "copy"
             ? [s.players.find((p) => p.id !== id)!.id]
-            : action === "drunk"
+            : action === "drunk" || action === "wolf"
               ? [":1"]
               : [];
         s = act(s, id, ...targets);
@@ -116,6 +116,22 @@ test("Cân bằng lại bộ bài dùng đúng số người hiện tại trong 
   s = send(s, "0", { op: "kick", target: "4" });
   assert.deepEqual(s.deck, preset(s.players.length));
 });
+test("Lang Nhân đơn độc phải xem đúng một lá giữa bàn, có đồng bầy thì chỉ nhận mặt", () => {
+  const lone = game("wolf", "villager", "hunter");
+  assert.throws(() => act(lone, "0"), /phải xem đúng một lá/);
+  assert.throws(() => act(lone, "0", "1"));
+  assert.throws(() => act(lone, "0", ":1", ":2"));
+  assert.throws(() => send(lone, "0", { op: "finishTurn" }));
+  const seen = act(lone, "0", ":2");
+  assert.deepEqual(view(seen, "0", "TEST").effects?.[0].shown, { ":2": "villager" });
+  assert.equal(view(seen, "1", "TEST").effects, undefined);
+  assert.throws(() => act(seen, "0", ":3"));
+  assert.equal(next(seen).phase, "day");
+  const pack = game("wolf", "wolf", "villager");
+  assert.throws(() => act(pack, "0", ":1"));
+  assert.equal(next(pack).phase, "day");
+});
+
 test("Lang Nhân đơn độc, Thầy Bói, đổi bài nối tiếp, Mất Ngủ nhìn bài cuối", () => {
   let s = game("wolf", "seer", "robber", "trouble", "drunk", "awake");
   assert.throws(() => act(s, "1", "0"));
@@ -284,7 +300,6 @@ test("Không dùng kỹ năng có lời nhắn riêng và được ghi đúng m�
     ["trouble", "không tráo bài"],
     ["robber", "không ăn trộm bài"],
     ["seer", "không xem bài"],
-    ["wolf", "không xem lá nào giữa bàn"],
   ] as const) {
     let s = act(game(role, "villager", "hunter"), "0");
     assert.equal(view(s, "0", "TEST").note, `Bạn đã chọn ${decision}.`);

@@ -8,7 +8,7 @@ import type { Role } from "@/types/game";
 
 const actions: Partial<Record<Role, string>> = {
   copy: "Xem lá của một người và nhận vai đó. Nếu sao chép Thầy Bói, Đạo Chích, Tráo Chủ, Bợm Rượu hoặc Tay Sai, bạn dùng kỹ năng ngay.",
-  wolf: "Các Lang Nhân nhận mặt nhau. Nếu chỉ có một mình, bạn có thể xem một lá giữa bàn.",
+  wolf: "Các Lang Nhân nhận mặt nhau. Lang Nhân đơn độc phải xem đúng một lá giữa bàn.",
   minion: "Biết ai đã thức cùng bầy Lang Nhân. Bầy sói không được biết ai là Tay Sai.",
   mason: "Các Huynh Đệ nhận mặt nhau. Nếu chỉ mình bạn thức, lá còn lại có thể nằm giữa bàn.",
   seer: "Có thể xem bài của một người khác hoặc hai lá giữa bàn. Bạn chỉ biết lá bài tại thời điểm xem.",
@@ -25,7 +25,7 @@ function Example() {
   const { id, role, cards } = turns[step];
   const villageWon = result.winners.includes("Phước");
   const story: Record<string, string> = {
-    Bình: "Bình là Lang Nhân duy nhất. Bình chọn không xem bài giữa bàn rồi ngủ tiếp.",
+    Bình: "Bình là Lang Nhân duy nhất. Bình lật lá bên trái giữa bàn, thấy Dân Làng rồi ngủ tiếp.",
     Phước: "Phước soi Bình và thấy Lang Nhân. Nếu Phước kể lại điều này vào buổi sáng thì Phước nói thật, dù sau đó lá bài có thể đổi chủ.",
     Lan: "Lan lấy lá Lang Nhân của Bình và để lại lá Đạo Chích. Lan biết mình vừa lấy lá gì. Bình đang ngủ nên không biết bài đã đổi.",
     An: swap ? "An tráo bài của Lan và Mai mà không xem. Lá Lang Nhân từ Lan sang Mai. Lan vẫn tưởng mình là Lang Nhân."
